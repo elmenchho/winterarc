@@ -50,6 +50,13 @@ if (process.argv[2] === "pair") {
   console.log("\n  Kopplungscode (15 Min gültig, nur 1x):  " + code + "\n");
   process.exit(0);
 }
+if (process.argv[2] === "setpass") {
+  const pw = String(process.env.JARVIS_NEWPASS || "");
+  if (pw.length < 10) { console.error("Passwort zu kurz (mind. 10 Zeichen)."); process.exit(1); }
+  const salt = crypto.randomBytes(16).toString("hex"), h = crypto.scryptSync(pw, salt, 64).toString("hex");
+  save("login", { salt, h, at: Date.now() }); save("devices", load("devices", []).filter(d => !d.web));
+  console.log("Passwort gesetzt. Alle alten Browser-Logins wurden abgemeldet."); process.exit(0);
+}
 if (process.argv[2] === "devices") { const d = load("devices", []); d.forEach(x => console.log(x.id, x.name, new Date(x.at).toLocaleString("de-DE"), x.last ? "zuletzt " + new Date(x.last).toLocaleString("de-DE") : "")); process.exit(0); }
 if (process.argv[2] === "revoke") { const d = load("devices", []).filter(x => x.id !== process.argv[3]); save("devices", d); console.log("Entfernt. Verbleibend:", d.length); process.exit(0); }
 
@@ -215,14 +222,22 @@ setInterval(() => { const now = Date.now(); for (const [k, a] of hits) if (!a.so
 
 // ---------- App ausliefern (holt sich Updates selbst von GitHub) ----------
 const APPSRC = process.env.JARVIS_APPSRC || "https://elmenchho.github.io/winterarc";
+const REPO = process.env.JARVIS_REPO || "elmenchho/winterarc";
+const ghToken = () => { try { return rd("github.token"); } catch { return ""; } };
 const WWW = path.join(DATA, "www");
 const APPFILES = { "index.html": "text/html; charset=utf-8", "sw.js": "text/javascript; charset=utf-8", "manifest.webmanifest": "application/manifest+json",
-  "icon-192.png": "image/png", "icon-512.png": "image/png", "apple-touch-icon.png": "image/png" };
+  "icon-192.png": "image/png", "icon-512.png": "image/png", "apple-touch-icon.png": "image/png", "world.json": "application/json",
+  "vendor/globe.gl.min.js": "text/javascript; charset=utf-8", "vendor/topojson-client.min.js": "text/javascript; charset=utf-8", "vendor/countries-110m.json": "application/json" };
+const PUBLIC = new Set(["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"]);
 async function appSync() {
-  try { fs.mkdirSync(WWW, { recursive: true, mode: 0o755 }); } catch {}
+  try { fs.mkdirSync(path.join(WWW, "vendor"), { recursive: true, mode: 0o755 }); } catch {}
+  const tok = ghToken();
   for (const f of Object.keys(APPFILES)) {
     try {
-      const r = await fetch(APPSRC + "/" + f + "?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) continue;
+      const r = tok
+        ? await fetch(`https://api.github.com/repos/${REPO}/contents/${f}?ref=main`, { headers: { authorization: "Bearer " + tok, accept: "application/vnd.github.raw", "user-agent": "jarvis" } })
+        : await fetch(APPSRC + "/" + f + "?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) continue;
       const b = Buffer.from(await r.arrayBuffer()); if (!b.length || b.length > 8 * 1024 * 1024) continue;
       if (f === "index.html" && !/<html/i.test(b.toString("utf8", 0, 4000))) continue;
       const t = path.join(WWW, f + ".tmp"); fs.writeFileSync(t, b); fs.renameSync(t, path.join(WWW, f));
@@ -230,9 +245,28 @@ async function appSync() {
   }
 }
 appSync(); setInterval(appSync, 10 * 60e3).unref();
+// ---------- Login (nur du kommst rein) ----------
+const LOGIN_HTML = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#05080b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>JARVIS</title>
+<style>*{box-sizing:border-box;margin:0}body{min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse 90% 40% at 50% 0%,rgba(200,170,110,.12),transparent 70%),#05080b;color:#f2f6f8;font-family:-apple-system,system-ui,sans-serif;padding:24px}
+form{width:100%;max-width:340px;text-align:center}img{width:88px;height:88px;border-radius:22px;margin-bottom:22px;box-shadow:0 10px 40px rgba(0,0,0,.6)}h1{font:600 22px -apple-system,system-ui;margin-bottom:6px}p{color:#7d8a94;font-size:14px;margin-bottom:22px}
+input{width:100%;font:16px -apple-system,system-ui;color:#fff;background:#121a20;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;outline:none;text-align:center}input:focus{border-color:rgba(200,170,110,.6)}
+button{width:100%;margin-top:10px;font:600 16px -apple-system,system-ui;color:#1a1407;background:linear-gradient(90deg,#c9a25a,#f0d9a0,#c9a25a);border:0;border-radius:14px;padding:14px}#e{color:#ff6b5f;font-size:13px;min-height:18px;margin-top:12px}</style></head>
+<body><form id="f"><img src="apple-touch-icon.png" alt=""><h1>Willkommen zurück</h1><p>Privat. Nur mit deinem Passwort.</p><input id="p" type="password" autocomplete="current-password" placeholder="Passwort" autofocus><button>Entsperren</button><div id="e"></div></form>
+<script>f.onsubmit=async e=>{e.preventDefault();const r=await fetch("api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({pw:p.value,name:navigator.userAgent.includes("iPhone")?"iPhone":"Browser"})});if(r.ok){location.replace("./")}else{const j=await r.json().catch(()=>({}));document.getElementById("e").textContent=j.error||"Falsch.";p.value=""}}</script></body></html>`;
+function cookieDev(req) {
+  const m = /(?:^|;\s*)jv=([A-Za-z0-9_-]{40,})/.exec(req.headers.cookie || ""); if (!m) return null;
+  const h = sha(m[1]); return load("devices", []).find(x => x.web && crypto.timingSafeEqual(Buffer.from(x.h), Buffer.from(h))) || null;
+}
 function serveApp(req, res, p) {
   const f = p === "/" ? "index.html" : p.slice(1);
+  if (f === "login") { res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" }); res.end(LOGIN_HTML); return true; }
   if (!APPFILES[f]) return false;
+  if (!PUBLIC.has(f) && !cookieDev(req)) {
+    if (f === "index.html") { res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" }); res.end(LOGIN_HTML); return true; }
+    send(res, 401, { error: "nicht angemeldet" }); return true;
+  }
   let b; try { b = fs.readFileSync(path.join(WWW, f)); } catch { if (f !== "index.html") return false; b = Buffer.from("<!doctype html><meta charset=utf-8><title>JARVIS</title><p style='font-family:system-ui;padding:40px'>JARVIS startet … in 1 Minute neu laden.</p>"); }
   res.writeHead(200, { "content-type": APPFILES[f], "cache-control": "no-cache", "x-content-type-options": "nosniff", "x-frame-options": "DENY",
     "referrer-policy": "no-referrer", "permissions-policy": "microphone=(self), camera=(), geolocation=()" });
@@ -277,6 +311,18 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url.pathname === "/api/health") return send(res, 200, { ok: true, name: "JARVIS" });
     if (!url.pathname.startsWith("/api/") && (req.method === "GET" || req.method === "HEAD")) { if (serveApp(req, res, url.pathname)) return; return send(res, 404, { error: "unbekannt" }); }
+
+    if (url.pathname === "/api/login" && req.method === "POST") {
+      if (limited("login:" + ip, 5, 900e3) || limited("login:all", 30, 3600e3)) return send(res, 429, { error: "Zu viele Versuche. In 15 Minuten nochmal." });
+      const lg = load("login", null); if (!lg) return send(res, 403, { error: "Noch kein Passwort gesetzt." });
+      let b = {}; try { b = await body(req); } catch { return send(res, 400, { error: "kein JSON" }); }
+      const h = crypto.scryptSync(String(b.pw || ""), lg.salt, 64);
+      if (!crypto.timingSafeEqual(h, Buffer.from(lg.h, "hex"))) return send(res, 403, { error: "Passwort falsch." });
+      const token = crypto.randomBytes(32).toString("base64url"), id = crypto.randomBytes(4).toString("hex");
+      const devs = load("devices", []); devs.push({ id, web: true, name: String(b.name || "Browser").slice(0, 40), h: sha(token), at: Date.now() }); save("devices", devs);
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store", "set-cookie": `jv=${token}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Strict` });
+      return res.end(JSON.stringify({ ok: true }));
+    }
 
     if (url.pathname === "/api/pair" && req.method === "POST") {
       if (limited("pair:" + ip, 5, 3600e3)) return send(res, 429, { error: "Zu viele Versuche. Später nochmal." });

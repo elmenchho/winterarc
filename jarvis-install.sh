@@ -1,6 +1,24 @@
 #!/usr/bin/env bash
 # JARVIS Home-Base Installer (Ubuntu). Ausführen als root.
 set -euo pipefail
+REPO="elmenchho/winterarc"
+getsrc(){ if [ -s /etc/jarvis/github.token ]; then curl -fsSL -H "Authorization: Bearer $(cat /etc/jarvis/github.token)" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/$REPO/contents/$1?ref=main"; else curl -fsSL "https://elmenchho.github.io/winterarc/$1"; fi; }
+if [ "${1:-}" = "lock" ]; then
+  echo ">> GitHub-Schlüssel einfügen (github_pat_…). Man sieht beim Tippen NICHTS – das ist Absicht."
+  read -rsp "   Schlüssel: " K </dev/tty; echo
+  case "$K" in github_pat_*|ghp_*) ;; *) echo "   Das sieht nicht wie ein GitHub-Schlüssel aus. Abbruch."; exit 1;; esac
+  printf '%s' "$K" > /etc/jarvis/github.token; unset K
+  chown root:jarvis /etc/jarvis/github.token; chmod 640 /etc/jarvis/github.token
+  getsrc jarvis-server.js > /opt/jarvis/jarvis-server.js.new || { echo "   ❌ Schlüssel klappt nicht (kein Zugriff aufs Repo)."; rm -f /opt/jarvis/jarvis-server.js.new; exit 1; }
+  mv /opt/jarvis/jarvis-server.js.new /opt/jarvis/jarvis-server.js; chmod 644 /opt/jarvis/jarvis-server.js
+  getsrc jarvis-install.sh > /root/jarvis-install.sh 2>/dev/null || true
+  echo ">> App-Passwort festlegen (mind. 10 Zeichen). Man sieht beim Tippen NICHTS."
+  read -rsp "   Passwort: " P </dev/tty; echo; read -rsp "   Nochmal:  " P2 </dev/tty; echo
+  if [ "$P" != "$P2" ] || [ ${#P} -lt 10 ]; then echo "   ❌ Stimmt nicht überein oder zu kurz. Nochmal starten."; exit 1; fi
+  JARVIS_NEWPASS="$P" runuser -u jarvis -- env JARVIS_NEWPASS="$P" node /opt/jarvis/jarvis-server.js setpass; unset P P2
+  systemctl restart jarvis
+  echo "   ✅ Gesperrt. Nur noch mit Passwort. JARVIS-LOCK FERTIG"; exit 0
+fi
 if [ "${1:-}" = "setvoice" ]; then
   [ -n "${2:-}" ] || { echo "   Voice-ID fehlt."; exit 1; }
   printf '%s' "$2" > /etc/jarvis/voice.id; chown root:jarvis /etc/jarvis/voice.id; chmod 640 /etc/jarvis/voice.id
@@ -12,7 +30,7 @@ if [ "${1:-}" = "openai" ]; then
   case "$K" in sk-*) ;; *) echo "   Das sieht nicht wie ein OpenAI-Schlüssel aus (sk-…). Abbruch."; exit 1;; esac
   printf '%s' "$K" > /etc/jarvis/openai.key; unset K
   chown root:jarvis /etc/jarvis/openai.key; chmod 640 /etc/jarvis/openai.key
-  curl -fsSL "https://elmenchho.github.io/winterarc/jarvis-server.js" -o /opt/jarvis/jarvis-server.js && systemctl restart jarvis
+  getsrc jarvis-server.js > /opt/jarvis/jarvis-server.js && systemctl restart jarvis
   echo "   ✅ OpenAI-Stimme + Hören eingerichtet. JARVIS-OPENAI FERTIG"; exit 0
 fi
 if [ "${1:-}" = "groq" ]; then
@@ -47,7 +65,7 @@ id jarvis &>/dev/null || useradd --system --home /var/lib/jarvis --shell /usr/sb
 install -d -m 700 -o jarvis -g jarvis /var/lib/jarvis
 install -d -m 750 -o root -g jarvis /etc/jarvis
 install -d -m 755 /opt/jarvis
-curl -fsSL "$SRC/jarvis-server.js" -o /opt/jarvis/jarvis-server.js
+getsrc jarvis-server.js > /opt/jarvis/jarvis-server.js
 chmod 644 /opt/jarvis/jarvis-server.js
 echo ">> Gratis-Stimme (Microsoft Neural) …"
 [ -x /opt/jarvis/venv/bin/edge-tts ] || python3 -m venv /opt/jarvis/venv

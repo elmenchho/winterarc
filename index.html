@@ -619,7 +619,7 @@ const rows=(l,fmt)=>`<div class="list">${l.map(c=>`<div class="cr"><b>${esc(c.na
 const newsList=(l,n=8)=>l&&l.length?`<div class="list">${l.slice(0,n).map(x=>`<a class="nw" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.title)}</b><small>${x.place?`<i>${esc(x.place)}</i> · `:""}${esc(x.src)}${x.score?` · ${num(x.score,0)} ▲`:""}${x.at?" · "+ago(x.at):""}</small></a>`).join("")}</div>`:empty("Gerade keine Daten");
 let deck=[],di=0;
 function rWelt(){const W=WD2||{},B=$("#w-body");
- $("#w-upd").textContent=W.at?`Stand ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr · alle 30 Min. neu`:"Noch keine Daten";
+ $("#w-upd").textContent=W.at?`Stand ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr · jede Stunde neu`:"Noch keine Daten";
  $$("#w-sw button").forEach(b=>b.classList.toggle("on",b.dataset.w===wTab));
  const src={news:"Google News Deutschland",intl:"Google News International, übersetzt",viral:"Reddit / Google Trends, übersetzt",tech:"Hacker News, übersetzt",fin:"Yahoo Finance, CoinGecko, alternative.me · nur Info, keine Anlageberatung"};
  $("#w-src").textContent="Quelle: "+src[wTab];
