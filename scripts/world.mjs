@@ -121,22 +121,6 @@ S.tech = async () => {
   top.forEach((x, i) => { x.orig = x.title; x.title = de[i] });
   return top.slice(0, 10);
 };
-S.bets = async () => {
-  const j = await get("https://gamma-api.polymarket.com/events?active=true&closed=false&order=volume24hr&ascending=false&limit=20");
-  const out = [];
-  for (const e of j) {
-    const mk = (e.markets || []).filter(m => m.outcomePrices && !m.closed);
-    if (!mk.length) continue;
-    let q, p;
-    if (mk.length === 1) { const pr = JSON.parse(mk[0].outcomePrices); q = e.title; p = { label: "Ja", pct: Math.round(+pr[0] * 100) } }
-    else { const best = mk.map(m => ({ m, y: +JSON.parse(m.outcomePrices)[0] })).sort((a, b) => b.y - a.y)[0]; q = e.title; p = { label: best.m.groupItemTitle || best.m.question, pct: Math.round(best.y * 100) } }
-    out.push({ title: q, lead: p.label, pct: p.pct, vol: Math.round(+e.volume24hr || 0), url: `https://polymarket.com/event/${e.slug}` });
-    if (out.length >= 8) break;
-  }
-  const de = await translate(out.map(x => x.title)), dl = await translate(out.map(x => x.lead));
-  out.forEach((x, i) => { x.title = de[i]; x.lead = dl[i] });
-  return out;
-};
 S.quakes = async () => {
   const j = await get("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson");
   return j.features.slice(0, 20).map(f => ({ title: `Erdbeben M${f.properties.mag.toFixed(1)} · ${f.properties.place}`, url: f.properties.url, src: "USGS", at: new Date(f.properties.time).toISOString(), place: "Erdbeben", lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] }));
@@ -169,6 +153,13 @@ S.indices = async () => {
 const cg = path => get(`https://api.coingecko.com/api/v3/${path}`);
 S.crypto = async () => cg("coins/markets?vs_currency=eur&ids=bitcoin,ethereum,solana,ripple&sparkline=true&price_change_percentage=24h").then(j => j.map(c => ({ name: c.name, sym: c.symbol, price: c.current_price, chg: c.price_change_percentage_24h, spark: (c.sparkline_in_7d?.price || []).filter((_, i) => i % 6 === 0) })));
 S.meme = async () => { await sleep(2500); return cg("coins/markets?vs_currency=eur&category=meme-token&order=market_cap_desc&per_page=6&sparkline=true&price_change_percentage=24h").then(j => j.map(c => ({ name: c.name, sym: c.symbol, price: c.current_price, chg: c.price_change_percentage_24h, spark: (c.sparkline_in_7d?.price || []).filter((_, i) => i % 6 === 0) }))) };
+S.runners = async () => {
+  await sleep(2500);
+  const j = await cg("coins/markets?vs_currency=eur&category=meme-token&order=volume_desc&per_page=200&sparkline=true&price_change_percentage=1h,24h,7d");
+  return j.filter(c => c.market_cap > 5e6 && c.total_volume > 1e6 && c.price_change_percentage_24h_in_currency != null)
+    .map(c => ({ name: c.name, sym: c.symbol, price: c.current_price, chg: c.price_change_percentage_24h_in_currency, h1: c.price_change_percentage_1h_in_currency, d7: c.price_change_percentage_7d_in_currency, vr: c.total_volume / c.market_cap, mcap: c.market_cap, spark: (c.sparkline_in_7d?.price || []).filter((_, i) => i % 6 === 0) }))
+    .sort((a, b) => b.chg - a.chg).slice(0, 8);
+};
 S.trend = async () => { await sleep(2500); return cg("search/trending").then(j => (j.coins || []).slice(0, 8).map(c => ({ sym: c.item.symbol, name: c.item.name, chg: c.item.data?.price_change_percentage_24h?.eur ?? null }))) };
 S.fg = async () => get("https://api.alternative.me/fng/?limit=1").then(j => ({ value: +j.data[0].value, label: j.data[0].value_classification }));
 

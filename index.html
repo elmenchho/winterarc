@@ -154,7 +154,17 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
 .sheet h4{font:700 20px var(--sans);margin-bottom:6px}
 .sheet label{display:block;font-size:13px;color:var(--dim);margin:14px 0 6px}
 .sheet p{font-size:15px;line-height:1.5;color:#c9d4da}
-#w-sw button{font-size:13px}
+#w-sw button{font-size:12px;padding:9px 0;letter-spacing:-.01em}
+.stack{position:relative;height:210px;margin-top:14px}
+.ncard{position:absolute;inset:0;border-radius:24px;padding:20px;background:linear-gradient(160deg,#122029,#0b1218);border:1px solid rgba(95,212,255,.22);display:flex;flex-direction:column;justify-content:space-between;touch-action:pan-y;will-change:transform;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.ncard.back{transform:translateY(12px) scale(.95);opacity:.5;pointer-events:none}
+.ncard.in{animation:flyin .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes flyin{from{transform:translateY(60px) scale(.9);opacity:0}}
+.ncard .pl{font-size:12px;font-weight:600;color:var(--c);letter-spacing:.06em;text-transform:uppercase}
+.ncard b{font:600 19px/1.3 var(--sans);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px}
+.ncard small{font-size:12px;color:var(--dim)}
+.ncard .ft{display:flex;justify-content:space-between;align-items:center}
+.hint{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:10px;padding:0 4px}
 .sw{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:14px 0 4px}.sw button{flex:1;text-align:center;padding:9px 0;border-radius:10px;font-size:14px;font-weight:600;color:var(--dim)}.sw button.on{background:var(--card2);color:var(--fg);box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
 .tm{font-size:13px;font-weight:600;color:var(--c);min-width:44px;font-variant-numeric:tabular-nums}.tm.o{color:var(--amb)}
 .cash{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);width:100%}.cash:last-child{border:0}.cash .t{flex:1;font-size:15px}.cash .t small{display:block;font-size:12px;color:var(--dim);margin-top:2px}.cash .a{font-weight:600;font-variant-numeric:tabular-nums}
@@ -261,7 +271,7 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
  <div class="top"><div><h2>Welt</h2><div class="sub" id="w-upd">—</div></div></div>
  <div id="globe"><div class="msg" id="g-msg">Globus wird geladen …</div></div>
  <div id="pick"></div>
- <div class="sw" id="w-sw"><button class="on" data-w="news">News</button><button data-w="viral">Viral</button><button data-w="tech">Tech</button><button data-w="bets">Wetten</button><button data-w="fin">Finanzen</button></div>
+ <div class="sw" id="w-sw"><button class="on" data-w="news">Deutschland</button><button data-w="fin">Finanzen</button><button data-w="intl">Welt</button><button data-w="viral">Viral</button><button data-w="tech">Tech</button></div>
  <div id="w-body"></div>
  <p class="note" id="w-src"></p>
 </section>
@@ -597,7 +607,7 @@ async function initGlobe(){if(globe||globeTry)return;globeTry=true;const box=$("
   globe.pointOfView({lat:30,lng:15,altitude:2.1});
   addEventListener("resize",()=>globe&&globe.width(box.clientWidth));if(WD2)globePts()}
  catch(e){globeTry=false;const m=$("#g-msg");if(m)m.textContent="Globus konnte nicht laden"}}
-function globePts(){if(!globe||!WD2)return;const P=[...(WD2.news||[]),...(WD2.intl||[])].filter(n=>n.lat!=null).map(n=>({...n,c:"#5fd4ff",r:.45})).concat((WD2.quakes||[]).map(q=>({...q,c:"#ffb547",r:.35})));globe.pointsData(P).ringsData(P.slice(0,16))}
+function globePts(){if(!globe||!WD2)return;const P=[...(WD2.news||[]),...(WD2.intl||[])].filter(n=>n.lat!=null).map(n=>({...n,c:"#5fd4ff",r:.45})).concat((WD2.quakes||[]).map(q=>({...q,c:"#ffb547",r:.35})));globe.pointsData(P);if(wTab!=="fin"&&deck[di])focusGlobe(deck[di])}
 function showPick(d){$("#pick").innerHTML=`<div class="list" style="margin-top:4px"><a class="nw" href="${esc(d.url)}" target="_blank" rel="noopener"><b>${esc(d.title)}</b><small><i>${esc(d.place||"")}</i> · ${esc(d.src)}${d.at?" · "+ago(d.at):""}</small></a></div>`}
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?`vor ${Math.max(1,m)} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} T.`}
 const num=(v,d=2)=>v==null?"—":v.toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:0});
@@ -607,23 +617,38 @@ function spark(a,up){if(!a||a.length<2)return"<span></span>";const mn=Math.min(.
  return`<svg width="70" height="24" viewBox="0 0 70 24"><polyline fill="none" stroke="${up?"#4ef0a0":"#ff6b5f"}" stroke-width="1.5" stroke-linejoin="round" points="${a.map((v,i)=>`${(i*70/(a.length-1)).toFixed(1)},${(22-(v-mn)/((mx-mn)||1)*20).toFixed(1)}`).join(" ")}"/></svg>`}
 const rows=(l,fmt)=>`<div class="list">${l.map(c=>`<div class="cr"><b>${esc(c.name)}${c.sym?`<small>${esc(String(c.sym).toUpperCase())}</small>`:""}</b>${spark(c.spark,(c.chg||0)>=0)}<div class="p">${fmt(c)}${pct(c.chg)}</div></div>`).join("")}</div>`;
 const newsList=(l,n=8)=>l&&l.length?`<div class="list">${l.slice(0,n).map(x=>`<a class="nw" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.title)}</b><small>${x.place?`<i>${esc(x.place)}</i> · `:""}${esc(x.src)}${x.score?` · ${num(x.score,0)} ▲`:""}${x.at?" · "+ago(x.at):""}</small></a>`).join("")}</div>`:empty("Gerade keine Daten");
+let deck=[],di=0;
 function rWelt(){const W=WD2||{},B=$("#w-body");
  $("#w-upd").textContent=W.at?`Stand ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr · alle 30 Min. neu`:"Noch keine Daten";
  $$("#w-sw button").forEach(b=>b.classList.toggle("on",b.dataset.w===wTab));
- const src={news:"GDELT · deutsche und internationale Medien, übersetzt",viral:"Reddit · Top des Tages, übersetzt",tech:"Hacker News · Top des Tages, übersetzt",bets:"Polymarket · worauf Leute Geld setzen, nur Info",fin:"Yahoo Finance, CoinGecko, alternative.me · nur Info, keine Anlageberatung"};
+ const src={news:"Google News Deutschland",intl:"Google News International, übersetzt",viral:"Reddit / Google Trends, übersetzt",tech:"Hacker News, übersetzt",fin:"Yahoo Finance, CoinGecko, alternative.me · nur Info, keine Anlageberatung"};
  $("#w-src").textContent="Quelle: "+src[wTab];
- if(wTab==="news")B.innerHTML=`<h3>Deutschland <span>Top 24 h</span></h3>${newsList(W.news,5)}<h3>International <span>übersetzt</span></h3>${newsList(W.intl,6)}`;
- if(wTab==="viral")B.innerHTML=`<h3>Was heute abgeht</h3>${newsList(W.viral,8)}`;
- if(wTab==="tech")B.innerHTML=`<h3>Tech &amp; KI <span>Hacker News</span></h3>${newsList(W.tech,8)}`;
- if(wTab==="bets")B.innerHTML=`<h3>Worauf die Welt wettet</h3>`+(W.bets&&W.bets.length?`<div class="list">${W.bets.map(b=>`<a class="nw" href="${esc(b.url)}" target="_blank" rel="noopener"><b>${esc(b.title)}</b><div style="display:flex;align-items:center;gap:10px;margin-top:8px"><div class="bar" style="flex:1"><i style="width:${b.pct}%"></i></div><span style="font-size:13px;font-weight:600;color:var(--c)">${b.pct} %</span></div><small>Vorne: ${esc(b.lead)} · ${num(b.vol,0)} $ heute gesetzt</small></a>`).join("")}</div>`:empty("Gerade keine Daten"));
- if(wTab==="fin"){let h="";
-  if(W.fg){const v=W.fg.value,col=v<25?"#ff6b5f":v<45?"#ffb547":v<55?"#f2f6f8":"#4ef0a0",lab={"Extreme Fear":"Extreme Angst","Fear":"Angst","Neutral":"Neutral","Greed":"Gier","Extreme Greed":"Extreme Gier"}[W.fg.label]||W.fg.label;
-   h+=`<h3>Stimmung <span>Krypto</span></h3><div class="list"><div class="fg"><div class="n" style="color:${col}">${v}</div><div style="flex:1"><b style="color:${col};font-size:16px">${esc(lab)}</b><div class="bar" style="margin-top:10px"><i style="width:${v}%;background:${col};box-shadow:none"></i></div><div style="font-size:11px;color:var(--dim);margin-top:6px">Fear &amp; Greed Index · 0–100</div></div></div></div>`}
-  h+=`<h3>Märkte <span>Heute</span></h3>`+(W.indices&&W.indices.length?rows(W.indices,c=>c.name==="EUR/USD"?num(c.price,4):num(c.price,c.price>=1000?0:2)+(c.cur==="EUR"?" €":c.cur==="USD"?" $":"")):empty("—"));
-  h+=`<h3>Krypto <span>EUR · 24 h</span></h3>`+(W.crypto&&W.crypto.length?rows(W.crypto,c=>eur(c.price)):empty("—"));
-  h+=`<h3>Meme-Coins <span>EUR · 24 h</span></h3>`+(W.meme&&W.meme.length?rows(W.meme,c=>eur(c.price)):empty("—"));
-  if(W.trend&&W.trend.length)h+=`<h3>Trending</h3><div class="list"><div class="chips">${W.trend.map(t=>`<span class="chip"><b>${esc(t.sym)}</b> ${esc(t.name)}${t.chg!=null?` <span class="${t.chg>=0?"up":"dn"}">${t.chg>=0?"+":""}${t.chg.toFixed(0)}%</span>`:""}</span>`).join("")}</div></div>`;
-  B.innerHTML=h}}
+ if(wTab!=="fin"){deck=(W[wTab]||[]).slice(0,15);di=0;B.innerHTML=`<div class="stack" id="stack"></div><div class="hint"><span id="dcnt"></span><span>Wischen = weiter · Tippen = lesen</span></div>`;drawDeck();return}
+ let h="";
+ if(W.runners&&W.runners.length)h+=`<h3>Runner heute <span>Meme · Top 24 h</span></h3><div class="list">${W.runners.map(c=>`<div class="cr"><b>${esc(c.name)}<small>${esc(String(c.sym).toUpperCase())} · 7T ${c.d7!=null?(c.d7>=0?"+":"")+c.d7.toFixed(0)+" %":"—"}${c.vr>.5?' · <span style="color:var(--amb)">Volumen hoch</span>':""}</small></b>${spark(c.spark,(c.chg||0)>=0)}<div class="p">${eur(c.price)}${pct(c.chg)}</div></div>`).join("")}</div><p class="note" style="margin-top:8px">Zeigt Schwung, keine Vorhersage. Meme-Coins können genauso schnell abstürzen.</p>`;
+ h+=`<h3>Meme-Coins <span>Größte · 24 h</span></h3>`+(W.meme&&W.meme.length?rows(W.meme,c=>eur(c.price)):empty("—"));
+ h+=`<h3>Krypto <span>EUR · 24 h</span></h3>`+(W.crypto&&W.crypto.length?rows(W.crypto,c=>eur(c.price)):empty("—"));
+ if(W.fg){const v=W.fg.value,col=v<25?"#ff6b5f":v<45?"#ffb547":v<55?"#f2f6f8":"#4ef0a0",lab={"Extreme Fear":"Extreme Angst","Fear":"Angst","Neutral":"Neutral","Greed":"Gier","Extreme Greed":"Extreme Gier"}[W.fg.label]||W.fg.label;
+  h+=`<h3>Stimmung <span>Krypto</span></h3><div class="list"><div class="fg"><div class="n" style="color:${col}">${v}</div><div style="flex:1"><b style="color:${col};font-size:16px">${esc(lab)}</b><div class="bar" style="margin-top:10px"><i style="width:${v}%;background:${col};box-shadow:none"></i></div><div style="font-size:11px;color:var(--dim);margin-top:6px">Fear &amp; Greed Index · 0–100</div></div></div></div>`}
+ h+=`<h3>Börse <span>Heute</span></h3>`+(W.indices&&W.indices.length?rows(W.indices,c=>c.name==="EUR/USD"?num(c.price,4):num(c.price,c.price>=1000?0:2)+(c.cur==="EUR"?" €":c.cur==="USD"?" $":"")):empty("—"));
+ if(W.trend&&W.trend.length)h+=`<h3>Trending Coins</h3><div class="list"><div class="chips">${W.trend.map(t=>`<span class="chip"><b>${esc(t.sym)}</b> ${esc(t.name)}${t.chg!=null?` <span class="${t.chg>=0?"up":"dn"}">${t.chg>=0?"+":""}${t.chg.toFixed(0)}%</span>`:""}</span>`).join("")}</div></div>`;
+ B.innerHTML=h;if(globe)globe.controls().autoRotate=true}
+function cardHTML(x){return`<div><div class="pl">${esc(x.place||x.src)}</div><b>${esc(x.title)}</b></div><div class="ft"><small>${esc(x.src)}${x.score?` · ${num(x.score,0)} ▲`:""}${x.at?" · "+ago(x.at):""}</small><span class="x">Lesen ›</span></div>`}
+function drawDeck(){const st=$("#stack");if(!st)return;st.innerHTML="";const c=$("#dcnt");
+ if(!deck.length){st.innerHTML=`<div class="ncard" style="align-items:center;justify-content:center;color:var(--dim)">Gerade keine Daten</div>`;c.textContent="";return}
+ if(di>=deck.length){st.innerHTML=`<div class="ncard in" style="align-items:center;justify-content:center;text-align:center"><b style="margin:0">Du bist auf dem Stand.</b><button class="x" style="margin-top:14px;padding:9px 14px" id="again">Nochmal von vorn</button></div>`;c.textContent=`${deck.length} / ${deck.length}`;$("#again").onclick=()=>{di=0;drawDeck()};if(globe)globe.controls().autoRotate=true;return}
+ if(deck[di+1]){const bk=document.createElement("div");bk.className="ncard back";bk.innerHTML=cardHTML(deck[di+1]);st.appendChild(bk)}
+ const x=deck[di],cd=document.createElement("div");cd.className="ncard in";cd.innerHTML=cardHTML(x);st.appendChild(cd);c.textContent=`${di+1} / ${deck.length}`;
+ focusGlobe(x);
+ let sx=0,sy=0,dx=0,drag=false,moved=false;
+ cd.addEventListener("pointerdown",e=>{drag=true;moved=false;sx=e.clientX;sy=e.clientY;dx=0;cd.style.transition="none";cd.classList.remove("in");cd.setPointerCapture(e.pointerId)});
+ cd.addEventListener("pointermove",e=>{if(!drag)return;dx=e.clientX-sx;if(Math.abs(dx)>6)moved=true;cd.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;cd.style.opacity=String(1-Math.min(.6,Math.abs(dx)/400))});
+ const end=()=>{if(!drag)return;drag=false;cd.style.transition="transform .3s ease, opacity .3s";
+  if(Math.abs(dx)>90){cd.style.transform=`translateX(${dx>0?520:-520}px) rotate(${dx>0?25:-25}deg)`;cd.style.opacity="0";buzz();setTimeout(()=>{di++;drawDeck()},220)}
+  else{cd.style.transform="";cd.style.opacity="";if(!moved)window.open(x.url,"_blank","noopener")}};
+ cd.addEventListener("pointerup",end);cd.addEventListener("pointercancel",()=>{drag=false;cd.style.transform="";cd.style.opacity=""})}
+function focusGlobe(x){if(!globe)return;if(x.lat==null){globe.controls().autoRotate=true;globe.ringsData([]);return}
+ globe.controls().autoRotate=false;globe.pointOfView({lat:x.lat,lng:x.lng,altitude:1.7},1200);globe.ringsData([{...x,c:"#ffb547"}])}
 $$("#w-sw button").forEach(b=>b.onclick=()=>{wTab=b.dataset.w;rWelt()});
 async function loadWorld(){initGlobe();if(!WD2){try{WD2=JSON.parse(localStorage.getItem("jarvis-world2")||"null")}catch(_){}}rWelt();
  try{const j=await getJSON("world.json?t="+Date.now());WD2=j;try{localStorage.setItem("jarvis-world2",JSON.stringify(j))}catch(_){}}catch(_){}
