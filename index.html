@@ -154,6 +154,7 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
 .sheet h4{font:700 20px var(--sans);margin-bottom:6px}
 .sheet label{display:block;font-size:13px;color:var(--dim);margin:14px 0 6px}
 .sheet p{font-size:15px;line-height:1.5;color:#c9d4da}
+#w-sw button{font-size:13px}
 .sw{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:14px 0 4px}.sw button{flex:1;text-align:center;padding:9px 0;border-radius:10px;font-size:14px;font-weight:600;color:var(--dim)}.sw button.on{background:var(--card2);color:var(--fg);box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
 .tm{font-size:13px;font-weight:600;color:var(--c);min-width:44px;font-variant-numeric:tabular-nums}.tm.o{color:var(--amb)}
 .cash{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);width:100%}.cash:last-child{border:0}.cash .t{flex:1;font-size:15px}.cash .t small{display:block;font-size:12px;color:var(--dim);margin-top:2px}.cash .a{font-weight:600;font-variant-numeric:tabular-nums}
@@ -257,20 +258,12 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
 
 <!-- ================= WELT ================= -->
 <section class="view" id="v-welt">
- <div class="top"><div><h2>Welt</h2><div class="sub" id="w-upd">—</div></div><button class="x" style="padding:8px 12px" data-act="wrefresh">Aktualisieren</button></div>
+ <div class="top"><div><h2>Welt</h2><div class="sub" id="w-upd">—</div></div></div>
  <div id="globe"><div class="msg" id="g-msg">Globus wird geladen …</div></div>
  <div id="pick"></div>
- <h3>Lagebericht <span>Top 5 · 24 h</span></h3>
- <div class="list" id="w-top"><div class="it"><span class="t" style="color:var(--dim)">Lädt …</span></div></div>
- <h3>Märkte <span>EUR · 24 h</span></h3>
- <div class="list" id="w-mkt"><div class="it"><span class="t" style="color:var(--dim)">Lädt …</span></div></div>
- <h3>Stimmung <span>Krypto</span></h3>
- <div class="list" id="w-fg"></div>
- <h3>Meme-Coins <span>EUR · 24 h</span></h3>
- <div class="list" id="w-meme"></div>
- <h3>Trending</h3>
- <div class="list" id="w-trend"></div>
- <p class="note">Quellen: GDELT (Nachrichten), USGS (Erdbeben), CoinGecko und alternative.me (Krypto). Nur Info, keine Anlageberatung.</p>
+ <div class="sw" id="w-sw"><button class="on" data-w="news">News</button><button data-w="viral">Viral</button><button data-w="tech">Tech</button><button data-w="bets">Wetten</button><button data-w="fin">Finanzen</button></div>
+ <div id="w-body"></div>
+ <p class="note" id="w-src"></p>
 </section>
 
 <!-- ================= ICH ================= -->
@@ -574,12 +567,12 @@ const ACT={
  export:()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`jarvis-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove()},
  import:()=>$("#imp").click(),
  reset:()=>sheet("Alles zurücksetzen?",`<p>Löscht alle Einträge, XP, Projekte, Cash und Protokolle. Tag 1 wird heute.</p>`,[["Abbrechen"],["Alles löschen","w",()=>{S=fresh();S.start=today();for(const p of Object.values(S.prot))p.since=today()+"T00:00";save();lastLvl=null;renderAll()}]]),
- wrefresh:()=>loadWorld(true)};
+ wrefresh:loadWorld};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&ACT[b.dataset.act])ACT[b.dataset.act]();const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
 $("#imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o&&o.v){S=o;if(!S.projects)S.projects=[];save();renderAll();toast("<b>Import ok</b>")}}catch(_){toast("Datei ungültig")}e.target.value=""};
 
 /* ---------- nav ---------- */
-const R={heute:rHeute,training:rTraining,essen:rEssen,business:rBusiness,cash:rCash,welt:()=>loadWorld(false),ich:rIch};
+const R={heute:rHeute,training:rTraining,essen:rEssen,business:rBusiness,cash:rCash,welt:loadWorld,ich:rIch};
 let cur="heute";
 const NAVOF={essen:"training",cash:"business"};
 function go(v){cur=v;$$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===(NAVOF[v]||v)));window.scrollTo(0,0);R[v]()}
@@ -587,15 +580,12 @@ $$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 function renderAll(){rHeute();if(cur!=="heute"&&cur!=="welt")R[cur]()}
 
 /* ================= WELT ================= */
-const CC={"Deutschland":[51.2,10.4],"Österreich":[47.6,14.1],"Schweiz":[46.8,8.2],"Frankreich":[46.6,2.4],"Italien":[42.8,12.6],"Spanien":[40.2,-3.6],"Portugal":[39.6,-8],"Großbritannien":[54,-2.4],"England":[52.5,-1.5],"Irland":[53.2,-8],"Niederlande":[52.2,5.5],"Belgien":[50.6,4.6],"Polen":[52,19.4],"Tschechien":[49.8,15.5],"Ungarn":[47.2,19.4],"Rumänien":[45.9,24.9],"Griechenland":[39.1,22],"Schweden":[62,15],"Norwegen":[61,9],"Finnland":[64,26],"Dänemark":[56,10],"Ukraine":[49,31.4],"Kiew":[50.45,30.5],"Russland":[61,90],"Moskau":[55.75,37.6],"Belarus":[53.7,28],"Türkei":[39,35],"Israel":[31.4,35],"Gaza":[31.4,34.4],"Libanon":[33.9,35.8],"Syrien":[35,38.5],"Iran":[32.4,53.7],"Irak":[33.2,43.7],"Saudi-Arabien":[23.9,45],"Jemen":[15.6,48],"Ägypten":[26.8,30.8],"Libyen":[27,17],"Sudan":[15.5,30],"Äthiopien":[9,40],"Kenia":[0.2,37.9],"Nigeria":[9.1,8.7],"Südafrika":[-30.6,22.9],"Kongo":[-2.9,23.6],"Marokko":[31.8,-7.1],"Algerien":[28,1.7],"Indien":[21,78],"Pakistan":[30.4,69.3],"Afghanistan":[33.9,67.7],"China":[35.9,104.2],"Peking":[39.9,116.4],"Taiwan":[23.7,121],"Japan":[36.2,138.3],"Südkorea":[36.5,127.9],"Nordkorea":[40.3,127.5],"Vietnam":[14.1,108.3],"Thailand":[15.9,100.9],"Indonesien":[-2.5,118],"Philippinen":[12.9,121.8],"Australien":[-25.3,133.8],"Neuseeland":[-41,174.9],"USA":[39.8,-98.6],"Washington":[38.9,-77],"Kanada":[56.1,-106.3],"Mexiko":[23.6,-102.6],"Brasilien":[-14.2,-51.9],"Argentinien":[-38.4,-63.6],"Venezuela":[6.4,-66.6],"Kolumbien":[4.6,-74.3],"Chile":[-35.7,-71.5],"Kuba":[21.5,-77.8],"Grönland":[72,-40],"EU":[50.8,4.4],"Brüssel":[50.85,4.35],"Berlin":[52.52,13.4],"Bayern":[48.8,11.5],"München":[48.14,11.58],"Augsburg":[48.37,10.9],"Bundestag":[52.52,13.4],"Kreml":[55.75,37.6],"Nahost":[31.5,35]};
-const SRC={"Germany":"Deutschland","Austria":"Österreich","Switzerland":"Schweiz","United States":"USA","United Kingdom":"Großbritannien","France":"Frankreich"};
-const CK="jarvis-world";let globe=null,worldBusy=false,globeTry=false;
+let globe=null,globeTry=false,WD2=null,wTab="news";
 async function getJSON(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function initGlobe(){if(globe||globeTry)return;globeTry=true;const box=$("#globe");
- try{if(!window.Globe)await loadScript("https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js");
-  if(!window.topojson)await loadScript("https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js");
-  const topo=await getJSON("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json"),feats=topojson.feature(topo,topo.objects.countries).features;
+ try{if(!window.Globe)await loadScript("vendor/globe.gl.min.js");if(!window.topojson)await loadScript("vendor/topojson-client.min.js");
+  const topo=await getJSON("vendor/countries-110m.json"),feats=topojson.feature(topo,topo.objects.countries).features;
   const m=$("#g-msg");m&&m.remove();
   globe=Globe()(box).width(box.clientWidth).height(330).backgroundColor("rgba(0,0,0,0)").showAtmosphere(true).atmosphereColor("#2aa7e0").atmosphereAltitude(.16)
    .hexPolygonsData(feats).hexPolygonResolution(3).hexPolygonMargin(.5).hexPolygonColor(()=>"rgba(95,212,255,0.5)")
@@ -605,43 +595,39 @@ async function initGlobe(){if(globe||globeTry)return;globeTry=true;const box=$("
   try{globe.globeMaterial().color.set("#0a1a24")}catch(_){}
   globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=.5;globe.controls().enableZoom=false;
   globe.pointOfView({lat:30,lng:15,altitude:2.1});
-  addEventListener("resize",()=>globe&&globe.width(box.clientWidth))}
- catch(e){globeTry=false;const m=$("#g-msg");if(m)m.textContent="Globus offline · keine Verbindung"}}
-function showPick(d){$("#pick").innerHTML=`<div class="list" style="margin-top:4px"><a class="nw" href="${esc(d.url)}" target="_blank" rel="noopener"><b>${esc(d.title)}</b><small><i>${esc(d.place)}</i> · ${esc(d.src)} · ${esc(d.time)}</small></a></div>`}
-function placeOf(title,srcc){let best=null,bi=1e9;for(const k in CC){const m=new RegExp("(^|[^\\wäöüß])"+k+"([^\\wäöüß]|$)","i").exec(title);if(m&&m.index<bi){bi=m.index;best=k}}return best||SRC[srcc]||null}
-function fmtTime(s){const m=s&&s.match(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)/);return m?`${+m[3]}.${+m[2]}. ${m[4]}:${m[5]}`:""}
-const eur=v=>v>=1?v.toLocaleString("de-DE",{maximumFractionDigits:v>=1000?0:2})+" €":v.toLocaleString("de-DE",{maximumSignificantDigits:3})+" €";
+  addEventListener("resize",()=>globe&&globe.width(box.clientWidth));if(WD2)globePts()}
+ catch(e){globeTry=false;const m=$("#g-msg");if(m)m.textContent="Globus konnte nicht laden"}}
+function globePts(){if(!globe||!WD2)return;const P=[...(WD2.news||[]),...(WD2.intl||[])].filter(n=>n.lat!=null).map(n=>({...n,c:"#5fd4ff",r:.45})).concat((WD2.quakes||[]).map(q=>({...q,c:"#ffb547",r:.35})));globe.pointsData(P).ringsData(P.slice(0,16))}
+function showPick(d){$("#pick").innerHTML=`<div class="list" style="margin-top:4px"><a class="nw" href="${esc(d.url)}" target="_blank" rel="noopener"><b>${esc(d.title)}</b><small><i>${esc(d.place||"")}</i> · ${esc(d.src)}${d.at?" · "+ago(d.at):""}</small></a></div>`}
+function ago(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?`vor ${Math.max(1,m)} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} T.`}
+const num=(v,d=2)=>v==null?"—":v.toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:0});
+const eur=v=>v==null?"—":v>=1?num(v,v>=1000?0:2)+" €":v.toLocaleString("de-DE",{maximumSignificantDigits:3})+" €";
 const pct=v=>v==null?"":`<small class="${v>=0?"up":"dn"}">${v>=0?"+":""}${v.toFixed(1).replace(".",",")} %</small>`;
-function spark(arr,up){if(!arr||arr.length<2)return"<span></span>";const a=arr.filter((_,i)=>i%4===0),mn=Math.min(...a),mx=Math.max(...a);
+function spark(a,up){if(!a||a.length<2)return"<span></span>";const mn=Math.min(...a),mx=Math.max(...a);
  return`<svg width="70" height="24" viewBox="0 0 70 24"><polyline fill="none" stroke="${up?"#4ef0a0":"#ff6b5f"}" stroke-width="1.5" stroke-linejoin="round" points="${a.map((v,i)=>`${(i*70/(a.length-1)).toFixed(1)},${(22-(v-mn)/((mx-mn)||1)*20).toFixed(1)}`).join(" ")}"/></svg>`}
-function crRows(list){return list.map(c=>`<div class="cr"><b>${esc(c.name)}<small>${esc(String(c.symbol).toUpperCase())}</small></b>${spark(c.sparkline_in_7d&&c.sparkline_in_7d.price,(c.price_change_percentage_24h||0)>=0)}<div class="p">${eur(c.current_price)}${pct(c.price_change_percentage_24h)}</div></div>`).join("")}
-function rWorld(W){$("#w-upd").textContent=W.at?"Stand "+new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr":"Noch keine Daten";
- const news=W.news||[];
- $("#w-top").innerHTML=news.length?news.slice(0,5).map(n=>`<a class="nw" href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(n.title)}</b><small>${n.place?`<i>${esc(n.place)}</i> · `:""}${esc(n.src)} · ${esc(n.time)}</small></a>`).join(""):empty("Keine Nachrichten. Offline?");
- $("#w-mkt").innerHTML=W.mkt&&W.mkt.length?crRows(W.mkt):empty("Keine Kurse. Offline?");
- $("#w-meme").innerHTML=W.meme&&W.meme.length?crRows(W.meme):empty("—");
- $("#w-trend").innerHTML=W.trend&&W.trend.length?`<div class="chips">${W.trend.map(t=>`<span class="chip"><b>${esc(t.s)}</b> ${esc(t.n)}</span>`).join("")}</div>`:empty("—");
- if(W.fg){const v=+W.fg.value,col=v<25?"#ff6b5f":v<45?"#ffb547":v<55?"#f2f6f8":"#4ef0a0",lab={"Extreme Fear":"Extreme Angst","Fear":"Angst","Neutral":"Neutral","Greed":"Gier","Extreme Greed":"Extreme Gier"}[W.fg.value_classification]||W.fg.value_classification;
-  $("#w-fg").innerHTML=`<div class="fg"><div class="n" style="color:${col}">${v}</div><div style="flex:1"><b style="color:${col};font-size:16px">${esc(lab)}</b><div class="bar" style="margin-top:10px"><i style="width:${v}%;background:${col};box-shadow:none"></i></div><div style="font-size:11px;color:var(--dim);margin-top:6px">Fear &amp; Greed Index · 0–100</div></div></div>`}
- else $("#w-fg").innerHTML=empty("—");
- if(globe){const pts=news.filter(n=>n.lat!=null).map(n=>({...n,c:"#5fd4ff",r:.45})).concat((W.quakes||[]).map(q=>({...q,c:"#ffb547",r:.35})));globe.pointsData(pts).ringsData(pts.slice(0,14))}}
-async function loadWorld(force){let W={};try{W=JSON.parse(localStorage.getItem(CK)||"{}")}catch(_){}
- initGlobe().then(()=>{let C2={};try{C2=JSON.parse(localStorage.getItem(CK)||"{}")}catch(_){}if(globe)rWorld(C2)});rWorld(W);
- if(worldBusy)return;if(!force&&W.at&&Date.now()-W.at<10*60e3)return;
- worldBusy=true;$("#w-upd").textContent="Aktualisiere …";const N={at:Date.now()};
- const q=encodeURIComponent("(Krieg OR Regierung OR Wahl OR Präsident OR Wirtschaft OR Angriff OR Erdbeben OR Börse OR Gipfel OR Konflikt) sourcelang:german");
- await Promise.allSettled([
-  getJSON(`https://api.gdeltproject.org/api/v2/doc/doc?query=${q}&mode=artlist&maxrecords=120&format=json&timespan=24h&sort=hybridrel`).then(j=>{const seen=new Set();
-   N.news=(j.articles||[]).filter(a=>{const t=a.title.toLowerCase().slice(0,48);if(seen.has(t))return false;seen.add(t);return true}).slice(0,60).map(a=>{const p=placeOf(a.title,a.sourcecountry),ll=p&&CC[p];
-    return{title:a.title,url:a.url,src:a.domain,time:fmtTime(a.seendate),place:p,lat:ll?ll[0]+(Math.random()-.5)*1.5:null,lng:ll?ll[1]+(Math.random()-.5)*1.5:null}})}),
-  getJSON("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson").then(j=>{N.quakes=j.features.slice(0,25).map(f=>({title:`Erdbeben M${f.properties.mag.toFixed(1)} · ${f.properties.place}`,url:f.properties.url,src:"USGS",time:new Date(f.properties.time).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}),place:"Erdbeben",lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]}))}),
-  getJSON("https://api.coingecko.com/api/v3/coins/markets?vs_currency=eur&ids=bitcoin,ethereum,solana,ripple&sparkline=true&price_change_percentage=24h").then(j=>{N.mkt=j}),
-  getJSON("https://api.coingecko.com/api/v3/coins/markets?vs_currency=eur&category=meme-token&order=market_cap_desc&per_page=8&sparkline=true&price_change_percentage=24h").then(j=>{N.meme=j}),
-  getJSON("https://api.coingecko.com/api/v3/search/trending").then(j=>{N.trend=(j.coins||[]).slice(0,10).map(c=>({s:c.item.symbol,n:c.item.name}))}),
-  getJSON("https://api.alternative.me/fng/?limit=1").then(j=>{N.fg=j.data&&j.data[0]})]);
- for(const k of["news","quakes","mkt","meme","trend","fg"])if(N[k]==null&&W[k]!=null)N[k]=W[k];
- try{localStorage.setItem(CK,JSON.stringify(N))}catch(_){}
- worldBusy=false;rWorld(N)}
+const rows=(l,fmt)=>`<div class="list">${l.map(c=>`<div class="cr"><b>${esc(c.name)}${c.sym?`<small>${esc(String(c.sym).toUpperCase())}</small>`:""}</b>${spark(c.spark,(c.chg||0)>=0)}<div class="p">${fmt(c)}${pct(c.chg)}</div></div>`).join("")}</div>`;
+const newsList=(l,n=8)=>l&&l.length?`<div class="list">${l.slice(0,n).map(x=>`<a class="nw" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.title)}</b><small>${x.place?`<i>${esc(x.place)}</i> · `:""}${esc(x.src)}${x.score?` · ${num(x.score,0)} ▲`:""}${x.at?" · "+ago(x.at):""}</small></a>`).join("")}</div>`:empty("Gerade keine Daten");
+function rWelt(){const W=WD2||{},B=$("#w-body");
+ $("#w-upd").textContent=W.at?`Stand ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr · alle 30 Min. neu`:"Noch keine Daten";
+ $$("#w-sw button").forEach(b=>b.classList.toggle("on",b.dataset.w===wTab));
+ const src={news:"GDELT · deutsche und internationale Medien, übersetzt",viral:"Reddit · Top des Tages, übersetzt",tech:"Hacker News · Top des Tages, übersetzt",bets:"Polymarket · worauf Leute Geld setzen, nur Info",fin:"Yahoo Finance, CoinGecko, alternative.me · nur Info, keine Anlageberatung"};
+ $("#w-src").textContent="Quelle: "+src[wTab];
+ if(wTab==="news")B.innerHTML=`<h3>Deutschland <span>Top 24 h</span></h3>${newsList(W.news,5)}<h3>International <span>übersetzt</span></h3>${newsList(W.intl,6)}`;
+ if(wTab==="viral")B.innerHTML=`<h3>Was heute abgeht</h3>${newsList(W.viral,8)}`;
+ if(wTab==="tech")B.innerHTML=`<h3>Tech &amp; KI <span>Hacker News</span></h3>${newsList(W.tech,8)}`;
+ if(wTab==="bets")B.innerHTML=`<h3>Worauf die Welt wettet</h3>`+(W.bets&&W.bets.length?`<div class="list">${W.bets.map(b=>`<a class="nw" href="${esc(b.url)}" target="_blank" rel="noopener"><b>${esc(b.title)}</b><div style="display:flex;align-items:center;gap:10px;margin-top:8px"><div class="bar" style="flex:1"><i style="width:${b.pct}%"></i></div><span style="font-size:13px;font-weight:600;color:var(--c)">${b.pct} %</span></div><small>Vorne: ${esc(b.lead)} · ${num(b.vol,0)} $ heute gesetzt</small></a>`).join("")}</div>`:empty("Gerade keine Daten"));
+ if(wTab==="fin"){let h="";
+  if(W.fg){const v=W.fg.value,col=v<25?"#ff6b5f":v<45?"#ffb547":v<55?"#f2f6f8":"#4ef0a0",lab={"Extreme Fear":"Extreme Angst","Fear":"Angst","Neutral":"Neutral","Greed":"Gier","Extreme Greed":"Extreme Gier"}[W.fg.label]||W.fg.label;
+   h+=`<h3>Stimmung <span>Krypto</span></h3><div class="list"><div class="fg"><div class="n" style="color:${col}">${v}</div><div style="flex:1"><b style="color:${col};font-size:16px">${esc(lab)}</b><div class="bar" style="margin-top:10px"><i style="width:${v}%;background:${col};box-shadow:none"></i></div><div style="font-size:11px;color:var(--dim);margin-top:6px">Fear &amp; Greed Index · 0–100</div></div></div></div>`}
+  h+=`<h3>Märkte <span>Heute</span></h3>`+(W.indices&&W.indices.length?rows(W.indices,c=>c.name==="EUR/USD"?num(c.price,4):num(c.price,c.price>=1000?0:2)+(c.cur==="EUR"?" €":c.cur==="USD"?" $":"")):empty("—"));
+  h+=`<h3>Krypto <span>EUR · 24 h</span></h3>`+(W.crypto&&W.crypto.length?rows(W.crypto,c=>eur(c.price)):empty("—"));
+  h+=`<h3>Meme-Coins <span>EUR · 24 h</span></h3>`+(W.meme&&W.meme.length?rows(W.meme,c=>eur(c.price)):empty("—"));
+  if(W.trend&&W.trend.length)h+=`<h3>Trending</h3><div class="list"><div class="chips">${W.trend.map(t=>`<span class="chip"><b>${esc(t.sym)}</b> ${esc(t.name)}${t.chg!=null?` <span class="${t.chg>=0?"up":"dn"}">${t.chg>=0?"+":""}${t.chg.toFixed(0)}%</span>`:""}</span>`).join("")}</div></div>`;
+  B.innerHTML=h}}
+$$("#w-sw button").forEach(b=>b.onclick=()=>{wTab=b.dataset.w;rWelt()});
+async function loadWorld(){initGlobe();if(!WD2){try{WD2=JSON.parse(localStorage.getItem("jarvis-world2")||"null")}catch(_){}}rWelt();
+ try{const j=await getJSON("world.json?t="+Date.now());WD2=j;try{localStorage.setItem("jarvis-world2",JSON.stringify(j))}catch(_){}}catch(_){}
+ rWelt();globePts()}
 
 /* ---------- boot ---------- */
 renderAll();
