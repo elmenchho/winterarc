@@ -49,7 +49,7 @@ const PLACES = {
   "Venezuela|Maduro": [6.4, -66.6], "Kolumbien|Colombia": [4.6, -74.3], "Chile": [-35.7, -71.5], "Kuba|Cuba": [21.5, -77.8],
   "Bayern|Bavaria|München|Munich": [48.14, 11.58], "Augsburg": [48.37, 10.9]
 };
-const RX = Object.entries(PLACES).map(([k, ll]) => [new RegExp(`(^|[^A-Za-zÄÖÜäöüß])(${k.replace(/\./g, "\\.")})`, "i"), k.split("|")[0], ll]);
+const RX = Object.entries(PLACES).map(([k, ll]) => [new RegExp(`(^|[^A-Za-zÄÖÜäöüß])(${k.split("|").map(t => t.replace(/\./g, "\\.") + (t.trim().length <= 3 ? "(?![A-Za-z])" : "")).join("|")})`), k.split("|")[0], ll]);
 function place(title) {
   let best = null, bi = 1e9;
   for (const [rx, name, ll] of RX) { const m = rx.exec(title); if (m && m.index < bi) { bi = m.index; best = { name, ll } } }
@@ -61,6 +61,16 @@ function dedupe(list, key = a => a.title.toLowerCase().replace(/[^a-zäöüß0-9
   const seen = new Set(); return list.filter(a => { const k = key(a); if (seen.has(k)) return false; seen.add(k); return true });
 }
 
+// ---------- RSS ----------
+const unent = t => t.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/<[^>]+>/g, "").trim();
+const tag = (x, t) => { const m = x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)); return m ? unent(m[1]) : "" };
+async function rss(url) {
+  const x = await get(url, "text");
+  return [...x.matchAll(/<item[\s>][\s\S]*?<\/item>/g)].map(m => m[0]).map(it => ({ title: tag(it, "title"), url: tag(it, "link"), src: tag(it, "source") || new URL(url).hostname.replace(/^www\./, ""), at: (() => { const d = new Date(tag(it, "pubDate")); return isNaN(d) ? null : d.toISOString() })(), traffic: tag(it, "ht:approx_traffic"), news: tag(it, "ht:news_item_title") }));
+}
+// Google-News-Titel enden auf " - Quelle"
+const gn = a => { const m = a.title.match(/^(.*) - ([^-]+)$/); return m ? { ...a, title: m[1].trim(), src: m[2].trim() } : a };
+
 // ---------- Quellen ----------
 async function gdelt(query, n) {
   const u = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(query)}&mode=artlist&maxrecords=${n}&format=json&timespan=24h&sort=hybridrel`;
@@ -70,14 +80,14 @@ async function gdelt(query, n) {
 const asNews = a => { const p = place(a.title); return { title: a.title, url: a.url, src: a.domain, at: gdeltTime(a.seendate), place: p ? p.name : null, lat: p ? p.ll[0] + jitter() : null, lng: p ? p.ll[1] + jitter() : null } };
 
 const S = {};
+const asItem = a => { const p = place(a.title); return { ...a, place: p ? p.name : null, lat: p ? p.ll[0] + jitter() : null, lng: p ? p.ll[1] + jitter() : null } };
 S.news = async () => {
-  const a = await gdelt("(Krieg OR Regierung OR Wahl OR Präsident OR Wirtschaft OR Angriff OR Gipfel OR Konflikt OR Börse) sourcelang:german", 120);
-  return a.slice(0, 25).map(asNews);
+  const a = (await rss("https://news.google.com/rss?hl=de&gl=DE&ceid=DE:de")).map(gn);
+  return dedupe(a).slice(0, 25).map(asItem);
 };
 S.intl = async () => {
-  await sleep(6000);
-  const a = await gdelt("(war OR election OR president OR economy OR attack OR summit OR protest OR crisis) sourcelang:english -domain:yahoo.com", 150);
-  const top = a.filter(x => !/\.de$/.test(x.domain)).slice(0, 20).map(asNews);
+  const a = (await rss("https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en")).map(gn);
+  const top = dedupe(a).slice(0, 20).map(asItem);
   const de = await translate(top.map(x => x.title));
   top.forEach((x, i) => { x.orig = x.title; x.title = de[i] });
   return top;
@@ -92,7 +102,13 @@ S.viral = async () => {
     } catch {}
     await sleep(800);
   }
-  if (!out.length) throw new Error("reddit leer");
+  if (!out.length) {
+    // Fallback: was Deutschland und die USA heute googeln
+    const de = await rss("https://trends.google.com/trending/rss?geo=DE"), us = await rss("https://trends.google.com/trending/rss?geo=US");
+    const mix = [...de.slice(0, 6).map(x => ({ ...x, src: "Google Trends DE" })), ...us.slice(0, 4).map(x => ({ ...x, src: "Google Trends USA" }))];
+    const tr = await translate(mix.map(x => x.news || ""));
+    return mix.map((x, i) => ({ title: x.news ? `${x.title}: ${tr[i]}` : x.title, url: `https://www.google.com/search?q=${encodeURIComponent(x.title)}`, src: x.src + (x.traffic ? ` · ${x.traffic} Suchen` : ""), at: x.at }));
+  }
   out.sort((a, b) => b.score - a.score);
   const top = out.slice(0, 10), de = await translate(top.map(x => x.title));
   top.forEach((x, i) => { x.orig = x.title; x.title = de[i] });
@@ -130,14 +146,24 @@ S.indices = async () => {
   const out = [];
   for (const [s, n] of L) {
     try {
-      const j = await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?range=1mo&interval=1d`);
+      let j; try { j = await get(`https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?range=1mo&interval=1d`) } catch { j = await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?range=1mo&interval=1d`) }
       const r = j.chart.result[0], c = r.indicators.quote[0].close.filter(v => v != null), m = r.meta;
       const last = m.regularMarketPrice ?? c[c.length - 1], prev = m.chartPreviousClose && c.length < 2 ? m.chartPreviousClose : c[c.length - 2];
       out.push({ name: n, sym: s.replace(/[\^=]|F$|X$/g, ""), price: last, chg: prev ? (last / prev - 1) * 100 : null, cur: m.currency, spark: c.slice(-22) });
     } catch {}
     await sleep(300);
   }
-  if (!out.length) throw new Error("yahoo leer");
+  if (!out.length) {
+    const ST = [["^dax", "DAX", "EUR"], ["^spx", "S&P 500", "USD"], ["^ndq", "Nasdaq", "USD"], ["xauusd", "Gold", "USD"], ["eurusd", "EUR/USD", "USD"]];
+    for (const [s, n, cur] of ST) {
+      try {
+        const csv = await get(`https://stooq.com/q/d/l/?s=${s}&i=d`, "text");
+        const c = csv.trim().split("\n").slice(1).map(l => +l.split(",")[4]).filter(v => v > 0).slice(-22);
+        if (c.length > 1) out.push({ name: n, price: c[c.length - 1], chg: (c[c.length - 1] / c[c.length - 2] - 1) * 100, cur, spark: c });
+      } catch {}
+    }
+  }
+  if (!out.length) throw new Error("indizes leer");
   return out;
 };
 const cg = path => get(`https://api.coingecko.com/api/v3/${path}`);
@@ -152,7 +178,7 @@ try { old = JSON.parse(await readFile("world.json", "utf8")) } catch {}
 const out = { at: new Date().toISOString(), ok: {} };
 for (const [k, fn] of Object.entries(S)) {
   try { out[k] = await fn(); out.ok[k] = true; console.log("ok", k, Array.isArray(out[k]) ? out[k].length : "") }
-  catch (e) { out[k] = old[k] ?? null; out.ok[k] = false; console.log("FEHLER", k, e.message) }
+  catch (e) { out[k] = old[k] ?? null; out.ok[k] = false; (out.err ||= {})[k] = String(e.message).slice(0, 160); console.log("FEHLER", k, e.message) }
 }
 await writeFile("world.json", JSON.stringify(out));
 console.log("world.json geschrieben");
