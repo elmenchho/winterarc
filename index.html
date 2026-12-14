@@ -115,7 +115,26 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
 .pj .todos{margin-top:8px}
 .add{color:var(--c);font-size:14px;font-weight:600;padding:8px 0}
 /* welt */
-#globe{height:330px;margin:6px -20px 0;position:relative;overflow:hidden}
+#tv{position:relative;margin:14px -20px 0;height:min(62vh,520px);overflow:hidden;background:#000;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#globe{position:absolute;inset:0}
+#tv .tv-top{position:absolute;left:14px;top:12px;display:flex;gap:8px;align-items:center;font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;pointer-events:none;z-index:2}
+#tv .live{background:#e0262b;padding:3px 7px;border-radius:4px;animation:blink 2s infinite}
+#tv .tv-top span:last-child{background:rgba(0,0,0,.55);padding:3px 7px;border-radius:4px}
+#tv .cr2{position:absolute;right:8px;top:14px;font-size:9px;color:rgba(255,255,255,.4);pointer-events:none;z-index:2}
+.l3{position:absolute;left:12px;right:12px;bottom:46px;z-index:3;touch-action:pan-y}
+.l3 .box{background:linear-gradient(180deg,rgba(10,18,24,.94),rgba(6,10,14,.96));border:1px solid rgba(255,255,255,.08);border-left:4px solid var(--c);border-radius:10px;padding:12px 14px 12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);animation:l3in .55s cubic-bezier(.2,.9,.25,1)}
+.l3 .box.out{animation:l3out .35s ease-in forwards}
+@keyframes l3in{from{transform:translateX(-30px);opacity:0}}
+@keyframes l3out{to{transform:translateX(40px);opacity:0}}
+.l3 .pl{display:inline-block;background:var(--c);color:#04121a;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:4px}
+.l3 .pl.q{background:var(--amb)}
+.l3 b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:700 17px/1.3 var(--sans);margin-top:8px;color:#fff}
+.l3 small{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:8px}
+.l3 .prog{height:2px;background:rgba(255,255,255,.08);margin-top:10px;border-radius:2px;overflow:hidden}.l3 .prog i{display:block;height:100%;background:var(--c);width:0}
+.tick{position:absolute;left:0;right:0;bottom:0;height:34px;background:#c9a25a;color:#120d04;display:flex;align-items:center;overflow:hidden;z-index:3;font-size:13px;font-weight:700;white-space:nowrap}
+.tick-in{display:inline-block;padding-left:100%;animation:tick 90s linear infinite}
+.tick-in span{margin-right:34px}.tick-in span:before{content:"■";font-size:8px;margin-right:10px;vertical-align:2px}
+@keyframes tick{to{transform:translateX(-100%)}}
 #globe .msg{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--dim)}
 .nw{display:block;padding:14px 16px;border-bottom:1px solid var(--line)}
 .nw:last-child{border:0}
@@ -269,9 +288,14 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
 <!-- ================= WELT ================= -->
 <section class="view" id="v-welt">
  <div class="top"><div><h2>Welt</h2><div class="sub" id="w-upd">—</div></div></div>
- <div id="globe"><div class="msg" id="g-msg">Globus wird geladen …</div></div>
- <div id="pick"></div>
  <div class="sw" id="w-sw"><button class="on" data-w="news">Deutschland</button><button data-w="fin">Finanzen</button><button data-w="intl">Welt</button><button data-w="viral">Viral</button><button data-w="tech">Tech</button></div>
+ <div id="tv">
+  <div id="globe"><div class="msg" id="g-msg">Karte wird geladen …</div></div>
+  <div class="tv-top"><span class="live">LIVE</span><span id="tv-cnt"></span></div>
+  <div class="l3" id="l3"></div>
+  <div class="tick"><div class="tick-in" id="tick"></div></div>
+  <div class="cr2">© OpenStreetMap · © CARTO</div>
+ </div>
  <div id="w-body"></div>
  <p class="note" id="w-src"></p>
 </section>
@@ -585,30 +609,28 @@ $("#imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=
 const R={heute:rHeute,training:rTraining,essen:rEssen,business:rBusiness,cash:rCash,welt:loadWorld,ich:rIch};
 let cur="heute";
 const NAVOF={essen:"training",cash:"business"};
-function go(v){cur=v;$$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===(NAVOF[v]||v)));window.scrollTo(0,0);R[v]()}
+function go(v){if(v!=="welt")clearTimeout(tvT);cur=v;$$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===(NAVOF[v]||v)));window.scrollTo(0,0);R[v]()}
 $$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 function renderAll(){rHeute();if(cur!=="heute"&&cur!=="welt")R[cur]()}
 
 /* ================= WELT ================= */
-let globe=null,globeTry=false,WD2=null,wTab="news";
+let globe=null,globeTry=false,WD2=null,wTab="news",deck=[],di=0,tvT=null,tvPaused=false;
 async function getJSON(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function initGlobe(){if(globe||globeTry)return;globeTry=true;const box=$("#globe");
- try{if(!window.Globe)await loadScript("vendor/globe.gl.min.js");if(!window.topojson)await loadScript("vendor/topojson-client.min.js");
-  const topo=await getJSON("vendor/countries-110m.json"),feats=topojson.feature(topo,topo.objects.countries).features;
+ try{if(!window.Globe)await loadScript("vendor/globe.gl.min.js");
   const m=$("#g-msg");m&&m.remove();
-  globe=Globe()(box).width(box.clientWidth).height(330).backgroundColor("rgba(0,0,0,0)").showAtmosphere(true).atmosphereColor("#2aa7e0").atmosphereAltitude(.16)
-   .hexPolygonsData(feats).hexPolygonResolution(3).hexPolygonMargin(.5).hexPolygonColor(()=>"rgba(95,212,255,0.5)")
-   .pointAltitude(.02).pointRadius(d=>d.r).pointColor(d=>d.c)
-   .ringColor(d=>t=>d.c==="#ffb547"?`rgba(255,181,71,${1-t})`:`rgba(95,212,255,${1-t})`).ringMaxRadius(3).ringPropagationSpeed(1.4).ringRepeatPeriod(1600)
-   .onPointClick(showPick);
-  try{globe.globeMaterial().color.set("#0a1a24")}catch(_){}
-  globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=.5;globe.controls().enableZoom=false;
-  globe.pointOfView({lat:30,lng:15,altitude:2.1});
-  addEventListener("resize",()=>globe&&globe.width(box.clientWidth));if(WD2)globePts()}
- catch(e){globeTry=false;const m=$("#g-msg");if(m)m.textContent="Globus konnte nicht laden"}}
-function globePts(){if(!globe||!WD2)return;const P=[...(WD2.news||[]),...(WD2.intl||[])].filter(n=>n.lat!=null).map(n=>({...n,c:"#5fd4ff",r:.45})).concat((WD2.quakes||[]).map(q=>({...q,c:"#ffb547",r:.35})));globe.pointsData(P);if(wTab!=="fin"&&deck[di])focusGlobe(deck[di])}
-function showPick(d){$("#pick").innerHTML=`<div class="list" style="margin-top:4px"><a class="nw" href="${esc(d.url)}" target="_blank" rel="noopener"><b>${esc(d.title)}</b><small><i>${esc(d.place||"")}</i> · ${esc(d.src)}${d.at?" · "+ago(d.at):""}</small></a></div>`}
+  globe=Globe()(box).width(box.clientWidth).height(box.clientHeight).backgroundColor("#000").showAtmosphere(true).atmosphereColor("#2aa7e0").atmosphereAltitude(.12)
+   .globeTileEngineUrl((x,y,l)=>`https://${"abcd"[(x+y)%4]}.basemaps.cartocdn.com/dark_all/${l}/${x}/${y}.png`).globeTileEngineMaxLevel(17)
+   .pointAltitude(.003).pointRadius(d=>d.r).pointColor(d=>d.c)
+   .ringColor(d=>t=>`rgba(255,181,71,${1-t})`).ringMaxRadius(d=>d.city?.6:3).ringPropagationSpeed(d=>d.city?.3:1.4).ringRepeatPeriod(1200)
+   .onPointClick(d=>{const i=deck.indexOf(d);if(i>=0){di=i;showTV()}});
+  const ct=globe.controls();ct.autoRotate=true;ct.autoRotateSpeed=.35;ct.enableZoom=true;ct.minDistance=100.03;ct.zoomSpeed=1.3;
+  ct.addEventListener("start",()=>{ct.autoRotate=false;tvPaused=true;clearTimeout(tvT)});
+  globe.pointOfView({lat:48,lng:11,altitude:2.2});
+  addEventListener("resize",()=>globe&&globe.width(box.clientWidth).height(box.clientHeight));globePts();if(deck.length)showTV()}
+ catch(e){globeTry=false;const m=$("#g-msg");if(m)m.textContent="Karte konnte nicht laden"}}
+function globePts(){if(!globe)return;const P=(wTab==="fin"?[]:deck).filter(n=>n.lat!=null).map(n=>Object.assign(n,{c:"#5fd4ff",r:n.city?.012:.08})).concat(wTab==="news"||wTab==="intl"?(WD2&&WD2.quakes||[]).map(q=>({...q,c:"#ffb547",r:.08})):[]);globe.pointsData(P)}
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?`vor ${Math.max(1,m)} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} T.`}
 const num=(v,d=2)=>v==null?"—":v.toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:0});
 const eur=v=>v==null?"—":v>=1?num(v,v>=1000?0:2)+" €":v.toLocaleString("de-DE",{maximumSignificantDigits:3})+" €";
@@ -616,43 +638,43 @@ const pct=v=>v==null?"":`<small class="${v>=0?"up":"dn"}">${v>=0?"+":""}${v.toFi
 function spark(a,up){if(!a||a.length<2)return"<span></span>";const mn=Math.min(...a),mx=Math.max(...a);
  return`<svg width="70" height="24" viewBox="0 0 70 24"><polyline fill="none" stroke="${up?"#4ef0a0":"#ff6b5f"}" stroke-width="1.5" stroke-linejoin="round" points="${a.map((v,i)=>`${(i*70/(a.length-1)).toFixed(1)},${(22-(v-mn)/((mx-mn)||1)*20).toFixed(1)}`).join(" ")}"/></svg>`}
 const rows=(l,fmt)=>`<div class="list">${l.map(c=>`<div class="cr"><b>${esc(c.name)}${c.sym?`<small>${esc(String(c.sym).toUpperCase())}</small>`:""}</b>${spark(c.spark,(c.chg||0)>=0)}<div class="p">${fmt(c)}${pct(c.chg)}</div></div>`).join("")}</div>`;
-const newsList=(l,n=8)=>l&&l.length?`<div class="list">${l.slice(0,n).map(x=>`<a class="nw" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.title)}</b><small>${x.place?`<i>${esc(x.place)}</i> · `:""}${esc(x.src)}${x.score?` · ${num(x.score,0)} ▲`:""}${x.at?" · "+ago(x.at):""}</small></a>`).join("")}</div>`:empty("Gerade keine Daten");
-let deck=[],di=0;
+const SEC=8000;
+function showTV(){const L=$("#l3");if(!L)return;clearTimeout(tvT);
+ if(!deck.length){L.innerHTML=`<div class="box"><b style="margin:0">Gerade keine Daten</b></div>`;$("#tv-cnt").textContent="";return}
+ di=(di+deck.length)%deck.length;const x=deck[di];
+ $("#tv-cnt").textContent=`${di+1} / ${deck.length}`;
+ L.innerHTML=`<div class="box"><span class="pl${x.place==="Erdbeben"?" q":""}">${esc(x.place||x.src)}</span><b>${esc(x.title)}</b><small><span>${esc(x.src)}${x.score?` · ${num(x.score,0)} ▲`:""}${x.at?" · "+ago(x.at):""}</span><span style="color:var(--c)">Lesen ›</span></small><div class="prog"><i id="tvp"></i></div></div>`;
+ const p=$("#tvp");if(p&&!tvPaused){p.style.transition=`width ${SEC}ms linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.width="100%"))}
+ if(globe){if(x.lat!=null){globe.controls().autoRotate=false;globe.pointOfView({lat:x.lat,lng:x.lng,altitude:x.city?.05:.8},2200);globe.ringsData([x])}else{globe.ringsData([]);globe.controls().autoRotate=!tvPaused}}
+ if(!tvPaused)tvT=setTimeout(()=>step(1),SEC);
+ const bx=L.firstElementChild;let sx=0,dx=0,drag=false;
+ bx.addEventListener("pointerdown",e=>{drag=true;sx=e.clientX;dx=0;bx.setPointerCapture(e.pointerId)});
+ bx.addEventListener("pointermove",e=>{if(drag){dx=e.clientX-sx;bx.style.transform=`translateX(${dx}px)`;bx.style.opacity=String(1-Math.min(.7,Math.abs(dx)/300))}});
+ bx.addEventListener("pointerup",()=>{if(!drag)return;drag=false;if(Math.abs(dx)>70){buzz();step(dx<0?1:-1)}else{bx.style.transform="";bx.style.opacity="";if(Math.abs(dx)<6)window.open(x.url,"_blank","noopener")}});
+ bx.addEventListener("pointercancel",()=>{drag=false;bx.style.transform="";bx.style.opacity=""})}
+function step(d){const bx=$("#l3 .box");if(bx){bx.classList.add("out");setTimeout(()=>{di+=d;showTV()},300)}else{di+=d;showTV()}}
 function rWelt(){const W=WD2||{},B=$("#w-body");
  $("#w-upd").textContent=W.at?`Stand ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr · alle 2 Std. neu`:"Noch keine Daten";
  $$("#w-sw button").forEach(b=>b.classList.toggle("on",b.dataset.w===wTab));
  const src={news:"Google News Deutschland",intl:"Google News International, übersetzt",viral:"Reddit / Google Trends, übersetzt",tech:"Hacker News, übersetzt",fin:"Yahoo Finance, CoinGecko, alternative.me · nur Info, keine Anlageberatung"};
- $("#w-src").textContent="Quelle: "+src[wTab];
- if(wTab!=="fin"){deck=(W[wTab]||[]).slice(0,15);di=0;B.innerHTML=`<div class="stack" id="stack"></div><div class="hint"><span id="dcnt"></span><span>Wischen = weiter · Tippen = lesen</span></div>`;drawDeck();return}
- let h="";
+ $("#w-src").textContent="Quelle: "+src[wTab]+" · Karte: © OpenStreetMap, © CARTO";
+ const tvOn=wTab!=="fin";$("#tv").style.display=tvOn?"":"none";
+ if(tvOn){deck=(W[wTab]||[]).slice(0,20);di=0;tvPaused=false;
+  $("#tick").innerHTML=deck.map(x=>`<span>${esc(x.title)}</span>`).join("");
+  B.innerHTML=`<p class="note">Wischen = nächste Meldung · Tippen = lesen · Mit zwei Fingern in die Karte zoomen</p>`;globePts();showTV();return}
+ clearTimeout(tvT);let h="";
  if(W.runners&&W.runners.length)h+=`<h3>Runner heute <span>Meme · Top 24 h</span></h3><div class="list">${W.runners.map(c=>`<div class="cr"><b>${esc(c.name)}<small>${esc(String(c.sym).toUpperCase())} · 7T ${c.d7!=null?(c.d7>=0?"+":"")+c.d7.toFixed(0)+" %":"—"}${c.vr>.5?' · <span style="color:var(--amb)">Volumen hoch</span>':""}</small></b>${spark(c.spark,(c.chg||0)>=0)}<div class="p">${eur(c.price)}${pct(c.chg)}</div></div>`).join("")}</div><p class="note" style="margin-top:8px">Zeigt Schwung, keine Vorhersage. Meme-Coins können genauso schnell abstürzen.</p>`;
  h+=`<h3>Meme-Coins <span>Größte · 24 h</span></h3>`+(W.meme&&W.meme.length?rows(W.meme,c=>eur(c.price)):empty("—"));
  h+=`<h3>Krypto <span>EUR · 24 h</span></h3>`+(W.crypto&&W.crypto.length?rows(W.crypto,c=>eur(c.price)):empty("—"));
  if(W.fg){const v=W.fg.value,col=v<25?"#ff6b5f":v<45?"#ffb547":v<55?"#f2f6f8":"#4ef0a0",lab={"Extreme Fear":"Extreme Angst","Fear":"Angst","Neutral":"Neutral","Greed":"Gier","Extreme Greed":"Extreme Gier"}[W.fg.label]||W.fg.label;
   h+=`<h3>Stimmung <span>Krypto</span></h3><div class="list"><div class="fg"><div class="n" style="color:${col}">${v}</div><div style="flex:1"><b style="color:${col};font-size:16px">${esc(lab)}</b><div class="bar" style="margin-top:10px"><i style="width:${v}%;background:${col};box-shadow:none"></i></div><div style="font-size:11px;color:var(--dim);margin-top:6px">Fear &amp; Greed Index · 0–100</div></div></div></div>`}
- h+=`<h3>Börse <span>Heute</span></h3>`+(W.indices&&W.indices.length?rows(W.indices,c=>c.name==="EUR/USD"?num(c.price,4):num(c.price,c.price>=1000?0:2)+(c.cur==="EUR"?" €":c.cur==="USD"?" $":"")):empty("—"));
+ if(W.indices&&W.indices.length)h+=`<h3>Börse <span>Heute</span></h3>`+rows(W.indices,c=>c.name==="EUR/USD"?num(c.price,4):num(c.price,c.price>=1000?0:2)+(c.cur==="EUR"?" €":c.cur==="USD"?" $":""));
  if(W.trend&&W.trend.length)h+=`<h3>Trending Coins</h3><div class="list"><div class="chips">${W.trend.map(t=>`<span class="chip"><b>${esc(t.sym)}</b> ${esc(t.name)}${t.chg!=null?` <span class="${t.chg>=0?"up":"dn"}">${t.chg>=0?"+":""}${t.chg.toFixed(0)}%</span>`:""}</span>`).join("")}</div></div>`;
- B.innerHTML=h;if(globe)globe.controls().autoRotate=true}
-function cardHTML(x){return`<div><div class="pl">${esc(x.place||x.src)}</div><b>${esc(x.title)}</b></div><div class="ft"><small>${esc(x.src)}${x.score?` · ${num(x.score,0)} ▲`:""}${x.at?" · "+ago(x.at):""}</small><span class="x">Lesen ›</span></div>`}
-function drawDeck(){const st=$("#stack");if(!st)return;st.innerHTML="";const c=$("#dcnt");
- if(!deck.length){st.innerHTML=`<div class="ncard" style="align-items:center;justify-content:center;color:var(--dim)">Gerade keine Daten</div>`;c.textContent="";return}
- if(di>=deck.length){st.innerHTML=`<div class="ncard in" style="align-items:center;justify-content:center;text-align:center"><b style="margin:0">Du bist auf dem Stand.</b><button class="x" style="margin-top:14px;padding:9px 14px" id="again">Nochmal von vorn</button></div>`;c.textContent=`${deck.length} / ${deck.length}`;$("#again").onclick=()=>{di=0;drawDeck()};if(globe)globe.controls().autoRotate=true;return}
- if(deck[di+1]){const bk=document.createElement("div");bk.className="ncard back";bk.innerHTML=cardHTML(deck[di+1]);st.appendChild(bk)}
- const x=deck[di],cd=document.createElement("div");cd.className="ncard in";cd.innerHTML=cardHTML(x);st.appendChild(cd);c.textContent=`${di+1} / ${deck.length}`;
- focusGlobe(x);
- let sx=0,sy=0,dx=0,drag=false,moved=false;
- cd.addEventListener("pointerdown",e=>{drag=true;moved=false;sx=e.clientX;sy=e.clientY;dx=0;cd.style.transition="none";cd.classList.remove("in");cd.setPointerCapture(e.pointerId)});
- cd.addEventListener("pointermove",e=>{if(!drag)return;dx=e.clientX-sx;if(Math.abs(dx)>6)moved=true;cd.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;cd.style.opacity=String(1-Math.min(.6,Math.abs(dx)/400))});
- const end=()=>{if(!drag)return;drag=false;cd.style.transition="transform .3s ease, opacity .3s";
-  if(Math.abs(dx)>90){cd.style.transform=`translateX(${dx>0?520:-520}px) rotate(${dx>0?25:-25}deg)`;cd.style.opacity="0";buzz();setTimeout(()=>{di++;drawDeck()},220)}
-  else{cd.style.transform="";cd.style.opacity="";if(!moved)window.open(x.url,"_blank","noopener")}};
- cd.addEventListener("pointerup",end);cd.addEventListener("pointercancel",()=>{drag=false;cd.style.transform="";cd.style.opacity=""})}
-function focusGlobe(x){if(!globe)return;if(x.lat==null){globe.controls().autoRotate=true;globe.ringsData([]);return}
- globe.controls().autoRotate=false;globe.pointOfView({lat:x.lat,lng:x.lng,altitude:1.7},1200);globe.ringsData([{...x,c:"#ffb547"}])}
+ B.innerHTML=h}
 $$("#w-sw button").forEach(b=>b.onclick=()=>{wTab=b.dataset.w;rWelt()});
-async function loadWorld(){initGlobe();if(!WD2){try{WD2=JSON.parse(localStorage.getItem("jarvis-world2")||"null")}catch(_){}}rWelt();
+async function loadWorld(){if(!WD2){try{WD2=JSON.parse(localStorage.getItem("jarvis-world2")||"null")}catch(_){}}rWelt();initGlobe();
  try{const j=await getJSON("world.json?t="+Date.now());WD2=j;try{localStorage.setItem("jarvis-world2",JSON.stringify(j))}catch(_){}}catch(_){}
- rWelt();globePts()}
+ rWelt()}
 
 /* ---------- boot ---------- */
 renderAll();

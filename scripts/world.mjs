@@ -49,8 +49,20 @@ const PLACES = {
   "Venezuela|Maduro": [6.4, -66.6], "Kolumbien|Colombia": [4.6, -74.3], "Chile": [-35.7, -71.5], "Kuba|Cuba": [21.5, -77.8],
   "Bayern|Bavaria|München|Munich": [48.14, 11.58], "Augsburg": [48.37, 10.9]
 };
+const CITIES = {
+  "Kiew|Kyiv": [50.45, 30.52], "Charkiw|Kharkiv": [49.99, 36.23], "Odessa": [46.48, 30.72], "Moskau|Moscow|Kreml|Kremlin": [55.75, 37.62], "Sankt Petersburg|St. Petersburg": [59.93, 30.34],
+  "Washington|White House|Weißes Haus": [38.9, -77.04], "New York": [40.71, -74.0], "Los Angeles": [34.05, -118.24], "Chicago": [41.88, -87.63], "Miami": [25.76, -80.19], "Silicon Valley|San Francisco": [37.77, -122.42],
+  "Berlin|Bundestag|Kanzleramt": [52.52, 13.4], "München|Munich": [48.14, 11.58], "Hamburg": [53.55, 9.99], "Köln|Cologne": [50.94, 6.96], "Frankfurt": [50.11, 8.68], "Stuttgart": [48.78, 9.18], "Düsseldorf": [51.23, 6.77],
+  "Dresden": [51.05, 13.74], "Leipzig": [51.34, 12.37], "Hannover": [52.37, 9.73], "Nürnberg|Nuremberg": [49.45, 11.08], "Bremen": [53.08, 8.8], "Augsburg": [48.37, 10.9], "Mering": [48.27, 10.98],
+  "Paris|Élysée": [48.86, 2.35], "London|Downing Street": [51.51, -0.13], "Brüssel|Brussels": [50.85, 4.35], "Wien|Vienna": [48.21, 16.37], "Rom|Rome|Vatikan|Vatican": [41.9, 12.5], "Madrid": [40.42, -3.7],
+  "Warschau|Warsaw": [52.23, 21.01], "Amsterdam": [52.37, 4.9], "Zürich|Zurich": [47.38, 8.54], "Istanbul": [41.01, 28.98], "Jerusalem": [31.77, 35.21], "Tel Aviv": [32.09, 34.78], "Teheran|Tehran": [35.69, 51.39],
+  "Beirut": [33.89, 35.5], "Damaskus|Damascus": [33.51, 36.29], "Kairo|Cairo": [30.04, 31.24], "Dubai": [25.2, 55.27], "Peking|Beijing": [39.9, 116.4], "Shanghai": [31.23, 121.47], "Hongkong|Hong Kong": [22.32, 114.17],
+  "Tokio|Tokyo": [35.68, 139.69], "Seoul": [37.57, 126.98], "Neu-Delhi|New Delhi|Delhi": [28.61, 77.21], "Mumbai": [19.08, 72.88], "Sydney": [-33.87, 151.21], "Toronto": [43.65, -79.38], "Mexiko-Stadt|Mexico City": [19.43, -99.13]
+};
+const CRX = Object.entries(CITIES).map(([k, ll]) => [new RegExp(`(^|[^A-Za-zÄÖÜäöüß])(${k.split("|").map(t => t.replace(/\./g, "\\.")).join("|")})`), k.split("|")[0], ll]);
 const RX = Object.entries(PLACES).map(([k, ll]) => [new RegExp(`(^|[^A-Za-zÄÖÜäöüß])(${k.split("|").map(t => t.replace(/\./g, "\\.") + (t.trim().length <= 3 ? "(?![A-Za-z])" : "")).join("|")})`), k.split("|")[0], ll]);
 function place(title) {
+  for (const [rx, name, ll] of CRX) { if (rx.test(title)) return { name, ll, city: true } }
   let best = null, bi = 1e9;
   for (const [rx, name, ll] of RX) { const m = rx.exec(title); if (m && m.index < bi) { bi = m.index; best = { name, ll } } }
   return best;
@@ -80,7 +92,7 @@ async function gdelt(query, n) {
 const asNews = a => { const p = place(a.title); return { title: a.title, url: a.url, src: a.domain, at: gdeltTime(a.seendate), place: p ? p.name : null, lat: p ? p.ll[0] + jitter() : null, lng: p ? p.ll[1] + jitter() : null } };
 
 const S = {};
-const asItem = a => { const p = place(a.title); return { ...a, place: p ? p.name : null, lat: p ? p.ll[0] + jitter() : null, lng: p ? p.ll[1] + jitter() : null } };
+const asItem = a => { const p = place(a.title), j = p && !p.city; return { ...a, place: p ? p.name : null, city: !!(p && p.city), lat: p ? p.ll[0] + (j ? jitter() : 0) : null, lng: p ? p.ll[1] + (j ? jitter() : 0) : null } };
 S.news = async () => {
   const a = (await rss("https://news.google.com/rss?hl=de&gl=DE&ceid=DE:de")).map(gn);
   return dedupe(a).slice(0, 25).map(asItem);
