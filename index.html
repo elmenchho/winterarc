@@ -363,7 +363,7 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
   <div class="tv-top"><span class="live">Live</span><span id="tv-cnt"></span></div>
   <div class="l3" id="l3"></div>
   <div class="tick"><div class="tick-in" id="tick"></div></div>
-  <div class="cr2">© Esri</div>
+  
  </div>
  <div id="w-body"></div>
  <p class="note" id="w-src"></p>
@@ -757,31 +757,22 @@ async function initGlobe(){if(globe||globeTry)return;globeTry=true;const box=$("
  try{if(!window.Globe)await loadScript("vendor/globe.gl.min.js");
   const m=$("#g-msg");m&&m.remove();
   globe=Globe()(box).width(box.clientWidth).height(box.clientHeight).backgroundColor("#000").showAtmosphere(true).atmosphereColor("#2aa7e0").atmosphereAltitude(.12)
-   .globeImageUrl("https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg").globeTileEngineMaxLevel(16)
+   
    .pointAltitude(.003).pointRadius(d=>d.r).pointColor(d=>d.c)
    .ringColor(d=>t=>`rgba(255,181,71,${1-t})`).ringMaxRadius(d=>d.city?.6:3).ringPropagationSpeed(d=>d.city?.3:1.4).ringRepeatPeriod(1200)
    .onPointClick(d=>{const i=deck.indexOf(d);if(i>=0){di=i;showTV()}});
-  const ct=globe.controls();ct.autoRotate=true;ct.autoRotateSpeed=.35;ct.enableZoom=true;ct.minDistance=100.03;ct.zoomSpeed=1.3;
-  ct.addEventListener("start",()=>{ct.autoRotate=false;tvPaused=true;clearTimeout(tvT);clearTimeout(window.resT)});ct.addEventListener("end",()=>{clearTimeout(window.resT);if(!sel)window.resT=setTimeout(()=>{tvPaused=false;if(cur==="welt"&&!sel)step(1)},15000)});
-  globe.pointOfView({lat:48,lng:11,altitude:2.2});let tl=false;ct.addEventListener("change",()=>{const a=globe.pointOfView().altitude;if(a<.45&&!tl){tl=true;globe.globeTileEngineUrl(TILE)}else if(a>.6&&tl){tl=false;globe.globeTileEngineUrl(null)}});initCountries();
+  const ct=globe.controls();ct.autoRotate=true;ct.autoRotateSpeed=.35;ct.enableZoom=false;
+  ct.addEventListener("start",()=>{ct.autoRotate=false;tvPaused=true;clearTimeout(tvT);clearTimeout(window.resT)});ct.addEventListener("end",()=>{clearTimeout(window.resT);window.resT=setTimeout(()=>{tvPaused=false;ct.autoRotate=true;if(cur==="welt")step(1)},8000)});
+  globe.pointOfView({lat:48,lng:11,altitude:2.2});dayNight();
   addEventListener("resize",()=>globe&&globe.width(box.clientWidth).height(box.clientHeight));globePts();if(deck.length)showTV()}
  catch(e){globeTry=false;const m=$("#g-msg");if(m)m.textContent="Karte konnte nicht laden"}}
-const TILE=(x,y,l)=>`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${l}/${y}/${x}`,ISO={"242":"FJ","834":"TZ","732":"EH","124":"CA","840":"US","398":"KZ","860":"UZ","598":"PG","360":"ID","032":"AR","152":"CL","180":"CD","706":"SO","404":"KE","729":"SD","148":"TD","332":"HT","214":"DO","643":"RU","044":"BS","238":"FK","578":"NO","304":"GL","260":"TF","626":"TL","710":"ZA","426":"LS","484":"MX","858":"UY","076":"BR","068":"BO","604":"PE","170":"CO","591":"PA","188":"CR","558":"NI","340":"HN","222":"SV","320":"GT","084":"BZ","862":"VE","328":"GY","740":"SR","250":"FR","218":"EC","630":"PR","388":"JM","192":"CU","716":"ZW","072":"BW","516":"NA","686":"SN","466":"ML","478":"MR","204":"BJ","562":"NE","566":"NG","120":"CM","768":"TG","288":"GH","384":"CI","324":"GN","624":"GW","430":"LR","694":"SL","854":"BF","140":"CF","178":"CG","266":"GA","226":"GQ","894":"ZM","454":"MW","508":"MZ","748":"SZ","024":"AO","108":"BI","376":"IL","422":"LB","450":"MG","275":"PS","270":"GM","788":"TN","012":"DZ","400":"JO","784":"AE","634":"QA","414":"KW","368":"IQ","512":"OM","548":"VU","116":"KH","764":"TH","418":"LA","104":"MM","704":"VN","408":"KP","410":"KR","496":"MN","356":"IN","050":"BD","064":"BT","524":"NP","586":"PK","004":"AF","762":"TJ","417":"KG","795":"TM","364":"IR","760":"SY","051":"AM","752":"SE","112":"BY","804":"UA","616":"PL","040":"AT","348":"HU","498":"MD","642":"RO","440":"LT","428":"LV","233":"EE","276":"DE","100":"BG","300":"GR","792":"TR","008":"AL","191":"HR","756":"CH","442":"LU","056":"BE","528":"NL","620":"PT","724":"ES","372":"IE","540":"NC","090":"SB","554":"NZ","036":"AU","144":"LK","156":"CN","158":"TW","380":"IT","208":"DK","826":"GB","352":"IS","031":"AZ","268":"GE","608":"PH","458":"MY","096":"BN","705":"SI","246":"FI","703":"SK","203":"CZ","232":"ER","392":"JP","600":"PY","887":"YE","682":"SA","010":"AQ","196":"CY","504":"MA","818":"EG","434":"LY","231":"ET","262":"DJ","800":"UG","646":"RW","070":"BA","807":"MK","688":"RS","499":"ME","780":"TT","728":"SS"};let sel=null,CF=[];
-async function initCountries(){try{if(!window.topojson)await loadScript("vendor/topojson-client.min.js");
- const t=await getJSON("vendor/countries-110m.json"),dn=new Intl.DisplayNames(["de"],{type:"region"});
- CF=topojson.feature(t,t.objects.countries).features;
- CF.forEach(f=>{f.n=ISO[f.id]?dn.of(ISO[f.id]):f.properties.name;const P=f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.coordinates;
-  const big=P.reduce((a,p)=>p[0].length>a[0].length?p:a);let b=[180,90,-180,-90];big[0].forEach(([x,y])=>{b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]});
-  f.bb=b;f.lng=(b[0]+b[2])/2;f.lat=(b[1]+b[3])/2;f.sz=(b[2]-b[0])*(b[3]-b[1]);f.on=f.id==="643"||f.lng<-30||(f.lng>-25&&f.lng<45&&f.lat>35.5)});CF=CF.filter(f=>f.on);
- globe.polygonsData(CF).polygonCapColor(f=>f===sel?"rgba(95,212,255,.22)":"rgba(0,0,0,0)").polygonSideColor(()=>"rgba(0,0,0,0)").polygonStrokeColor(f=>f===sel?"#5fd4ff":"rgba(150,200,230,.22)").polygonAltitude(f=>f===sel?.012:.004).onPolygonClick(pickCountry)
-  .htmlElementsData([]).htmlLat(f=>f.lat).htmlLng(f=>f.lng).htmlAltitude(.01)
-  .htmlElement(f=>{const e=document.createElement("div");e.textContent=f.n;e.style.cssText=`color:rgba(235,245,250,.8);font:700 14px var(--sans);letter-spacing:.04em;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%)`;return e})}catch(_){}}
-function pickCountry(f){if(!f)return;sel=f;buzz&&buzz();tvPaused=true;clearTimeout(tvT);clearTimeout(window.resT);const ct=globe.controls();ct.autoRotate=false;
- globe.polygonsData(CF);globe.htmlElementsData([f]);globe.ringsData([]);globe.pointOfView({lat:f.lat,lng:f.lng,altitude:f.sz>800?1.1:f.sz>100?.6:.3},1500);
- const W=WD2||{},b=f.bb,N=["news","intl"].flatMap(k=>W[k]||[]).filter(x=>x.lat!=null&&x.lng>=b[0]-1&&x.lng<=b[2]+1&&x.lat>=b[1]-1&&x.lat<=b[3]+1).slice(0,3);
- $("#tv-cnt").textContent=f.n;
- $("#l3").innerHTML=`<div class="box"><span class="pl">${esc(f.n)}</span>${N.length?N.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" style="display:block;margin-top:10px;font:600 15px/1.3 var(--sans);color:#fff">${esc(x.title)}<small style="display:block;font-size:11px;color:var(--dim);margin-top:3px">${esc(x.src)}${x.at?" · "+ago(x.at):""}</small></a>`).join(""):`<b>Gerade keine Meldungen aus ${esc(f.n)}</b>`}<small style="margin-top:12px"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(f.n+" live cam")}" target="_blank" rel="noopener" style="color:var(--c);font-weight:600">● Livecam ›</a><button data-act="csel" style="color:var(--dim)">Schließen ✕</button></small></div>`}
-ACT.csel=()=>{sel=null;globe.polygonsData(CF);globe.htmlElementsData([]);tvPaused=false;showTV()};
+async function dayNight(){try{const T=await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.min.js"),L=new T.TextureLoader();
+ const m=new T.ShaderMaterial({uniforms:{dayTexture:{value:L.load("https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-day.jpg")},nightTexture:{value:L.load("https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg")},sunPosition:{value:new T.Vector2()},globeRotation:{value:new T.Vector2()}},
+ vertexShader:"varying vec3 vNormal;varying vec2 vUv;void main(){vNormal=normalize(normalMatrix*normal);vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+ fragmentShader:"#define PI 3.141592653589793\nuniform sampler2D dayTexture;uniform sampler2D nightTexture;uniform vec2 sunPosition;uniform vec2 globeRotation;varying vec3 vNormal;varying vec2 vUv;float r(float a){return a*PI/180.0;}vec3 p2c(vec2 c){float t=r(90.0-c.x);float p=r(90.0-c.y);return vec3(sin(p)*cos(t),cos(p),sin(p)*sin(t));}void main(){float lo=r(globeRotation.x);float la=-r(globeRotation.y);mat3 rx=mat3(1,0,0,0,cos(la),-sin(la),0,sin(la),cos(la));mat3 ry=mat3(cos(lo),0,sin(lo),0,1,0,-sin(lo),0,cos(lo));float i=dot(normalize(vNormal),normalize(rx*ry*p2c(sunPosition)));gl_FragColor=mix(texture2D(nightTexture,vUv),texture2D(dayTexture,vUv),smoothstep(-0.1,0.1,i));}"});
+ const sun=()=>{const n=Date.now(),d0=new Date(n).setUTCHours(0,0,0,0),doy=(n-Date.UTC(new Date(n).getUTCFullYear(),0,0))/864e5;m.uniforms.sunPosition.value.set((d0-n)/864e5*360-180,-23.44*Math.cos(2*Math.PI/365*(doy+10)))};
+ sun();setInterval(sun,6e4);globe.globeMaterial(m).onZoom(({lng,lat})=>m.uniforms.globeRotation.value.set(lng,lat));const v=globe.pointOfView();m.uniforms.globeRotation.value.set(v.lng,v.lat)}
+ catch(_){globe.globeImageUrl("https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg")}}
 function globePts(){if(!globe)return;const P=(wTab==="fin"?[]:deck).filter(n=>n.lat!=null).map(n=>Object.assign(n,{c:"#e3effa",r:n.city?.012:.08})).concat(wTab==="news"||wTab==="intl"?(WD2&&WD2.quakes||[]).map(q=>({...q,c:"#ffb547",r:.08})):[]);globe.pointsData(P)}
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?`vor ${Math.max(1,m)} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} T.`}
 const num=(v,d=2)=>v==null?"—":v.toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:0});
@@ -797,7 +788,7 @@ function showTV(){const L=$("#l3");if(!L)return;clearTimeout(tvT);
  $("#tv-cnt").textContent=`${di+1} / ${deck.length}`;
  L.innerHTML=`<div class="box"><span class="pl${x.place==="Erdbeben"?" q":""}">${esc(x.place||x.src)}</span><b>${esc(x.title)}</b><small><span>${esc(x.src)}${x.score?` · ${num(x.score,0)} ▲`:""}${x.at?" · "+ago(x.at):""}</span><span style="color:var(--c)">Lesen ›</span></small><div class="prog"><i id="tvp"></i></div></div>`;
  const p=$("#tvp");if(p&&!tvPaused){p.style.transition=`width ${SEC}ms linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.width="100%"))}
- if(globe){if(x.lat!=null){globe.controls().autoRotate=false;globe.pointOfView({lat:x.lat,lng:x.lng,altitude:1.7},2200);globe.ringsData([x]);clearTimeout(window.rotT);window.rotT=setTimeout(()=>{if(globe&&!tvPaused)globe.controls().autoRotate=true},2400)}else{globe.ringsData([]);globe.controls().autoRotate=!tvPaused}}
+ if(globe)globe.ringsData(x.lat!=null?[x]:[]);
  if(!tvPaused)tvT=setTimeout(()=>step(1),SEC);
  const bx=L.firstElementChild;let sx=0,dx=0,drag=false;
  bx.addEventListener("pointerdown",e=>{drag=true;sx=e.clientX;dx=0;bx.setPointerCapture(e.pointerId)});
@@ -805,15 +796,15 @@ function showTV(){const L=$("#l3");if(!L)return;clearTimeout(tvT);
  bx.addEventListener("pointerup",()=>{if(!drag)return;drag=false;if(Math.abs(dx)>70){buzz();step(dx<0?1:-1)}else{bx.style.transform="";bx.style.opacity="";if(Math.abs(dx)<6)window.open(x.url,"_blank","noopener")}});
  bx.addEventListener("pointercancel",()=>{drag=false;bx.style.transform="";bx.style.opacity=""})}
 function step(d){const bx=$("#l3 .box");if(bx){bx.classList.add("out");setTimeout(()=>{di+=d;showTV()},300)}else{di+=d;showTV()}}
-function rWelt(){sel=null;globe&&globe.htmlElementsData([]);const W=WD2||{},B=$("#w-body");
+function rWelt(){const W=WD2||{},B=$("#w-body");
  $("#w-upd").textContent=W.at?`Stand ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr · alle 2 Std. neu`:"Noch keine Daten";
  $$("#w-sw button").forEach(b=>b.classList.toggle("on",b.dataset.w===wTab));
  const src={news:"Google News Deutschland",intl:"Google News International, übersetzt",viral:"Reddit / Google Trends, übersetzt",tech:"Hacker News, übersetzt",fin:"Yahoo Finance, CoinGecko, alternative.me · nur Info, keine Anlageberatung"};
- $("#w-src").textContent="Quelle: "+src[wTab]+" · Karte: © Esri";
+ $("#w-src").textContent="Quelle: "+src[wTab]+" · Erde: NASA";
  const tvOn=wTab!=="fin";$("#tv").style.display=tvOn?"":"none";
- if(tvOn){deck=(W[wTab]||[]).slice(0,20);di=0;tvPaused=false;
+ if(tvOn){deck=(W[wTab]||[]).slice(0,8);di=0;tvPaused=false;
   $("#tick").innerHTML=deck.map(x=>`<span>${esc(x.title)}</span>`).join("");
-  B.innerHTML=`<p class="note">Land antippen = reinzoomen + News · Wischen = nächste Meldung</p>`;globePts();showTV();return}
+  B.innerHTML=`<p class="note">Wischen = nächste Meldung · Tippen = lesen</p>`;globePts();showTV();return}
  clearTimeout(tvT);let h="";
  if(W.runners&&W.runners.length)h+=`<h3>Runner heute <span>Meme · Top 24 h</span></h3><div class="list">${W.runners.map(c=>`<div class="cr"><b>${esc(c.name)}<small>${esc(String(c.sym).toUpperCase())} · 7T ${c.d7!=null?(c.d7>=0?"+":"")+c.d7.toFixed(0)+" %":"—"}${c.vr>.5?' · <span style="color:var(--amb)">Volumen hoch</span>':""}</small></b>${spark(c.spark,(c.chg||0)>=0)}<div class="p">${eur(c.price)}${pct(c.chg)}</div></div>`).join("")}</div><p class="note" style="margin-top:8px">Zeigt Schwung, keine Vorhersage. Meme-Coins können genauso schnell abstürzen.</p>`;
  h+=`<h3>Meme-Coins <span>Größte · 24 h</span></h3>`+(W.meme&&W.meme.length?rows(W.meme,c=>eur(c.price)):empty("—"));
