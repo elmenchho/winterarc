@@ -119,22 +119,23 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
 #tv{position:relative;margin:14px -20px 0;height:min(62vh,520px);overflow:hidden;background:#000;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 #globe{position:absolute;inset:0}
 #tv .tv-top{position:absolute;left:14px;top:12px;display:flex;gap:8px;align-items:center;font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;pointer-events:none;z-index:2}
-#tv .live{background:#e0262b;padding:3px 7px;border-radius:4px;animation:blink 2s infinite}
-#tv .tv-top span:last-child{background:rgba(0,0,0,.55);padding:3px 7px;border-radius:4px}
+#tv{border-radius:22px;margin:14px 0 0;border:1px solid var(--line)}
+#tv .live{background:rgba(0,0,0,.45);color:var(--c);padding:4px 9px;border-radius:99px;font-weight:600;letter-spacing:.04em}#tv .live:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px;animation:blink 2s infinite}
+#tv .tv-top span:last-child{background:rgba(0,0,0,.45);padding:4px 9px;border-radius:99px;font-weight:500;color:var(--dim)}
 #tv .cr2{position:absolute;right:8px;top:14px;font-size:9px;color:rgba(255,255,255,.4);pointer-events:none;z-index:2}
 .l3{position:absolute;left:12px;right:12px;bottom:46px;z-index:3;touch-action:pan-y}
-.l3 .box{background:linear-gradient(180deg,rgba(10,18,24,.94),rgba(6,10,14,.96));border:1px solid rgba(255,255,255,.08);border-left:4px solid var(--c);border-radius:10px;padding:12px 14px 12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);animation:l3in .55s cubic-bezier(.2,.9,.25,1)}
+.l3 .box{background:rgba(10,16,22,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:12px 14px 12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);animation:l3in .55s cubic-bezier(.2,.9,.25,1)}
 .l3 .box.out{animation:l3out .35s ease-in forwards}
 @keyframes l3in{from{transform:translateX(-30px);opacity:0}}
 @keyframes l3out{to{transform:translateX(40px);opacity:0}}
-.l3 .pl{display:inline-block;background:var(--c);color:#04121a;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:4px}
-.l3 .pl.q{background:var(--amb)}
+.l3 .pl{display:inline-block;background:rgba(95,212,255,.12);color:var(--c);font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px}
+.l3 .pl.q{background:rgba(255,181,71,.12);color:var(--amb)}
 .l3 b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:700 17px/1.3 var(--sans);margin-top:8px;color:#fff}
 .l3 small{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:8px}
 .l3 .prog{height:2px;background:rgba(255,255,255,.08);margin-top:10px;border-radius:2px;overflow:hidden}.l3 .prog i{display:block;height:100%;background:var(--c);width:0}
-.tick{position:absolute;left:0;right:0;bottom:0;height:34px;background:#c9a25a;color:#120d04;display:flex;align-items:center;overflow:hidden;z-index:3;font-size:13px;font-weight:700;white-space:nowrap}
+.tick{position:absolute;left:12px;right:12px;bottom:10px;height:28px;border-radius:99px;background:rgba(10,16,22,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);color:var(--dim);display:flex;align-items:center;overflow:hidden;z-index:3;font-size:12px;font-weight:500;white-space:nowrap}
 .tick-in{display:inline-block;padding-left:100%;animation:tick 90s linear infinite}
-.tick-in span{margin-right:34px}.tick-in span:before{content:"■";font-size:8px;margin-right:10px;vertical-align:2px}
+.tick-in span{margin-right:34px}.tick-in span:before{content:"•";color:var(--c);margin-right:10px}
 @keyframes tick{to{transform:translateX(-100%)}}
 #globe .msg{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--dim)}
 .nw{display:block;padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -359,7 +360,7 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
  <div class="sw" id="w-sw"><button class="on" data-w="news">Deutschland</button><button data-w="fin">Finanzen</button><button data-w="intl">Welt</button><button data-w="viral">Viral</button><button data-w="tech">Tech</button></div>
  <div id="tv">
   <div id="globe"><div class="msg" id="g-msg">Karte wird geladen …</div></div>
-  <div class="tv-top"><span class="live">LIVE</span><span id="tv-cnt"></span></div>
+  <div class="tv-top"><span class="live">Live</span><span id="tv-cnt"></span></div>
   <div class="l3" id="l3"></div>
   <div class="tick"><div class="tick-in" id="tick"></div></div>
   <div class="cr2">© OpenStreetMap · © CARTO</div>
@@ -761,7 +762,7 @@ async function initGlobe(){if(globe||globeTry)return;globeTry=true;const box=$("
    .ringColor(d=>t=>`rgba(255,181,71,${1-t})`).ringMaxRadius(d=>d.city?.6:3).ringPropagationSpeed(d=>d.city?.3:1.4).ringRepeatPeriod(1200)
    .onPointClick(d=>{const i=deck.indexOf(d);if(i>=0){di=i;showTV()}});
   const ct=globe.controls();ct.autoRotate=true;ct.autoRotateSpeed=.35;ct.enableZoom=true;ct.minDistance=100.03;ct.zoomSpeed=1.3;
-  ct.addEventListener("start",()=>{ct.autoRotate=false;tvPaused=true;clearTimeout(tvT)});
+  ct.addEventListener("start",()=>{ct.autoRotate=false;tvPaused=true;clearTimeout(tvT);clearTimeout(window.resT)});ct.addEventListener("end",()=>{clearTimeout(window.resT);window.resT=setTimeout(()=>{tvPaused=false;if(cur==="welt")step(1)},15000)});
   globe.pointOfView({lat:48,lng:11,altitude:2.2});
   addEventListener("resize",()=>globe&&globe.width(box.clientWidth).height(box.clientHeight));globePts();if(deck.length)showTV()}
  catch(e){globeTry=false;const m=$("#g-msg");if(m)m.textContent="Karte konnte nicht laden"}}
@@ -780,7 +781,7 @@ function showTV(){const L=$("#l3");if(!L)return;clearTimeout(tvT);
  $("#tv-cnt").textContent=`${di+1} / ${deck.length}`;
  L.innerHTML=`<div class="box"><span class="pl${x.place==="Erdbeben"?" q":""}">${esc(x.place||x.src)}</span><b>${esc(x.title)}</b><small><span>${esc(x.src)}${x.score?` · ${num(x.score,0)} ▲`:""}${x.at?" · "+ago(x.at):""}</span><span style="color:var(--c)">Lesen ›</span></small><div class="prog"><i id="tvp"></i></div></div>`;
  const p=$("#tvp");if(p&&!tvPaused){p.style.transition=`width ${SEC}ms linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.width="100%"))}
- if(globe){if(x.lat!=null){globe.controls().autoRotate=false;globe.pointOfView({lat:x.lat,lng:x.lng,altitude:x.city?.05:.8},2200);globe.ringsData([x])}else{globe.ringsData([]);globe.controls().autoRotate=!tvPaused}}
+ if(globe){if(x.lat!=null){globe.controls().autoRotate=false;globe.pointOfView({lat:x.lat,lng:x.lng,altitude:1.7},2200);globe.ringsData([x]);clearTimeout(window.rotT);window.rotT=setTimeout(()=>{if(globe&&!tvPaused)globe.controls().autoRotate=true},2400)}else{globe.ringsData([]);globe.controls().autoRotate=!tvPaused}}
  if(!tvPaused)tvT=setTimeout(()=>step(1),SEC);
  const bx=L.firstElementChild;let sx=0,dx=0,drag=false;
  bx.addEventListener("pointerdown",e=>{drag=true;sx=e.clientX;dx=0;bx.setPointerCapture(e.pointerId)});
