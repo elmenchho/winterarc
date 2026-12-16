@@ -774,14 +774,14 @@ async function initCountries(){try{if(!window.topojson)await loadScript("vendor/
   const big=P.reduce((a,p)=>p[0].length>a[0].length?p:a);let b=[180,90,-180,-90];big[0].forEach(([x,y])=>{b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]});
   f.bb=b;f.lng=(b[0]+b[2])/2;f.lat=(b[1]+b[3])/2;f.sz=(b[2]-b[0])*(b[3]-b[1]);f.on=f.id==="643"||f.lng<-30||(f.lng>-25&&f.lng<45&&f.lat>35.5)});CF=CF.filter(f=>f.on);
  globe.polygonsData(CF).polygonCapColor(f=>f===sel?"rgba(95,212,255,.22)":"rgba(0,0,0,0)").polygonSideColor(()=>"rgba(0,0,0,0)").polygonStrokeColor(f=>f===sel?"#5fd4ff":"rgba(150,200,230,.22)").polygonAltitude(f=>f===sel?.012:.004).onPolygonClick(pickCountry)
-  .htmlElementsData(CF.filter(f=>f.sz>6)).htmlLat(f=>f.lat).htmlLng(f=>f.lng).htmlAltitude(.01)
-  .htmlElement(f=>{const e=document.createElement("div");e.textContent=f.n;e.style.cssText=`color:rgba(235,245,250,.8);font:600 ${f.sz>800?11:f.sz>60?9:8}px var(--sans);letter-spacing:.04em;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%)`;return e})}catch(_){}}
+  .htmlElementsData([]).htmlLat(f=>f.lat).htmlLng(f=>f.lng).htmlAltitude(.01)
+  .htmlElement(f=>{const e=document.createElement("div");e.textContent=f.n;e.style.cssText=`color:rgba(235,245,250,.8);font:700 14px var(--sans);letter-spacing:.04em;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%)`;return e})}catch(_){}}
 function pickCountry(f){if(!f)return;sel=f;buzz&&buzz();tvPaused=true;clearTimeout(tvT);clearTimeout(window.resT);const ct=globe.controls();ct.autoRotate=false;
- globe.polygonsData(CF);globe.ringsData([]);globe.pointOfView({lat:f.lat,lng:f.lng,altitude:f.sz>800?1.1:f.sz>100?.6:.3},1500);
+ globe.polygonsData(CF);globe.htmlElementsData([f]);globe.ringsData([]);globe.pointOfView({lat:f.lat,lng:f.lng,altitude:f.sz>800?1.1:f.sz>100?.6:.3},1500);
  const W=WD2||{},b=f.bb,N=["news","intl"].flatMap(k=>W[k]||[]).filter(x=>x.lat!=null&&x.lng>=b[0]-1&&x.lng<=b[2]+1&&x.lat>=b[1]-1&&x.lat<=b[3]+1).slice(0,3);
  $("#tv-cnt").textContent=f.n;
  $("#l3").innerHTML=`<div class="box"><span class="pl">${esc(f.n)}</span>${N.length?N.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" style="display:block;margin-top:10px;font:600 15px/1.3 var(--sans);color:#fff">${esc(x.title)}<small style="display:block;font-size:11px;color:var(--dim);margin-top:3px">${esc(x.src)}${x.at?" · "+ago(x.at):""}</small></a>`).join(""):`<b>Gerade keine Meldungen aus ${esc(f.n)}</b>`}<small style="margin-top:12px"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(f.n+" live cam")}" target="_blank" rel="noopener" style="color:var(--c);font-weight:600">● Livecam ›</a><button data-act="csel" style="color:var(--dim)">Schließen ✕</button></small></div>`}
-ACT.csel=()=>{sel=null;globe.polygonsData(CF);tvPaused=false;showTV()};
+ACT.csel=()=>{sel=null;globe.polygonsData(CF);globe.htmlElementsData([]);tvPaused=false;showTV()};
 function globePts(){if(!globe)return;const P=(wTab==="fin"?[]:deck).filter(n=>n.lat!=null).map(n=>Object.assign(n,{c:"#e3effa",r:n.city?.012:.08})).concat(wTab==="news"||wTab==="intl"?(WD2&&WD2.quakes||[]).map(q=>({...q,c:"#ffb547",r:.08})):[]);globe.pointsData(P)}
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?`vor ${Math.max(1,m)} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} T.`}
 const num=(v,d=2)=>v==null?"—":v.toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:0});
@@ -805,7 +805,7 @@ function showTV(){const L=$("#l3");if(!L)return;clearTimeout(tvT);
  bx.addEventListener("pointerup",()=>{if(!drag)return;drag=false;if(Math.abs(dx)>70){buzz();step(dx<0?1:-1)}else{bx.style.transform="";bx.style.opacity="";if(Math.abs(dx)<6)window.open(x.url,"_blank","noopener")}});
  bx.addEventListener("pointercancel",()=>{drag=false;bx.style.transform="";bx.style.opacity=""})}
 function step(d){const bx=$("#l3 .box");if(bx){bx.classList.add("out");setTimeout(()=>{di+=d;showTV()},300)}else{di+=d;showTV()}}
-function rWelt(){sel=null;const W=WD2||{},B=$("#w-body");
+function rWelt(){sel=null;globe&&globe.htmlElementsData([]);const W=WD2||{},B=$("#w-body");
  $("#w-upd").textContent=W.at?`Stand ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr · alle 2 Std. neu`:"Noch keine Daten";
  $$("#w-sw button").forEach(b=>b.classList.toggle("on",b.dataset.w===wTab));
  const src={news:"Google News Deutschland",intl:"Google News International, übersetzt",viral:"Reddit / Google Trends, übersetzt",tech:"Hacker News, übersetzt",fin:"Yahoo Finance, CoinGecko, alternative.me · nur Info, keine Anlageberatung"};
