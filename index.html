@@ -262,6 +262,9 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 .qf button:active{border-color:var(--glow);box-shadow:0 0 12px rgba(190,220,245,.45)}
 .qf b{display:block;font-size:13px;font-weight:600;line-height:1.25}
 .qf small{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+.ai{display:flex;gap:8px;margin-top:16px}
+.ai input{flex:1;border-color:var(--glow);box-shadow:0 0 10px rgba(170,205,235,.2)}
+.ai button{width:52px;border-radius:14px;background:#e3effa;color:#06121c;font-size:20px;font-weight:700;text-align:center;box-shadow:0 0 14px rgba(200,228,250,.5)}
 </style>
 </head>
 <body>
@@ -313,6 +316,8 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
  <div class="sub" id="e-sub" style="margin-top:10px">—</div>
  <div class="rings" id="e-rings"></div>
  <div class="btnrow"><button class="btn p" data-act="meal">+ Mahlzeit</button><button class="btn" data-act="w250">+ 250 ml</button><button class="btn" data-act="w500">+ 500 ml</button></div>
+ <div class="ai"><input id="e-txt" placeholder="Was hast du gegessen? z. B. 300g Maultaschen, 3 Eier" enterkeyhint="go"><button id="e-go">→</button></div>
+ <div id="e-res"></div>
  <h3>Schnell eintragen <span>1× tippen = gegessen</span></h3>
  <div class="qf" id="e-quick"></div>
  <h3>Mahlzeiten <span>Tippen zum Löschen</span></h3>
@@ -549,6 +554,44 @@ function agSheet(a){const nw=!a;a=a||{t:"",d:today(),time:""};
  sheet(nw?"Termin oder To-do":"Bearbeiten",`<label>Was</label><input id="f1" value="${esc(a.t)}" placeholder="z. B. Arzttermin, Paket abholen"><label>Tag</label><input id="f2" type="date" value="${a.d}"><label>Uhrzeit (optional)</label><input id="f3" type="time" value="${a.time||""}">`,
  [nw?["Abbrechen"]:["Löschen","w",()=>{S.agenda=S.agenda.filter(x=>x!==a);save();rHeute()}],["Speichern","p",()=>{const v=$("#f1").value.trim();if(!v)return;const o={t:v,d:$("#f2").value||today(),time:$("#f3").value};
   if(nw)S.agenda.push({id:"a"+Date.now(),done:null,...o});else Object.assign(a,o);save();rHeute()}]])}
+
+
+/* ---------- Essen per Text ---------- */
+// [Name-Stichworte, kcal/100g, Protein/100g, Gramm pro Stück]
+const FDB=[["käsebrez|käse-brez|käsestange|käsesemmel",330,13,110],["laugen|brezel|breze",280,8,90],["maultasche",210,8.3,50],["ei|eier",143,12.6,60],["banane",89,1.1,120],["apfel|äpfel",52,.3,180],["birne",57,.4,170],["orange|mandarine",47,.9,130],["beere|heidelbeer|himbeer|erdbeer",40,.8,100],
+["reis",130,2.7,250],["nudel|pasta|spaghetti|penne",150,5.5,250],["kartoffel",77,2,100],["pommes",290,3.4,150],["brot|semmel|brötchen",255,8.5,60],["toast",265,8,25],["haferflock|hafer",370,13,50],["müsli",380,9,60],["cornflakes",380,7,40],
+["hähnchen|hühnchen|chicken|pute",165,31,150],["hack",250,20,125],["steak|rind",190,27,200],["schnitzel",230,20,180],["lachs",208,20,125],["thunfisch",116,26,150],["wurst|salami|schinken",280,17,20],["leberkäs",300,12,100],["bratwurst",300,13,100],
+["skyr",63,11,150],["magerquark|quark",67,12,250],["joghurt",60,4,150],["milch",64,3.4,250],["käse",350,25,25],["mozzarella",250,18,125],["hüttenkäse|körniger",98,11,200],
+["whey|protein shake|proteinshake",380,75,30],["proteinriegel|protein riegel",360,30,60],["erdnussbutter",600,25,15],["nüsse|mandel|cashew",600,20,30],["öl",900,0,10],["butter",740,.7,10],
+["schoko",540,7,20],["chips",530,6,30],["gummibär|haribo|süßigkeit",340,7,25],["keks|cookie",480,6,15],["kuchen",350,5,100],["eis",200,3.5,100],
+["pizza",250,11,350],["döner|kebab",215,12,400],["burger",250,13,200],["dürüm|wrap",220,11,350],["salat",20,1.5,150],["gemüse|brokkoli|paprika|gurke|tomate",25,1.8,100],["avocado",160,2,150],["bohne|linse|kichererbse",120,8,150],["tofu",120,13,100],
+["cola|fanta|sprite|limo",42,0,330],["saft",45,.5,250],["energy|red bull|redbull|monster",45,0,250],["bier",43,.5,500],["kaffee",2,.1,200]];
+const norm=x=>x.toLowerCase().replace(/ß/g,"ss");
+function parseFood(txt){return txt.split(/,|\+|\bund\b|\bmit\b|\n/i).map(x=>x.trim()).filter(Boolean).map(part=>{
+ let g=null,n=1,m;const p=norm(part);
+ if(m=p.match(/(\d+[.,]?\d*)\s*(kg|g|gr|gramm|ml|l)\b/)){g=parseFloat(m[1].replace(",","."));if(/^(kg|l)$/.test(m[2]))g*=1000}
+ else if(m=p.match(/^(\d+[.,]?\d*)|\b(ein|eine|einen|zwei|drei|vier|fünf|halbe?)\b/)){n=m[1]?parseFloat(m[1].replace(",",".")):{ein:1,eine:1,einen:1,zwei:2,drei:3,vier:4,"fünf":5,halb:.5,halbe:.5}[m[2]]||1}
+ if(/\bel\b|esslöffel/.test(p)&&!g){g=10*n}
+ const name=part.replace(/(\d+[.,]?\d*)\s*(kg|g|gr|gramm|ml|l)?\b/gi,"").replace(/\b(ein|eine|einen|zwei|drei|vier|fünf|halbe?|stück|el|esslöffel|portion)\b/gi,"").trim();
+ const nn=norm(name),mine=name.length>2&&[...(S.myfoods||[]),...FOODS].find(f=>norm(f[0])===nn||norm(f[0]).startsWith(nn+" ")||(nn.length>5&&norm(f[0]).startsWith(nn)));
+ if(mine&&!g)return{n:(n!==1?n+"× ":"")+mine[0],k:Math.round(mine[1]*n),p:Math.round(mine[2]*n),ok:true};
+ const hit=w=>{w=norm(w);return w.length>=4?p.includes(w):new RegExp("(^|[^a-zäöü])"+w).test(p)};const f=FDB.find(f=>f[0].split("|").some(hit));
+ if(f){const gg=g||f[3]*n;return{n:`${name||f[0].split("|")[0]} ${Math.round(gg)} g`,k:Math.round(f[1]*gg/100),p:Math.round(f[2]*gg/100),ok:true}}
+ return{n:part,g,cnt:n,name,ok:false}})}
+async function offLookup(it){try{const r=await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(it.name)}&search_simple=1&json=1&page_size=5&lc=de&cc=de&fields=product_name,nutriments,serving_quantity`);const j=await r.json();
+ const pr=(j.products||[]).find(x=>x.nutriments&&x.nutriments["energy-kcal_100g"]);if(!pr)return it;const gg=it.g||(+pr.serving_quantity||100)*it.cnt;
+ return{n:`${pr.product_name||it.name} ${Math.round(gg)} g`,k:Math.round(pr.nutriments["energy-kcal_100g"]*gg/100),p:Math.round((pr.nutriments.proteins_100g||0)*gg/100),ok:true,web:true}}catch(e){return it}}
+let eRes=[];
+async function eParse(){const v=$("#e-txt").value.trim();if(!v)return;$("#e-res").innerHTML=`<div class="sub" style="margin:10px 4px">Rechne …</div>`;
+ eRes=parseFood(v);eRes=await Promise.all(eRes.map(x=>x.ok?x:offLookup(x)));eShow()}
+function eShow(){const R=$("#e-res");if(!eRes.length){R.innerHTML="";return}const ok=eRes.filter(x=>x.ok),K=ok.reduce((a,x)=>a+x.k,0),P=ok.reduce((a,x)=>a+x.p,0);
+ R.innerHTML=`<div class="list" style="margin-top:10px">${eRes.map((x,i)=>`<div class="it"><span class="t">${esc(x.n)}<small>${x.ok?`${x.k} kcal · ${x.p} g Protein${x.web?" · aus Datenbank":""}`:"nicht erkannt, bitte mit + Mahlzeit eintragen"}</small></span><button class="x" data-rm="${i}">✕</button></div>`).join("")}</div>
+ <div class="btnrow"><button class="btn p" id="e-add">Eintragen · ${K} kcal · ${P} g P</button><button class="btn" id="e-x" style="flex:.4">Weg</button></div>`;
+ $$("[data-rm]").forEach(b=>b.onclick=()=>{eRes.splice(+b.dataset.rm,1);eShow()});
+ $("#e-x").onclick=()=>{eRes=[];eShow()};
+ $("#e-add").onclick=()=>{buzz();ok.forEach(x=>day().meals.push({n:x.n,k:x.k,p:x.p}));eRes=[];$("#e-txt").value="";save();renderAll();toast(`<b>Eingetragen</b> · ${P} g Protein`)}}
+document.addEventListener("click",e=>{if(e.target.id==="e-go")eParse()});
+document.addEventListener("keydown",e=>{if(e.target.id==="e-txt"&&e.key==="Enter"){e.preventDefault();e.target.blur();eParse()}});
 
 /* ---------- TRAINING ---------- */
 let tSel=null;
