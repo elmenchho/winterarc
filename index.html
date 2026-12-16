@@ -387,7 +387,7 @@ function day(k=today()){return S.days[k]||(S.days[k]={s:{},t:{},td:false,w:0,mea
 const dayNum=()=>Math.max(1,diff(S.start,today())+1);
 
 /* ---------- training ---------- */
-const PLAN={A:{name:"Ganzkörper A",ex:[["Kniebeugen","3×10"],["Bankdrücken","3×10"],["Rudern am Kabel","3×12"],["Schulterdrücken KH","2×12"],["Plank","3×30 s"]]},
+const PLAN={A:{name:"Ganzkörper A",ex:[["Beinpresse","3×10"],["Bankdrücken","3×10"],["Rudern am Kabel","3×12"],["Schulterdrücken KH","2×12"],["Plank","3×30 s"]]},
  B:{name:"Ganzkörper B",ex:[["Rumän. Kreuzheben","3×10"],["Latziehen","3×12"],["Schrägbank KH","3×10"],["Beinpresse","3×12"],["Bizeps + Trizeps","2×12"]]}};
 const isTrainDay=k=>!!(S.days[k]&&S.days[k].x)||S.trainDays.includes(parse(k).getDay());
 function sessionType(k){let n=0;for(let d=S.start;d<k;d=addDays(d,1))if(S.days[d]&&S.days[d].td)n++;return n%2?"B":"A"}
