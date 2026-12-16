@@ -94,7 +94,7 @@ const asNews = a => { const p = place(a.title); return { title: a.title, url: a.
 const S = {};
 const asItem = a => { const p = place(a.title), j = p && !p.city; return { ...a, place: p ? p.name : null, city: !!(p && p.city), lat: p ? p.ll[0] + (j ? jitter() : 0) : null, lng: p ? p.ll[1] + (j ? jitter() : 0) : null } };
 async function tagesschau(ressort) {
-  const j = await get(`https://www.tagesschau.de/api2u/news/?ressort=${ressort}`);
+  const j = await get(ressort === "top" ? "https://www.tagesschau.de/api2u/homepage/" : `https://www.tagesschau.de/api2u/news/?ressort=${ressort}`);
   const L = (j.news || []).filter(n => n.title && n.type !== "video" && n.shareURL).slice(0, 12);
   const out = [];
   for (const n of L) {
@@ -108,7 +108,7 @@ async function tagesschau(ressort) {
   return out;
 }
 S.news = async () => {
-  try { return await tagesschau("inland") } catch (e) { console.log("tagesschau inland:", e.message) }
+  try { return await tagesschau("top") } catch (e) { console.log("tagesschau inland:", e.message) }
   const a = (await rss("https://news.google.com/rss?hl=de&gl=DE&ceid=DE:de")).map(gn);
   return dedupe(a).slice(0, 25).map(asItem);
 };
@@ -142,7 +142,17 @@ S.viral = async () => {
   top.forEach((x, i) => { x.orig = x.title; x.title = de[i] });
   return top;
 };
+S.wirtschaft = async () => tagesschau("wirtschaft");
 S.tech = async () => {
+  try {
+    const x = await get("https://www.heise.de/rss/heise-top-atom.xml", "text");
+    const L = [...x.matchAll(/<entry>[\s\S]*?<\/entry>/g)].map(m => m[0]).map(e => {
+      const sum = tag(e, "summary") || tag(e, "content");
+      const href = (e.match(/<link[^>]*href="([^"]+)"/) || [])[1];
+      return { title: tag(e, "title"), url: href, src: "heise online", top: "Tech", sum, text: sum ? [sum] : [], at: tag(e, "updated") || tag(e, "published") };
+    }).filter(a => a.title && a.url).slice(0, 8);
+    if (L.length >= 3) return L;
+  } catch (e) { console.log("heise:", e.message) }
   const j = await get("https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=12");
   const top = j.hits.filter(h => h.title).map(h => ({ title: h.title, url: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`, src: h.url ? new URL(h.url).hostname.replace(/^www\./, "") : "news.ycombinator.com", score: h.points, at: h.created_at }));
   const de = await translate(top.map(x => x.title));

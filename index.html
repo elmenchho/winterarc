@@ -121,7 +121,7 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
 #tv .tv-top{position:absolute;left:14px;top:12px;display:flex;gap:8px;align-items:center;font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;pointer-events:none;z-index:2}
 #tv{border-radius:22px;margin:14px 0 0;border:1px solid var(--line)}
 #tv{height:auto;overflow:visible;background:none;border:0;border-radius:0;margin:4px -20px 0}
-#globe{position:relative;inset:auto;height:max(320px,calc(100svh - 470px));overflow:hidden;pointer-events:none;animation:flt 7s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(95,212,255,.18))}
+#globe{position:relative;inset:auto;height:max(300px,calc(100svh - 480px));overflow:hidden;pointer-events:none;animation:flt 7s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(95,212,255,.18))}
 @keyframes flt{50%{transform:translateY(-12px)}}
 #tv .tv-top{left:20px}
 .l3{position:relative;left:auto;right:auto;bottom:auto;margin:6px 20px 0}
@@ -182,7 +182,19 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .sheet h4{font:700 20px var(--sans);margin-bottom:6px}
 .sheet label{display:block;font-size:13px;color:var(--dim);margin:14px 0 6px}
 .sheet p{font-size:15px;line-height:1.5;color:#c9d4da}
-#w-sw button{font-size:12px;padding:9px 0;letter-spacing:-.01em}
+.mk{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:2px 20px 4px;scrollbar-width:none}.mk::-webkit-scrollbar{display:none}
+.mt{flex:none;width:136px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 12px 8px}
+.mt small{display:block;font-size:11px;color:var(--dim);font-weight:600;letter-spacing:.04em}
+.mt b{display:block;font:600 17px var(--sans);margin:4px 0 1px;font-variant-numeric:tabular-nums}
+.mt svg{display:block;margin-top:6px}
+.ns{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.ns:last-child{border:0}
+.ns img{flex:none;width:78px;height:56px;border-radius:10px;object-fit:cover;background:var(--card2)}
+.ns div{flex:1;min-width:0}
+.ns em{display:block;font-style:normal;font-size:11px;font-weight:600;color:var(--c);margin-bottom:3px}
+.ns b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:600 15px/1.32 var(--sans)}
+.ns small{display:block;font-size:11px;color:var(--dim);margin-top:4px}
+.l3 .box{display:block}.l3 .im{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px;display:block}
 .stack{position:relative;height:210px;margin-top:14px}
 .ncard{position:absolute;inset:0;border-radius:24px;padding:20px;background:linear-gradient(160deg,#122029,#0b1218);border:1px solid rgba(95,212,255,.22);display:flex;flex-direction:column;justify-content:space-between;touch-action:pan-y;will-change:transform;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 .ncard.back{transform:translateY(12px) scale(.95);opacity:.5;pointer-events:none}
@@ -363,14 +375,11 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 <!-- ================= WELT ================= -->
 <section class="view" id="v-welt">
  <div class="top"><div><h2>Welt</h2><div class="sub" id="w-upd">—</div></div></div>
- <div class="sw" id="w-sw"><button class="on" data-w="news">Deutschland</button><button data-w="fin">Finanzen</button><button data-w="intl">Welt</button><button data-w="viral">Viral</button><button data-w="tech">Tech</button></div>
  <div id="tv">
-  <div id="globe"><div class="msg" id="g-msg">Karte wird geladen …</div></div>
+  <div id="globe"><div class="msg" id="g-msg">Erde wird geladen …</div></div>
   <div class="tv-top"><span class="live">Live</span><span id="tv-cnt"></span></div>
-  <div class="l3" id="l3"></div>
-  <div class="tick"><div class="tick-in" id="tick"></div></div>
-  
  </div>
+ <div class="l3" id="l3"></div>
  <div id="w-body"></div>
  <p class="note" id="w-src"></p>
 </section>
@@ -762,7 +771,7 @@ function loadScript(src){return new Promise((ok,no)=>{const s=document.createEle
 async function initGlobe(){if(globe||globeTry)return;globeTry=true;const box=$("#globe");
  try{if(!window.Globe)await loadScript("vendor/globe.gl.min.js");
   const m=$("#g-msg");m&&m.remove();
-  globe=Globe()(box).width(box.clientWidth||innerWidth).height(Math.max(320,innerHeight-470)).backgroundColor("rgba(0,0,0,0)").showAtmosphere(true).atmosphereColor("#5fd4ff").atmosphereAltitude(.2)
+  globe=Globe()(box).width(box.clientWidth||innerWidth).height(Math.max(300,innerHeight-480)).backgroundColor("rgba(0,0,0,0)").showAtmosphere(true).atmosphereColor("#5fd4ff").atmosphereAltitude(.2)
    
    .pointAltitude(.003).pointRadius(d=>d.r).pointColor(d=>d.c)
    .ringColor(d=>t=>`rgba(255,181,71,${1-t})`).ringMaxRadius(d=>d.city?.6:3).ringPropagationSpeed(d=>d.city?.3:1.4).ringRepeatPeriod(1200)
@@ -770,7 +779,7 @@ async function initGlobe(){if(globe||globeTry)return;globeTry=true;const box=$("
   const ct=globe.controls();ct.autoRotate=true;ct.autoRotateSpeed=.5;ct.enableZoom=false;ct.enableRotate=false;ct.enablePan=false;
   ct.addEventListener("start",()=>{ct.autoRotate=false;tvPaused=true;clearTimeout(tvT);clearTimeout(window.resT)});ct.addEventListener("end",()=>{clearTimeout(window.resT);window.resT=setTimeout(()=>{tvPaused=false;ct.autoRotate=true;if(cur==="welt")step(1)},8000)});
   globe.pointOfView({lat:30,lng:11,altitude:2.9});dayNight();
-  addEventListener("resize",()=>globe&&box.clientWidth&&globe.width(box.clientWidth).height(Math.max(320,innerHeight-470)));globePts();if(deck.length)showTV()}
+  addEventListener("resize",()=>globe&&box.clientWidth&&globe.width(box.clientWidth).height(Math.max(300,innerHeight-480)));globePts();if(deck.length)showTV()}
  catch(e){globeTry=false;const m=$("#g-msg");if(m)m.textContent="Karte konnte nicht laden"}}
 async function dayNight(){try{const T=await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.min.js"),L=new T.TextureLoader();
  const m=new T.ShaderMaterial({uniforms:{dayTexture:{value:L.load("https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-day.jpg")},nightTexture:{value:L.load("https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg")},sunPosition:{value:new T.Vector2()},globeRotation:{value:new T.Vector2()}},
@@ -779,7 +788,7 @@ async function dayNight(){try{const T=await import("https://cdn.jsdelivr.net/npm
  const sun=()=>{const n=Date.now(),d0=new Date(n).setUTCHours(0,0,0,0),doy=(n-Date.UTC(new Date(n).getUTCFullYear(),0,0))/864e5;m.uniforms.sunPosition.value.set((d0-n)/864e5*360-180,-23.44*Math.cos(2*Math.PI/365*(doy+10)))};
  sun();setInterval(sun,6e4);globe.globeMaterial(m).onZoom(({lng,lat})=>m.uniforms.globeRotation.value.set(lng,lat));const v=globe.pointOfView();m.uniforms.globeRotation.value.set(v.lng,v.lat)}
  catch(_){globe.globeImageUrl("https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg")}}
-function globePts(){if(!globe)return;const P=(wTab==="fin"?[]:deck).filter(n=>n.lat!=null).map(n=>Object.assign(n,{c:"#e3effa",r:n.city?.012:.08})).concat(wTab==="news"||wTab==="intl"?(WD2&&WD2.quakes||[]).map(q=>({...q,c:"#ffb547",r:.08})):[]);globe.pointsData(P)}
+function globePts(){if(!globe)return;const P=deck.filter(n=>n.lat!=null).map(n=>Object.assign(n,{c:"#e3effa",r:n.city?.012:.08}));globe.pointsData(P)}
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?`vor ${Math.max(1,m)} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} T.`}
 const num=(v,d=2)=>v==null?"—":v.toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:0});
 const eur=v=>v==null?"—":v>=1?num(v,v>=1000?0:2)+" €":v.toLocaleString("de-DE",{maximumSignificantDigits:3})+" €";
@@ -791,8 +800,8 @@ const SEC=8000;
 function showTV(){const L=$("#l3");if(!L)return;clearTimeout(tvT);
  if(!deck.length){L.innerHTML=`<div class="box"><b style="margin:0">Gerade keine Daten</b></div>`;$("#tv-cnt").textContent="";return}
  di=(di+deck.length)%deck.length;const x=deck[di];
- $("#tv-cnt").textContent=`${di+1} / ${deck.length}`;
- L.innerHTML=`<div class="box"><span class="pl${x.place==="Erdbeben"?" q":""}">${esc(x.place||x.src)}</span><b>${esc(x.title)}</b>${x.sum?`<div style="font-size:13px;line-height:1.4;color:#b9c6ce;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(x.sum)}</div>`:""}<small><span>${esc(x.src)}${x.score?` · ${num(x.score,0)} ▲`:""}${x.at?" · "+ago(x.at):""}</span><span style="color:var(--c)">Lesen ›</span></small><div class="prog"><i id="tvp"></i></div></div>`;
+ $("#tv-cnt").textContent=`Top ${di+1} / ${deck.length}`;
+ L.innerHTML=`<div class="box"><span class="pl">${esc(x.top||x.place||x.src)}</span><b>${esc(x.title)}</b>${x.sum?`<div style="font-size:13px;line-height:1.4;color:#b9c6ce;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(x.sum)}</div>`:""}<small><span>${esc(x.src)}${x.score?` · ${num(x.score,0)} ▲`:""}${x.at?" · "+ago(x.at):""}</span><span style="color:var(--c)">Lesen ›</span></small><div class="prog"><i id="tvp"></i></div></div>`;
  const p=$("#tvp");if(p&&!tvPaused){p.style.transition=`width ${SEC}ms linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.width="100%"))}
  if(globe)globe.ringsData(x.lat!=null?[x]:[]);
  if(!tvPaused)tvT=setTimeout(()=>step(1),SEC);
@@ -802,28 +811,29 @@ function showTV(){const L=$("#l3");if(!L)return;clearTimeout(tvT);
  bx.addEventListener("pointerup",()=>{if(!drag)return;drag=false;if(Math.abs(dx)>70){buzz();step(dx<0?1:-1)}else{bx.style.transform="";bx.style.opacity="";if(Math.abs(dx)<6)readNews(x)}});
  bx.addEventListener("pointercancel",()=>{drag=false;bx.style.transform="";bx.style.opacity=""})}
 function readNews(x){if(!x.text||!x.text.length){window.open(x.url,"_blank","noopener");return}tvPaused=true;clearTimeout(tvT);
- sheet(esc(x.title),`${x.img?`<img src="${esc(x.img)}" alt="" style="width:100%;border-radius:14px;margin:8px 0 12px;display:block">`:""}<div style="font-size:12px;color:var(--c);font-weight:600;margin-bottom:8px">${esc(x.top||"")}${x.at?" · "+ago(x.at):""}</div><div style="background:rgba(95,212,255,.07);border:1px solid rgba(95,212,255,.18);border-radius:14px;padding:12px 14px;margin-bottom:14px"><div style="font-size:11px;font-weight:700;color:var(--c);letter-spacing:.06em;margin-bottom:6px">DAS WICHTIGSTE</div>${x.text.slice(0,3).map(p=>`<div style="font-size:14px;line-height:1.45;margin-top:6px">• ${esc((p.match(/^.*?[.!?](?=\s|$)/)||[p])[0])}</div>`).join("")}</div>${x.text.map(p=>`<p style="font-size:15px;line-height:1.55;color:#d6e0e6;margin:0 0 12px">${esc(p)}</p>`).join("")}<div style="font-size:11px;color:var(--dim)">Quelle: tagesschau.de</div>`,[["Schließen","p",()=>{tvPaused=false;showTV()}]])}
+ sheet(esc(x.title),`${x.img?`<img src="${esc(x.img)}" alt="" style="width:100%;border-radius:14px;margin:8px 0 12px;display:block">`:""}<div style="font-size:12px;color:var(--c);font-weight:600;margin-bottom:8px">${esc(x.top||"")}${x.at?" · "+ago(x.at):""}</div><div style="background:rgba(95,212,255,.07);border:1px solid rgba(95,212,255,.18);border-radius:14px;padding:12px 14px;margin-bottom:14px"><div style="font-size:11px;font-weight:700;color:var(--c);letter-spacing:.06em;margin-bottom:6px">DAS WICHTIGSTE</div>${x.text.slice(0,3).map(p=>`<div style="font-size:14px;line-height:1.45;margin-top:6px">• ${esc((p.match(/^.*?[.!?](?=\s|$)/)||[p])[0])}</div>`).join("")}</div>${x.text.map(p=>`<p style="font-size:15px;line-height:1.55;color:#d6e0e6;margin:0 0 12px">${esc(p)}</p>`).join("")}<div style="font-size:11px;color:var(--dim)">Quelle: ${esc(x.src||"")}</div>`,[["Ganzer Artikel","",()=>{window.open(x.url,"_blank","noopener");tvPaused=false;showTV()}],["Schließen","p",()=>{tvPaused=false;showTV()}]])}
 function step(d){const bx=$("#l3 .box");if(bx){bx.classList.add("out");setTimeout(()=>{di+=d;showTV()},300)}else{di+=d;showTV()}}
+function nsRow(x,id){return`<button class="ns" data-nw="${id}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:""}<div><em>${esc(x.top||x.src||"")}</em><b>${esc(x.title)}</b><small>${esc(x.src||"")}${x.at?" · "+ago(x.at):""}</small></div></button>`}
+let NW=[];
 function rWelt(){const W=WD2||{},B=$("#w-body");
- $("#w-upd").textContent=W.at?`Stand ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr · alle 2 Std. neu`:"Noch keine Daten";
- $$("#w-sw button").forEach(b=>b.classList.toggle("on",b.dataset.w===wTab));
- const src={news:"tagesschau.de",intl:"tagesschau.de",viral:"Reddit / Google Trends, übersetzt",tech:"Hacker News, übersetzt",fin:"Yahoo Finance, CoinGecko, alternative.me · nur Info, keine Anlageberatung"};
- $("#w-src").textContent="Quelle: "+src[wTab]+" · Erde: NASA";
- const tvOn=wTab!=="fin";$("#tv").style.display=tvOn?"":"none";
- if(tvOn){deck=(W[wTab]||[]).slice(0,8);di=0;tvPaused=false;
-  $("#tick").innerHTML=deck.map(x=>`<span>${esc(x.title)}</span>`).join("");
-  B.innerHTML=deck.length>1?`<h3>Alle Meldungen</h3><div class="list">${deck.map((x,i)=>`<button class="nw" data-nw="${i}" style="text-align:left;width:100%"><b>${esc(x.title)}</b><small>${esc(x.top||x.src||"")}${x.at?" · "+ago(x.at):""}</small></button>`).join("")}</div>`:"";globePts();showTV();return}
- clearTimeout(tvT);let h="";
- if(W.runners&&W.runners.length)h+=`<h3>Runner heute <span>Meme · Top 24 h</span></h3><div class="list">${W.runners.map(c=>`<div class="cr"><b>${esc(c.name)}<small>${esc(String(c.sym).toUpperCase())} · 7T ${c.d7!=null?(c.d7>=0?"+":"")+c.d7.toFixed(0)+" %":"—"}${c.vr>.5?' · <span style="color:var(--amb)">Volumen hoch</span>':""}</small></b>${spark(c.spark,(c.chg||0)>=0)}<div class="p">${eur(c.price)}${pct(c.chg)}</div></div>`).join("")}</div><p class="note" style="margin-top:8px">Zeigt Schwung, keine Vorhersage. Meme-Coins können genauso schnell abstürzen.</p>`;
- h+=`<h3>Meme-Coins <span>Größte · 24 h</span></h3>`+(W.meme&&W.meme.length?rows(W.meme,c=>eur(c.price)):empty("—"));
- h+=`<h3>Krypto <span>EUR · 24 h</span></h3>`+(W.crypto&&W.crypto.length?rows(W.crypto,c=>eur(c.price)):empty("—"));
+ $("#w-upd").textContent=W.at?`Briefing · Stand ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr`:"Noch keine Daten";
+ $("#w-src").textContent="Quellen: tagesschau.de, heise online, CoinGecko, Yahoo Finance, alternative.me · Erde: NASA · Nur Info, keine Anlageberatung.";
+ const key=x=>(x.title||"").toLowerCase().slice(0,40),seen=new Set(),take=(l,n)=>(l||[]).filter(x=>x&&x.title&&!seen.has(key(x))&&seen.add(key(x))).slice(0,n);
+ deck=take(W.news,5);di=Math.min(di,Math.max(0,deck.length-1));tvPaused=false;NW=[];
+ const sec=(t,l)=>{if(!l.length)return"";const s=NW.length;NW.push(...l);return`<h3>${t}</h3><div class="list">${l.map((x,i)=>nsRow(x,s+i)).join("")}</div>`};
+ const tile=(n,p,c,sp)=>`<div class="mt"><small>${esc(n)}</small><b>${p}</b>${pct(c)}${sp?spark(sp,(c||0)>=0).replace('width="70"','width="110"').replace('viewBox="0 0 70 24"','viewBox="0 0 70 24" preserveAspectRatio="none"'):""}</div>`;
+ let m="";(W.crypto||[]).forEach(c=>m+=tile(c.name,eur(c.price),c.chg,c.spark));
+ (W.indices||[]).forEach(c=>m+=tile(c.name,c.name==="EUR/USD"?num(c.price,4):num(c.price,c.price>=1000?0:2),c.chg,c.spark));
  if(W.fg){const v=W.fg.value,col=v<25?"#ff6b5f":v<45?"#ffb547":v<55?"#f2f6f8":"#4ef0a0",lab={"Extreme Fear":"Extreme Angst","Fear":"Angst","Neutral":"Neutral","Greed":"Gier","Extreme Greed":"Extreme Gier"}[W.fg.label]||W.fg.label;
-  h+=`<h3>Stimmung <span>Krypto</span></h3><div class="list"><div class="fg"><div class="n" style="color:${col}">${v}</div><div style="flex:1"><b style="color:${col};font-size:16px">${esc(lab)}</b><div class="bar" style="margin-top:10px"><i style="width:${v}%;background:${col};box-shadow:none"></i></div><div style="font-size:11px;color:var(--dim);margin-top:6px">Fear &amp; Greed Index · 0–100</div></div></div></div>`}
- if(W.indices&&W.indices.length)h+=`<h3>Börse <span>Heute</span></h3>`+rows(W.indices,c=>c.name==="EUR/USD"?num(c.price,4):num(c.price,c.price>=1000?0:2)+(c.cur==="EUR"?" €":c.cur==="USD"?" $":""));
- if(W.trend&&W.trend.length)h+=`<h3>Trending Coins</h3><div class="list"><div class="chips">${W.trend.map(t=>`<span class="chip"><b>${esc(t.sym)}</b> ${esc(t.name)}${t.chg!=null?` <span class="${t.chg>=0?"up":"dn"}">${t.chg>=0?"+":""}${t.chg.toFixed(0)}%</span>`:""}</span>`).join("")}</div></div>`;
- B.innerHTML=h}
-$$("#w-sw button").forEach(b=>b.onclick=()=>{wTab=b.dataset.w;rWelt()});
-$("#w-body").addEventListener("click",e=>{const b=e.target.closest("[data-nw]");if(b){const x=deck[+b.dataset.nw];if(x)readNews(x)}});
+  m+=`<div class="mt"><small>STIMMUNG</small><b style="color:${col}">${v}</b><small style="color:${col}">${esc(lab)}</small><div class="bar" style="margin-top:12px"><i style="width:${v}%;background:${col};box-shadow:none"></i></div></div>`}
+ let h="";
+ if(m)h+=`<h3>Märkte <span>24 h</span></h3><div class="mk">${m}</div>`;
+ if(W.runners&&W.runners.length)h+=`<h3>Runner heute <span>Meme-Coins</span></h3><div class="list">${W.runners.slice(0,3).map(c=>`<div class="cr"><b>${esc(c.name)}<small>${esc(String(c.sym).toUpperCase())}${c.vr>.5?' · <span style="color:var(--amb)">Volumen hoch</span>':""}</small></b>${spark(c.spark,(c.chg||0)>=0)}<div class="p">${eur(c.price)}${pct(c.chg)}</div></div>`).join("")}</div><p class="note" style="margin-top:8px">Zeigt Schwung, keine Vorhersage.</p>`;
+ h+=sec("Politik &amp; Welt",take([...(W.news||[]),...(W.intl||[])],6));
+ h+=sec("Wirtschaft &amp; Geld",take(W.wirtschaft,4));
+ h+=sec("Tech &amp; KI",take(W.tech,4));
+ B.innerHTML=h;globePts();showTV()}
+$("#w-body").addEventListener("click",e=>{const b=e.target.closest("[data-nw]");if(b){const x=NW[+b.dataset.nw];if(x)readNews(x)}});
 async function loadWorld(){if(!WD2){try{WD2=JSON.parse(localStorage.getItem("jarvis-world2")||"null")}catch(_){}}rWelt();initGlobe();
  try{const j=await getJSON("world.json?t="+Date.now());WD2=j;try{localStorage.setItem("jarvis-world2",JSON.stringify(j))}catch(_){}}catch(_){}
  rWelt()}
