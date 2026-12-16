@@ -703,6 +703,9 @@ function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
   B.innerHTML=`<div class="btnrow">${d.td?`<button class="btn" data-act="trainundo">Erledigt ✓ · rückgängig</button>`:`<button class="btn p" data-act="traindone">Einheit abschließen · +60 XP</button>`}</div>`;
   $$("[data-ex]").forEach(c=>c.onclick=()=>{buzz();d.t[c.dataset.ex]=!d.t[c.dataset.ex];save();rTraining()});
   $$("[data-wt]").forEach(inp=>inp.onchange=()=>{d.wt=d.wt||{};d.wt[inp.dataset.wt]=inp.value.replace(",",".");save()})}
+ if((S.saunaDays||[5,6]).includes(parse(tSel).getDay())){const sd=S.days[tSel]||{},it=tSel===t;
+  L.insertAdjacentHTML("beforeend",`<div class="ex"><${it?'button data-tsa="1"':"span"} class="ck${sd.sa?" on":""}"${it?"":' style="opacity:.6"'}></${it?"button":"span"}><div class="t" style="color:#ffd9a0">Sauna 🔥<small>ca. 21 Uhr · 2–3 Gänge · +50 XP</small></div></div>`);
+  $$("[data-tsa]").forEach(c=>c.onclick=()=>{buzz();const dd=day(t);dd.sa=!dd.sa;save();renderAll();rTraining();if(dd.sa)toast(`+50 XP · <b>Sauna</b> 🔥`)})}
  const st=stats();let wk=0;for(let i=0;i<7;i++){const k=addDays(t,-i);if(S.days[k]&&S.days[k].td)wk++}
  $("#t-days").innerHTML=[1,2,3,4,5,6,0].map(w=>`<button class="${S.trainDays.includes(w)?"on":""}" data-dt="${w}">${WD[w]}</button>`).join("");
  $$("[data-dt]").forEach(b=>b.onclick=()=>{buzz();const w=+b.dataset.dt,j=S.trainDays.indexOf(w);j<0?S.trainDays.push(w):S.trainDays.splice(j,1);save();renderAll()});
