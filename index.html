@@ -349,6 +349,7 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
  <h3><span style="color:var(--fg);font-size:17px;font-weight:600" id="t-name">—</span><span id="t-cnt"></span></h3>
  <div class="list" id="t-list"></div>
  <div id="t-btns"></div>
+ <div id="t-sa"></div>
  <div class="stats" id="t-stats"></div>
  <h3>Feste Trainingstage<span>antippen = an/aus</span></h3>
  <div class="dchips" id="t-days"></div>
@@ -703,9 +704,9 @@ function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
   B.innerHTML=`<div class="btnrow">${d.td?`<button class="btn" data-act="trainundo">Erledigt ✓ · rückgängig</button>`:`<button class="btn p" data-act="traindone">Einheit abschließen · +60 XP</button>`}</div>`;
   $$("[data-ex]").forEach(c=>c.onclick=()=>{buzz();d.t[c.dataset.ex]=!d.t[c.dataset.ex];save();rTraining()});
   $$("[data-wt]").forEach(inp=>inp.onchange=()=>{d.wt=d.wt||{};d.wt[inp.dataset.wt]=inp.value.replace(",",".");save()})}
- if((S.saunaDays||[5,6]).includes(parse(tSel).getDay())){const sd=S.days[tSel]||{},it=tSel===t;
-  L.insertAdjacentHTML("beforeend",`<div class="ex"><${it?'button data-tsa="1"':"span"} class="ck${sd.sa?" on":""}"${it?"":' style="opacity:.6"'}></${it?"button":"span"}><div class="t" style="color:#ffd9a0">Sauna 🔥<small>ca. 21 Uhr · 2–3 Gänge · +50 XP</small></div></div>`);
-  $$("[data-tsa]").forEach(c=>c.onclick=()=>{buzz();const dd=day(t);dd.sa=!dd.sa;save();renderAll();rTraining();if(dd.sa)toast(`+50 XP · <b>Sauna</b> 🔥`)})}
+ const SA=$("#t-sa");if((S.saunaDays||[5,6]).includes(parse(tSel).getDay())){const sd=S.days[tSel]||{},it=tSel===t;
+  SA.innerHTML=`<h3>Sauna 🔥 <span>${sd.sa?"erledigt ✓":it?"heute":"geplant"}</span></h3><div class="list"><div class="it"><span class="ck${sd.sa?" on":""}"></span><span class="t">2–3 Gänge · ca. 21 Uhr<small>${isTrainDay(tSel)?"Erst Gym, dann Sauna · viel trinken":"Viel trinken"}</small></span></div></div>${it?`<div class="btnrow">${sd.sa?`<button class="btn" data-tsa="1">Erledigt ✓ · rückgängig</button>`:`<button class="btn p" data-tsa="1">Sauna abschließen · +50 XP</button>`}</div>`:""}`;
+  $$("[data-tsa]").forEach(c=>c.onclick=()=>{buzz();const dd=day(t);dd.sa=!dd.sa;save();renderAll();rTraining();if(dd.sa)toast(`+50 XP · <b>Sauna</b> 🔥`)})}else SA.innerHTML="";
  const st=stats();let wk=0;for(let i=0;i<7;i++){const k=addDays(t,-i);if(S.days[k]&&S.days[k].td)wk++}
  $("#t-days").innerHTML=[1,2,3,4,5,6,0].map(w=>`<button class="${S.trainDays.includes(w)?"on":""}" data-dt="${w}">${WD[w]}</button>`).join("");
  $$("[data-dt]").forEach(b=>b.onclick=()=>{buzz();const w=+b.dataset.dt,j=S.trainDays.indexOf(w);j<0?S.trainDays.push(w):S.trainDays.splice(j,1);save();renderAll()});
