@@ -434,6 +434,7 @@ let S;try{S=JSON.parse(localStorage.getItem(SKEY))}catch(e){S=null}
 if(!S||!S.v)S=fresh();
 if(!S.projects)S.projects=fresh().projects;
 if(!S.restart1216){S.start=START;for(const p of Object.values(S.prot||{}))if(p.since<START)p.since=START+"T00:00";S.restart1216=true}
+if(!S.done1216){const k="2026-12-16";S.days[k]=S.days[k]||{s:{},t:{},td:false,w:0,meals:[],wt:{}};S.days[k].td=true;S.days[k].lbl="Ganzkörper A (alter Plan)";S.done1216=true}
 if(!S.cash)S.cash=fresh().cash;
 if(!S.agenda)S.agenda=[];
 S.agenda=S.agenda.filter(a=>!a.done||diff(a.done,key(new Date()))<30);
@@ -507,7 +508,7 @@ function rHeute(){const t=today(),d=day(t),n=dayNum(),st=stats(),sc=score(t),now
  const L=[];
  const sd=S.supps.filter(sp=>suppDue(sp,t)||d.s[sp.id]),sdn=sd.filter(sp=>d.s[sp.id]).length,sdue=S.supps.filter(sp=>suppDue(sp,t)).length;
  if(sd.length)L.push({on:sdn>=sdue&&sdue>0,t:"Supplements",sub:sdn>=sdue?"alle genommen":sd.filter(sp=>!d.s[sp.id]).map(sp=>sp.name).join(", "),xp:10*sdue,cnt:`${sdn}/${sdue}`,supp:true});
- if(isTrainDay(t)){const p=PLAN[sessionType(t)];L.push({on:d.td,t:"Training · "+p.name,sub:`${p.ex.length} Übungen · ca. 60 min`,xp:60,go:"training"})}
+ if(isTrainDay(t)||d.lbl){const p=PLAN[sessionType(t)];L.push({on:d.td,t:"Training · "+(d.lbl||p.name),sub:`${p.ex.length} Übungen · ca. 60 min`,xp:60,go:"training"})}
  if((S.saunaDays||(S.saunaDays=[5,6])).includes(parse(t).getDay()))L.push({on:!!d.sa,t:"Sauna · ca. 21 Uhr",sub:isTrainDay(t)?"Erst Gym, dann Sauna · 2–3 Gänge":"2–3 Gänge · viel trinken",xp:15,sauna:true});
  L.push({on:T.w>=S.goals.water*1000,t:`${S.goals.water} L Wasser`,sub:`${(T.w/1000).toFixed(2).replace(/0$/,"").replace(".",",")} / ${S.goals.water} L`,xp:15,water:true});
  L.push({on:T.pr>=S.goals.prot,t:`${S.goals.prot} g Protein`,sub:`${T.pr} / ${S.goals.prot} g`,xp:20,go:"essen"});
@@ -561,9 +562,11 @@ function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
   B.innerHTML=`<div class="lnk"><button data-back="1">← Heute</button></div>`;
   bindTog();$$("[data-back]").forEach(b=>b.onclick=()=>{tSel=t;rTraining()});
  }
- else if(!isTrainDay(t)){const nx=nextTrain(t);$("#t-name").textContent="Heute Ruhetag";$("#t-cnt").textContent="";
+ else if(!isTrainDay(t)&&!d.lbl){const nx=nextTrain(t);$("#t-name").textContent="Heute Ruhetag";$("#t-cnt").textContent="";
   L.innerHTML=`<div class="it"><span class="t">Erholung<small>${nx?`Nächste Einheit: ${WDL[parse(nx).getDay()]} · ${PLAN[sessionType(nx)].name}`:"Keine Trainingstage gewählt"}</small></span></div>`;
   B.innerHTML=`<div class="btnrow"><button class="btn" data-act="trainanyway">Trotzdem trainieren</button></div>`}
+ else if(d.lbl){$("#t-name").textContent=d.lbl;$("#t-cnt").textContent="erledigt ✓";const nx=nextTrain(t);
+  L.innerHTML=`<div class="it"><span class="ck on"></span><span class="t">Heute trainiert<small>${nx?`Nächste Einheit: ${WDL[parse(nx).getDay()]} · ${PLAN[predType(nx)].name}`:""}</small></span></div>`;B.innerHTML=""}
  else{const p=PLAN[sessionType(t)],dc=p.ex.filter((_,i)=>d.t[i]).length;$("#t-name").textContent=p.name;$("#t-cnt").textContent=`${dc} / ${p.ex.length}`;
   L.innerHTML=p.ex.map((e,i)=>{const lw=lastWeight(e[0],t);return`<div class="ex"><button class="ck${d.t[i]?" on":""}" data-ex="${i}"></button><div class="t">${e[0]}<small>${e[1]}${lw?` · zuletzt ${esc(lw)} kg`:""}</small></div><input inputmode="decimal" placeholder="${/ s$/.test(e[1])?"s":"kg"}" data-wt="${esc(e[0])}" value="${esc((d.wt||{})[e[0]]||"")}"></div>`}).join("");
   B.innerHTML=`<div class="btnrow">${d.td?`<button class="btn" data-act="trainundo">Erledigt ✓ · rückgängig</button>`:`<button class="btn p" data-act="traindone">Einheit abschließen · +60 XP</button>`}</div>`;
