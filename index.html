@@ -121,7 +121,7 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
 #tv .tv-top{position:absolute;left:14px;top:12px;display:flex;gap:8px;align-items:center;font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;pointer-events:none;z-index:2}
 #tv{border-radius:22px;margin:14px 0 0;border:1px solid var(--line)}
 #tv{height:auto;overflow:visible;background:none;border:0;border-radius:0;margin:4px -20px 0}
-#globe{position:relative;inset:auto;height:360px;pointer-events:none;animation:flt 7s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(95,212,255,.18))}
+#globe{position:relative;inset:auto;height:360px;overflow:hidden;pointer-events:none;animation:flt 7s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(95,212,255,.18))}
 @keyframes flt{50%{transform:translateY(-12px)}}
 #tv .tv-top{left:20px}
 .l3{position:relative;left:auto;right:auto;bottom:auto;margin:6px 20px 0}
@@ -762,15 +762,15 @@ function loadScript(src){return new Promise((ok,no)=>{const s=document.createEle
 async function initGlobe(){if(globe||globeTry)return;globeTry=true;const box=$("#globe");
  try{if(!window.Globe)await loadScript("vendor/globe.gl.min.js");
   const m=$("#g-msg");m&&m.remove();
-  globe=Globe()(box).width(box.clientWidth).height(box.clientHeight).backgroundColor("rgba(0,0,0,0)").showAtmosphere(true).atmosphereColor("#5fd4ff").atmosphereAltitude(.2)
+  globe=Globe()(box).width(box.clientWidth||innerWidth).height(360).backgroundColor("rgba(0,0,0,0)").showAtmosphere(true).atmosphereColor("#5fd4ff").atmosphereAltitude(.2)
    
    .pointAltitude(.003).pointRadius(d=>d.r).pointColor(d=>d.c)
    .ringColor(d=>t=>`rgba(255,181,71,${1-t})`).ringMaxRadius(d=>d.city?.6:3).ringPropagationSpeed(d=>d.city?.3:1.4).ringRepeatPeriod(1200)
    .onPointClick(d=>{const i=deck.indexOf(d);if(i>=0){di=i;showTV()}});
   const ct=globe.controls();ct.autoRotate=true;ct.autoRotateSpeed=.5;ct.enableZoom=false;ct.enableRotate=false;ct.enablePan=false;
   ct.addEventListener("start",()=>{ct.autoRotate=false;tvPaused=true;clearTimeout(tvT);clearTimeout(window.resT)});ct.addEventListener("end",()=>{clearTimeout(window.resT);window.resT=setTimeout(()=>{tvPaused=false;ct.autoRotate=true;if(cur==="welt")step(1)},8000)});
-  globe.pointOfView({lat:30,lng:11,altitude:2.6});dayNight();
-  addEventListener("resize",()=>globe&&globe.width(box.clientWidth).height(box.clientHeight));globePts();if(deck.length)showTV()}
+  globe.pointOfView({lat:30,lng:11,altitude:2.9});dayNight();
+  addEventListener("resize",()=>globe&&box.clientWidth&&globe.width(box.clientWidth).height(360));globePts();if(deck.length)showTV()}
  catch(e){globeTry=false;const m=$("#g-msg");if(m)m.textContent="Karte konnte nicht laden"}}
 async function dayNight(){try{const T=await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.min.js"),L=new T.TextureLoader();
  const m=new T.ShaderMaterial({uniforms:{dayTexture:{value:L.load("https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-day.jpg")},nightTexture:{value:L.load("https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg")},sunPosition:{value:new T.Vector2()},globeRotation:{value:new T.Vector2()}},
@@ -807,12 +807,12 @@ function step(d){const bx=$("#l3 .box");if(bx){bx.classList.add("out");setTimeou
 function rWelt(){const W=WD2||{},B=$("#w-body");
  $("#w-upd").textContent=W.at?`Stand ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr · alle 2 Std. neu`:"Noch keine Daten";
  $$("#w-sw button").forEach(b=>b.classList.toggle("on",b.dataset.w===wTab));
- const src={news:"Google News Deutschland",intl:"Google News International, übersetzt",viral:"Reddit / Google Trends, übersetzt",tech:"Hacker News, übersetzt",fin:"Yahoo Finance, CoinGecko, alternative.me · nur Info, keine Anlageberatung"};
+ const src={news:"tagesschau.de",intl:"tagesschau.de",viral:"Reddit / Google Trends, übersetzt",tech:"Hacker News, übersetzt",fin:"Yahoo Finance, CoinGecko, alternative.me · nur Info, keine Anlageberatung"};
  $("#w-src").textContent="Quelle: "+src[wTab]+" · Erde: NASA";
  const tvOn=wTab!=="fin";$("#tv").style.display=tvOn?"":"none";
  if(tvOn){deck=(W[wTab]||[]).slice(0,8);di=0;tvPaused=false;
   $("#tick").innerHTML=deck.map(x=>`<span>${esc(x.title)}</span>`).join("");
-  B.innerHTML=`<p class="note">Wischen = nächste Meldung · Tippen = lesen</p>`;globePts();showTV();return}
+  B.innerHTML=deck.length>1?`<h3>Alle Meldungen</h3><div class="list">${deck.map((x,i)=>`<button class="nw" data-nw="${i}" style="text-align:left;width:100%"><b>${esc(x.title)}</b><small>${esc(x.top||x.src||"")}${x.at?" · "+ago(x.at):""}</small></button>`).join("")}</div>`:"";globePts();showTV();return}
  clearTimeout(tvT);let h="";
  if(W.runners&&W.runners.length)h+=`<h3>Runner heute <span>Meme · Top 24 h</span></h3><div class="list">${W.runners.map(c=>`<div class="cr"><b>${esc(c.name)}<small>${esc(String(c.sym).toUpperCase())} · 7T ${c.d7!=null?(c.d7>=0?"+":"")+c.d7.toFixed(0)+" %":"—"}${c.vr>.5?' · <span style="color:var(--amb)">Volumen hoch</span>':""}</small></b>${spark(c.spark,(c.chg||0)>=0)}<div class="p">${eur(c.price)}${pct(c.chg)}</div></div>`).join("")}</div><p class="note" style="margin-top:8px">Zeigt Schwung, keine Vorhersage. Meme-Coins können genauso schnell abstürzen.</p>`;
  h+=`<h3>Meme-Coins <span>Größte · 24 h</span></h3>`+(W.meme&&W.meme.length?rows(W.meme,c=>eur(c.price)):empty("—"));
@@ -823,6 +823,7 @@ function rWelt(){const W=WD2||{},B=$("#w-body");
  if(W.trend&&W.trend.length)h+=`<h3>Trending Coins</h3><div class="list"><div class="chips">${W.trend.map(t=>`<span class="chip"><b>${esc(t.sym)}</b> ${esc(t.name)}${t.chg!=null?` <span class="${t.chg>=0?"up":"dn"}">${t.chg>=0?"+":""}${t.chg.toFixed(0)}%</span>`:""}</span>`).join("")}</div></div>`;
  B.innerHTML=h}
 $$("#w-sw button").forEach(b=>b.onclick=()=>{wTab=b.dataset.w;rWelt()});
+$("#w-body").addEventListener("click",e=>{const b=e.target.closest("[data-nw]");if(b){const x=deck[+b.dataset.nw];if(x)readNews(x)}});
 async function loadWorld(){if(!WD2){try{WD2=JSON.parse(localStorage.getItem("jarvis-world2")||"null")}catch(_){}}rWelt();initGlobe();
  try{const j=await getJSON("world.json?t="+Date.now());WD2=j;try{localStorage.setItem("jarvis-world2",JSON.stringify(j))}catch(_){}}catch(_){}
  rWelt()}
