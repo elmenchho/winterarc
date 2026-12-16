@@ -494,6 +494,7 @@ if(!S.pjSocial){(S.projects||(S.projects=[])).unshift({id:"p_social",name:"Socia
 if(!S.cash)S.cash=fresh().cash;
 if(!S.agenda)S.agenda=[];
 if(!S.off1217){(S.offR||(S.offR=[])).push(["2026-12-17",null]);S.off1217=true}
+if(!S.off1227){const r=S.offR.find(x=>x[0]==="2026-12-17");if(r)r[1]="2026-12-27";else S.offR.push(["2026-12-17","2026-12-27"]);S.off1227=true}
 S.agenda=S.agenda.filter(a=>!a.done||diff(a.done,key(new Date()))<30);
 S.v=2;
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){toast("Speichern fehlgeschlagen")}}
