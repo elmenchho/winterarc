@@ -22,7 +22,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 a{color:inherit;text-decoration:none}
 input,textarea,select{font:400 16px var(--sans);color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px 14px;width:100%;outline:none;-webkit-user-select:text;user-select:text}
 input:focus{border-color:rgba(95,212,255,.5)}
-.view{display:none;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 110px);max-width:520px;margin:0 auto}
+.view{display:none;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 130px);max-width:520px;margin:0 auto}
 .view.on{display:block;animation:fade .25s ease-out}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -160,6 +160,8 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
 .m.done{border-color:rgba(95,212,255,.4);background:rgba(95,212,255,.08)}.m.done b{color:var(--c)}
 .m.next{border-color:rgba(255,181,71,.4)}.m.next b{color:var(--amb)}
 /* nav */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:rgba(8,12,16,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:25;pointer-events:none}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 96px);background:linear-gradient(to bottom,rgba(8,12,16,0),var(--bg) 70%);z-index:15;pointer-events:none}
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:calc(100% - 24px);max-width:500px;height:64px;border-radius:24px;background:rgba(18,26,32,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:20}
 .nav button{flex:1;text-align:center;font-size:10px;font-weight:600;color:var(--dim);padding:6px 0}
 .nav svg{display:block;margin:0 auto 3px;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
