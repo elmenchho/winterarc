@@ -253,6 +253,9 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 .lnk{display:flex;justify-content:space-between;margin-top:10px;padding:0 4px}
 .lnk button{font-size:14px;font-weight:600;color:var(--c);padding:6px 2px}
 #t-stats{margin-top:22px}
+.dchips{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dchips button{text-align:center;padding:10px 0;border-radius:12px;font-size:13px;font-weight:600;color:var(--dim);background:var(--card);border:1px solid var(--line)}
+.dchips button.on{color:#fff;border-color:var(--glow);box-shadow:0 0 10px rgba(170,205,235,.35),inset 0 0 8px rgba(170,205,235,.15)}
 </style>
 </head>
 <body>
@@ -291,6 +294,8 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
  <div class="list" id="t-list"></div>
  <div id="t-btns"></div>
  <div class="stats" id="t-stats"></div>
+ <h3>Feste Trainingstage<span>antippen = an/aus</span></h3>
+ <div class="dchips" id="t-days"></div>
 </section>
 
 <!-- ================= ESSEN ================= -->
@@ -545,7 +550,7 @@ function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
    L.innerHTML=`<div class="it"><span class="t">Erholung<small>${past?"Kein Training an dem Tag":"Kein Training geplant"}</small></span></div>`}
   else{const p=PLAN[predType(k)];$("#t-name").textContent=lbl+" · "+p.name;$("#t-cnt").textContent=past?(dk&&dk.td?"erledigt ✓":"verpasst"):"geplant";
    L.innerHTML=p.ex.map(e=>{const lw=lastWeight(e[0],past?addDays(k,1):t),w=past&&dk&&dk.wt&&dk.wt[e[0]];return`<div class="ex"><span class="ck${past&&dk&&dk.td?" on":""}" style="opacity:.6"></span><div class="t">${e[0]}<small>${e[1]}${w?` · ${esc(w)} kg`:lw?` · zuletzt ${esc(lw)} kg`:""}</small></div></div>`}).join("")}
-  B.innerHTML=`<div class="lnk"><button data-back="1">← Heute</button>${past?"":tog(k).replace('class="btn" ','')}</div>`;
+  B.innerHTML=`<div class="lnk"><button data-back="1">← Heute</button></div>`;
   bindTog();$$("[data-back]").forEach(b=>b.onclick=()=>{tSel=t;rTraining()});
  }
  else if(!isTrainDay(t)){const nx=nextTrain(t);$("#t-name").textContent="Heute Ruhetag";$("#t-cnt").textContent="";
@@ -557,6 +562,8 @@ function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
   $$("[data-ex]").forEach(c=>c.onclick=()=>{buzz();d.t[c.dataset.ex]=!d.t[c.dataset.ex];save();rTraining()});
   $$("[data-wt]").forEach(inp=>inp.onchange=()=>{d.wt=d.wt||{};d.wt[inp.dataset.wt]=inp.value.replace(",",".");save()})}
  const st=stats();let wk=0;for(let i=0;i<7;i++){const k=addDays(t,-i);if(S.days[k]&&S.days[k].td)wk++}
+ $("#t-days").innerHTML=[1,2,3,4,5,6,0].map(w=>`<button class="${S.trainDays.includes(w)?"on":""}" data-dt="${w}">${WD[w]}</button>`).join("");
+ $$("[data-dt]").forEach(b=>b.onclick=()=>{buzz();const w=+b.dataset.dt,j=S.trainDays.indexOf(w);j<0?S.trainDays.push(w):S.trainDays.splice(j,1);save();renderAll()});
  $("#t-stats").innerHTML=`<div class="st"><b>${st.trains}</b><small>Einheiten</small></div><div class="st"><b>${wk}/${S.trainDays.length}</b><small>Diese Woche</small></div><div class="st"><b>${S.trainDays.length}×</b><small>pro Woche</small></div>`}
 
 /* ---------- ESSEN ---------- */
