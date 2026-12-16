@@ -233,6 +233,15 @@ body::before{background:rgba(0,0,0,.75)}
 @keyframes spin{to{--a:360deg}}
 .st:active,.list>*:active,.card:active{box-shadow:0 0 1px #fff,0 0 18px rgba(190,220,245,.55),inset 0 0 18px rgba(170,205,235,.2)}
 .top h1{text-shadow:0 0 18px rgba(200,225,248,.25)}
+/* === Glow 3: Details zum Leuchten === */
+.hero .d{background:linear-gradient(180deg,#ffffff 0%,#dbe9f6 45%,#8fb0cf 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(200,228,250,.45))}
+.ck{border:1.5px solid rgba(205,228,248,.55);box-shadow:0 0 6px rgba(170,205,235,.25),inset 0 0 6px rgba(170,205,235,.15)}
+.ck.on{background:radial-gradient(circle at 35% 30%,#fff,#cfe3f5 60%,#8fb3d3);border-color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.6),0 0 14px rgba(210,232,252,.9),0 0 30px rgba(150,190,230,.5);animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.ck.on:after{border-color:#06121c}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.bar{background:rgba(205,228,248,.08);box-shadow:inset 0 0 0 1px rgba(205,228,248,.12)}
+.st b{text-shadow:0 0 14px rgba(200,228,250,.35)}
+h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 </style>
 </head>
 <body>
@@ -390,7 +399,7 @@ const WDL=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Sams
 const fmtD=k=>{const d=parse(k);return`${d.getDate()}.${d.getMonth()+1}.`};
 function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
 function ring(size,stroke,frac,col,label,sub){const r=(size-stroke)/2-2,c=2*Math.PI*r,f=Math.max(0,Math.min(1,frac));
- return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="${stroke}"/>${f>0?`<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" transform="rotate(-90 ${size/2} ${size/2})" style="filter:drop-shadow(0 0 5px ${col});transition:stroke-dashoffset .6s"/>`:""}</svg><b><span>${label}${sub?`<small>${sub}</small>`:""}</span></b>`}
+ return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(205,228,248,.10)" stroke-width="${stroke}" style="filter:drop-shadow(0 0 3px rgba(205,228,248,.35))"/>${f>0?`<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" transform="rotate(-90 ${size/2} ${size/2})" style="filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px ${col});transition:stroke-dashoffset .6s"/>`:""}</svg><b><span>${label}${sub?`<small>${sub}</small>`:""}</span></b>`}
 const empty=t=>`<div class="it"><span class="t" style="color:var(--dim)">${t}</span></div>`;
 function toast(h){const e=$("#toast");e.innerHTML=h;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1700)}
 function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
@@ -467,7 +476,7 @@ function rHeute(){const t=today(),d=day(t),n=dayNum(),st=stats(),sc=score(t),now
  const h=now.getHours();$("#h-greet").textContent=(h<5?"Gute Nacht":h<11?"Guten Morgen":h<17?"Hey":h<22?"Guten Abend":"Gute Nacht")+", Luis";
  $("#h-lv").textContent=st.lvl;$("#h-title").textContent=title(st.lvl);
  $("#dayn").textContent=n;
- $("#h-ring").innerHTML=ring(96,8,sc.r,"#5fd4ff",`${sc.done}/${sc.due}`,"heute");
+ $("#h-ring").innerHTML=ring(96,8,sc.r,"#e3effa",`${sc.done}/${sc.due}`,"heute");
  const left=sc.due-sc.done;
  $("#h-msg").innerHTML=left<=0?"<b>Perfekter Tag.</b> Genau so.":left===1?"Noch <b>1 Punkt</b> bis zum perfekten Tag. Zieh's durch.":sc.done===0?`<b>${sc.due} Punkte</b> heute. Fang mit dem leichtesten an.`:`Noch <b>${left} Punkte</b> bis zum perfekten Tag. Dranbleiben.`;
  const lo=100*(st.lvl-1)**2,hi=100*st.lvl**2;$("#h-xpb").style.width=Math.round(100*(st.xp-lo)/(hi-lo))+"%";
@@ -532,7 +541,7 @@ function rTraining(){const t=today(),d=day(t),n=dayNum();
 /* ---------- ESSEN ---------- */
 function rEssen(){const t=today(),d=day(t),T=totals(t),G=S.goals;
  $("#e-sub").textContent=`Heute, ${fmtD(t)} · ${Math.max(0,G.kcal-T.kc)} kcal übrig`;
- $("#e-rings").innerHTML=`<div class="rg"><div class="ring">${ring(74,7,T.kc/G.kcal,"#5fd4ff",T.kc)}</div><small>von ${G.kcal} kcal</small></div><div class="rg"><div class="ring">${ring(74,7,T.pr/G.prot,"#ffb547",T.pr+" g")}</div><small>von ${G.prot} g Protein</small></div><div class="rg"><div class="ring">${ring(74,7,T.w/(G.water*1000),"#4ef0a0",(T.w/1000).toFixed(1).replace(".",",")+" L")}</div><small>von ${G.water} L Wasser</small></div>`;
+ $("#e-rings").innerHTML=`<div class="rg"><div class="ring">${ring(74,7,T.kc/G.kcal,"#e3effa",T.kc)}</div><small>von ${G.kcal} kcal</small></div><div class="rg"><div class="ring">${ring(74,7,T.pr/G.prot,"#ffb547",T.pr+" g")}</div><small>von ${G.prot} g Protein</small></div><div class="rg"><div class="ring">${ring(74,7,T.w/(G.water*1000),"#4ef0a0",(T.w/1000).toFixed(1).replace(".",",")+" L")}</div><small>von ${G.water} L Wasser</small></div>`;
  const ML=$("#e-meals");ML.innerHTML=d.meals.length?d.meals.map((m,i)=>`<button class="it" data-meal="${i}"><span class="t">${esc(m.n||"Mahlzeit")}<small>${m.k||0} kcal · ${m.p||0} g Protein</small></span></button>`).join(""):`<div class="it"><span class="t" style="color:var(--dim)">Noch nichts eingetragen</span></div>`;
  $$("[data-meal]").forEach(b=>b.onclick=()=>{const m=d.meals[b.dataset.meal];sheet("Mahlzeit löschen?",`<p>${esc(m.n||"Mahlzeit")} · ${m.k||0} kcal</p>`,[["Abbrechen"],["Löschen","w",()=>{d.meals.splice(b.dataset.meal,1);save();renderAll()}]])});
  const ks=Object.keys(S.kg).sort();
@@ -541,8 +550,8 @@ function rEssen(){const t=today(),d=day(t),T=totals(t),G=S.goals;
  const sv=$("#e-kgchart");sv.innerHTML="";const pts=ks.slice(-30);
  if(pts.length>1){const w=sv.clientWidth||320,h=64,vs=pts.map(k=>S.kg[k]),mn=Math.min(...vs)-.3,mx=Math.max(...vs)+.3;
   const xy=vs.map((v,i)=>[6+i*(w-12)/(vs.length-1),h-6-(v-mn)/(mx-mn)*(h-12)]);
-  el("polyline",{points:xy.map(p=>p.join(",")).join(" "),fill:"none",stroke:"#5fd4ff","stroke-width":2,"stroke-linejoin":"round"},sv);
-  const lp=xy[xy.length-1];el("circle",{cx:lp[0],cy:lp[1],r:4,fill:"#5fd4ff"},sv)}}
+  el("polyline",{points:xy.map(p=>p.join(",")).join(" "),fill:"none",stroke:"#e3effa","stroke-width":2,"stroke-linejoin":"round"},sv);
+  const lp=xy[xy.length-1];el("circle",{cx:lp[0],cy:lp[1],r:4,fill:"#e3effa"},sv)}}
 
 /* ---------- BUSINESS ---------- */
 function rBusiness(){const t=today(),act=S.projects.filter(p=>p.status==="Aktiv").length,ot=openTodos();
@@ -661,7 +670,7 @@ async function initGlobe(){if(globe||globeTry)return;globeTry=true;const box=$("
   globe.pointOfView({lat:48,lng:11,altitude:2.2});
   addEventListener("resize",()=>globe&&globe.width(box.clientWidth).height(box.clientHeight));globePts();if(deck.length)showTV()}
  catch(e){globeTry=false;const m=$("#g-msg");if(m)m.textContent="Karte konnte nicht laden"}}
-function globePts(){if(!globe)return;const P=(wTab==="fin"?[]:deck).filter(n=>n.lat!=null).map(n=>Object.assign(n,{c:"#5fd4ff",r:n.city?.012:.08})).concat(wTab==="news"||wTab==="intl"?(WD2&&WD2.quakes||[]).map(q=>({...q,c:"#ffb547",r:.08})):[]);globe.pointsData(P)}
+function globePts(){if(!globe)return;const P=(wTab==="fin"?[]:deck).filter(n=>n.lat!=null).map(n=>Object.assign(n,{c:"#e3effa",r:n.city?.012:.08})).concat(wTab==="news"||wTab==="intl"?(WD2&&WD2.quakes||[]).map(q=>({...q,c:"#ffb547",r:.08})):[]);globe.pointsData(P)}
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?`vor ${Math.max(1,m)} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} T.`}
 const num=(v,d=2)=>v==null?"—":v.toLocaleString("de-DE",{maximumFractionDigits:d,minimumFractionDigits:0});
 const eur=v=>v==null?"—":v>=1?num(v,v>=1000?0:2)+" €":v.toLocaleString("de-DE",{maximumSignificantDigits:3})+" €";
