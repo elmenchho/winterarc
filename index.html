@@ -257,6 +257,11 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 .dchips button{text-align:center;padding:10px 0;border-radius:12px;font-size:13px;font-weight:600;color:var(--dim);background:var(--card);border:1px solid var(--line)}
 .dchips button.on{color:#fff;border-color:var(--glow);box-shadow:0 0 10px rgba(170,205,235,.35),inset 0 0 8px rgba(170,205,235,.15)}
 .dchips button.sa{border-color:rgba(255,181,71,.7);color:#ffd9a0;box-shadow:0 0 10px rgba(255,181,71,.3)}
+.qf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qf button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:inset 0 0 8px rgba(170,205,235,.06)}
+.qf button:active{border-color:var(--glow);box-shadow:0 0 12px rgba(190,220,245,.45)}
+.qf b{display:block;font-size:13px;font-weight:600;line-height:1.25}
+.qf small{display:block;font-size:11px;color:var(--dim);margin-top:3px}
 </style>
 </head>
 <body>
@@ -308,6 +313,8 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
  <div class="sub" id="e-sub" style="margin-top:10px">—</div>
  <div class="rings" id="e-rings"></div>
  <div class="btnrow"><button class="btn p" data-act="meal">+ Mahlzeit</button><button class="btn" data-act="w250">+ 250 ml</button><button class="btn" data-act="w500">+ 500 ml</button></div>
+ <h3>Schnell eintragen <span>1× tippen = gegessen</span></h3>
+ <div class="qf" id="e-quick"></div>
  <h3>Mahlzeiten <span>Tippen zum Löschen</span></h3>
  <div class="list" id="e-meals"></div>
  <h3>Gewicht <button data-act="kg">+ Wiegen</button></h3>
@@ -444,6 +451,7 @@ function day(k=today()){return S.days[k]||(S.days[k]={s:{},t:{},td:false,w:0,mea
 const dayNum=()=>Math.max(1,diff(S.start,today())+1);
 
 /* ---------- training ---------- */
+const FOODS=[["Skyr natur 500 g",315,55],["Skyr Frucht 150 g",120,13],["Protein-Quark Himbeere 400 g",280,50],["Protein Drink Banane",250,35],["High Protein Penne 125 g",440,28],["Maultaschen 300 g",630,25],["Ei",78,7],["1 EL Öl",90,0],["Banane",105,1],["Apfel",80,0],["Dunkle Schoko 2 Stück",120,2],["Whey Shake",120,24]];
 const ORDER=["A","B","C","D"];
 const PLAN={A:{name:"Rücken & Bizeps",k:"Rü",ex:[["Latziehen breit / Klimmzüge","4×8–10"],["Langhantelrudern","4×8–10"],["Kabelrudern eng","3×10–12"],["Straight-Arm Pulldown","3×12–15"],["Face Pulls","3×15"],["SZ-Curls","3×10"],["Hammercurls","3×12"]]},
  B:{name:"Brust & Trizeps",k:"Br",ex:[["Bankdrücken","4×8"],["Schrägbank KH","4×10"],["Butterfly / Kabel-Flys","3×12"],["Dips","3×10"],["Trizeps Pushdown","3×12"],["Trizeps über Kopf","3×12"]]},
@@ -583,6 +591,9 @@ function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
 function rEssen(){const t=today(),d=day(t),T=totals(t),G=S.goals;
  $("#e-sub").textContent=`Heute, ${fmtD(t)} · ${Math.max(0,G.kcal-T.kc)} kcal übrig`;
  $("#e-rings").innerHTML=`<div class="rg"><div class="ring">${ring(74,7,T.kc/G.kcal,"#e3effa",T.kc)}</div><small>von ${G.kcal} kcal</small></div><div class="rg"><div class="ring">${ring(74,7,T.pr/G.prot,"#ffb547",T.pr+" g")}</div><small>von ${G.prot} g Protein</small></div><div class="rg"><div class="ring">${ring(74,7,T.w/(G.water*1000),"#4ef0a0",(T.w/1000).toFixed(1).replace(".",",")+" L")}</div><small>von ${G.water} L Wasser</small></div>`;
+ const my=(S.myfoods||[]).filter(f=>!FOODS.some(x=>x[0]===f[0])),QF=[...my,...FOODS];
+ $("#e-quick").innerHTML=QF.map((f,i)=>`<button data-qf="${i}"><b>${esc(f[0])}</b><small>${f[2]} g P · ${f[1]} kcal</small></button>`).join("");
+ $$("[data-qf]").forEach(b=>b.onclick=()=>{buzz();const f=QF[b.dataset.qf];day().meals.push({n:f[0],k:f[1],p:f[2]});save();renderAll();toast(`+ <b>${esc(f[0])}</b> · ${f[2]} g Protein`)});
  const ML=$("#e-meals");ML.innerHTML=d.meals.length?d.meals.map((m,i)=>`<button class="it" data-meal="${i}"><span class="t">${esc(m.n||"Mahlzeit")}<small>${m.k||0} kcal · ${m.p||0} g Protein</small></span></button>`).join(""):`<div class="it"><span class="t" style="color:var(--dim)">Noch nichts eingetragen</span></div>`;
  $$("[data-meal]").forEach(b=>b.onclick=()=>{const m=d.meals[b.dataset.meal];sheet("Mahlzeit löschen?",`<p>${esc(m.n||"Mahlzeit")} · ${m.k||0} kcal</p>`,[["Abbrechen"],["Löschen","w",()=>{d.meals.splice(b.dataset.meal,1);save();renderAll()}]])});
  const ks=Object.keys(S.kg).sort();
@@ -670,7 +681,7 @@ $("#ov").onclick=e=>{if(e.target.id==="ov")$("#ov").classList.remove("on")};
 /* ---------- actions ---------- */
 const ACT={
  meal:()=>sheet("Mahlzeit eintragen",`<label>Was</label><input id="f1" placeholder="z. B. Hähnchen mit Reis"><label>Kalorien</label><input id="f2" inputmode="numeric" placeholder="650"><label>Protein (g)</label><input id="f3" inputmode="numeric" placeholder="45">`,
-  [["Abbrechen"],["Eintragen","p",()=>{day().meals.push({n:$("#f1").value.trim(),k:parseInt($("#f2").value)||0,p:parseInt($("#f3").value)||0});save();renderAll();toast("<b>Eingetragen</b>")}]]),
+  [["Abbrechen"],["Eintragen","p",()=>{const nm={n:$("#f1").value.trim(),k:parseInt($("#f2").value)||0,p:parseInt($("#f3").value)||0};day().meals.push(nm);if(nm.n){S.myfoods=(S.myfoods||[]).filter(f=>f[0]!==nm.n);S.myfoods.unshift([nm.n,nm.k,nm.p]);S.myfoods=S.myfoods.slice(0,10)}save();renderAll();toast("<b>Eingetragen</b>")}]]),
  w250:()=>{day().w+=250;save();renderAll();toast("+250 ml <b>Wasser</b>")},
  w500:()=>{day().w+=500;save();renderAll();toast("+500 ml <b>Wasser</b>")},
  kg:()=>sheet("Gewicht",`<label>Kilogramm heute</label><input id="f1" inputmode="decimal" placeholder="80,0">`,[["Abbrechen"],["Speichern","p",()=>{const v=parseFloat($("#f1").value.replace(",","."));if(v>20){S.kg[today()]=v;save();renderAll()}}]]),
