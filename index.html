@@ -120,6 +120,12 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
 #globe{position:absolute;inset:0}
 #tv .tv-top{position:absolute;left:14px;top:12px;display:flex;gap:8px;align-items:center;font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;pointer-events:none;z-index:2}
 #tv{border-radius:22px;margin:14px 0 0;border:1px solid var(--line)}
+#tv{height:auto;overflow:visible;background:none;border:0;border-radius:0;margin:4px -20px 0}
+#globe{position:relative;inset:auto;height:360px;pointer-events:none;animation:flt 7s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(95,212,255,.18))}
+@keyframes flt{50%{transform:translateY(-12px)}}
+#tv .tv-top{left:20px}
+.l3{position:relative;left:auto;right:auto;bottom:auto;margin:6px 20px 0}
+.tick{position:relative;left:auto;right:auto;bottom:auto;margin:10px 20px 0}
 #tv .live{background:rgba(0,0,0,.45);color:var(--c);padding:4px 9px;border-radius:99px;font-weight:600;letter-spacing:.04em}#tv .live:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px;animation:blink 2s infinite}
 #tv .tv-top span:last-child{background:rgba(0,0,0,.45);padding:4px 9px;border-radius:99px;font-weight:500;color:var(--dim)}
 #tv .cr2{position:absolute;right:8px;top:14px;font-size:9px;color:rgba(255,255,255,.4);pointer-events:none;z-index:2}
@@ -756,14 +762,14 @@ function loadScript(src){return new Promise((ok,no)=>{const s=document.createEle
 async function initGlobe(){if(globe||globeTry)return;globeTry=true;const box=$("#globe");
  try{if(!window.Globe)await loadScript("vendor/globe.gl.min.js");
   const m=$("#g-msg");m&&m.remove();
-  globe=Globe()(box).width(box.clientWidth).height(box.clientHeight).backgroundColor("#000").showAtmosphere(true).atmosphereColor("#2aa7e0").atmosphereAltitude(.12)
+  globe=Globe()(box).width(box.clientWidth).height(box.clientHeight).backgroundColor("rgba(0,0,0,0)").showAtmosphere(true).atmosphereColor("#5fd4ff").atmosphereAltitude(.2)
    
    .pointAltitude(.003).pointRadius(d=>d.r).pointColor(d=>d.c)
    .ringColor(d=>t=>`rgba(255,181,71,${1-t})`).ringMaxRadius(d=>d.city?.6:3).ringPropagationSpeed(d=>d.city?.3:1.4).ringRepeatPeriod(1200)
    .onPointClick(d=>{const i=deck.indexOf(d);if(i>=0){di=i;showTV()}});
-  const ct=globe.controls();ct.autoRotate=true;ct.autoRotateSpeed=.35;ct.enableZoom=false;
+  const ct=globe.controls();ct.autoRotate=true;ct.autoRotateSpeed=.5;ct.enableZoom=false;ct.enableRotate=false;ct.enablePan=false;
   ct.addEventListener("start",()=>{ct.autoRotate=false;tvPaused=true;clearTimeout(tvT);clearTimeout(window.resT)});ct.addEventListener("end",()=>{clearTimeout(window.resT);window.resT=setTimeout(()=>{tvPaused=false;ct.autoRotate=true;if(cur==="welt")step(1)},8000)});
-  globe.pointOfView({lat:48,lng:11,altitude:2.2});dayNight();
+  globe.pointOfView({lat:30,lng:11,altitude:2.6});dayNight();
   addEventListener("resize",()=>globe&&globe.width(box.clientWidth).height(box.clientHeight));globePts();if(deck.length)showTV()}
  catch(e){globeTry=false;const m=$("#g-msg");if(m)m.textContent="Karte konnte nicht laden"}}
 async function dayNight(){try{const T=await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.min.js"),L=new T.TextureLoader();
