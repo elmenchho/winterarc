@@ -243,6 +243,16 @@ body::before{background:rgba(0,0,0,.75)}
 .bar{background:rgba(205,228,248,.08);box-shadow:inset 0 0 0 1px rgba(205,228,248,.12)}
 .st b{text-shadow:0 0 14px rgba(200,228,250,.35)}
 h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
+/* Training übersichtlich */
+.wd{padding:8px 0 7px}
+.wd .tg{display:block;font-style:normal;font-size:11px;font-weight:700;margin-top:3px;color:var(--dim);opacity:.7}
+.wd.t .tg{color:#e9f3fb;opacity:1}
+.wd .tg.ok{color:var(--grn);opacity:1}
+.phase{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;font-size:13px}
+.phase span{color:#cdb58a;font-size:12px;white-space:nowrap}
+.lnk{display:flex;justify-content:space-between;margin-top:10px;padding:0 4px}
+.lnk button{font-size:14px;font-weight:600;color:var(--c);padding:6px 2px}
+#t-stats{margin-top:22px}
 </style>
 </head>
 <body>
@@ -275,14 +285,12 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 <section class="view" id="v-training">
  <h2>Körper</h2>
  <div class="sw"><button class="on" data-go="training">Training</button><button data-go="essen">Essen</button></div>
- <div class="sub" style="margin-top:10px">Tippe auf einen Tag, um zu sehen, was dran ist.</div>
  <div class="week" id="week"></div>
  <div class="phase" id="t-phase"></div>
  <h3><span style="color:var(--fg);font-size:17px;font-weight:600" id="t-name">—</span><span id="t-cnt"></span></h3>
  <div class="list" id="t-list"></div>
  <div id="t-btns"></div>
- <h3>Bilanz</h3>
- <div class="list" id="t-stats"></div>
+ <div class="stats" id="t-stats"></div>
 </section>
 
 <!-- ================= ESSEN ================= -->
@@ -527,8 +535,8 @@ function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
  const W=$("#week");W.innerHTML="";const mon=addDays(t,-((parse(t).getDay()+6)%7));
  for(let i=0;i<7;i++){const k=addDays(mon,i),wd=parse(k).getDay(),b=document.createElement("button");
   b.className="wd"+(S.trainDays.includes(wd)?" t":"")+(k===t?" today":"")+(k===tSel&&k!==t?" sel":"")+(S.days[k]&&S.days[k].td?" done":"");
-  b.innerHTML=`${WD[wd]}<b>${parse(k).getDate()}</b>`;b.onclick=()=>{buzz();tSel=k;rTraining()};W.appendChild(b)}
- $("#t-phase").innerHTML=n<=14?`<b>Phase 1 · Wiedereinstieg</b> (Tag ${n} von 14)<br>Leichte Gewichte, 2–3 Wiederholungen im Tank lassen. Ziel ist hingehen, nicht zerstören.`:`<b>Phase 2 · Aufbau</b><br>Jede Woche etwas mehr Gewicht oder eine Wiederholung mehr.`;
+  const dn=S.days[k]&&S.days[k].td,tg=dn?"✓":k<t?"":isTrainDay(k)?predType(k):"";b.innerHTML=`${WD[wd]}<b>${parse(k).getDate()}</b><i class="tg${dn?" ok":""}">${tg||"·"}</i>`;b.onclick=()=>{buzz();tSel=k;rTraining()};W.appendChild(b)}
+ $("#t-phase").innerHTML=n<=14?`<b>Phase 1 · Wiedereinstieg</b><span>Tag ${n}/14 · leicht starten</span>`:`<b>Phase 2 · Aufbau</b><span>jede Woche etwas mehr</span>`;
  const L=$("#t-list"),B=$("#t-btns");
  const tog=k=>{const wd=parse(k).getDay(),on=S.trainDays.includes(wd);return`<button class="btn" data-tog="${wd}">${on?"Trainingstag aus":"Trainingstag an"}</button>`};
  const bindTog=()=>$$("[data-tog]").forEach(b=>b.onclick=()=>{const wd=+b.dataset.tog,j=S.trainDays.indexOf(wd);j<0?S.trainDays.push(wd):S.trainDays.splice(j,1);save();renderAll()});
@@ -537,7 +545,7 @@ function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
    L.innerHTML=`<div class="it"><span class="t">Erholung<small>${past?"Kein Training an dem Tag":"Kein Training geplant"}</small></span></div>`}
   else{const p=PLAN[predType(k)];$("#t-name").textContent=lbl+" · "+p.name;$("#t-cnt").textContent=past?(dk&&dk.td?"erledigt ✓":"verpasst"):"geplant";
    L.innerHTML=p.ex.map(e=>{const lw=lastWeight(e[0],past?addDays(k,1):t),w=past&&dk&&dk.wt&&dk.wt[e[0]];return`<div class="ex"><span class="ck${past&&dk&&dk.td?" on":""}" style="opacity:.6"></span><div class="t">${e[0]}<small>${e[1]}${w?` · ${esc(w)} kg`:lw?` · zuletzt ${esc(lw)} kg`:""}</small></div></div>`}).join("")}
-  B.innerHTML=`<div class="btnrow">${past?"":tog(k)}<button class="btn" data-back="1">Zurück zu heute</button></div>`;
+  B.innerHTML=`<div class="lnk"><button data-back="1">← Heute</button>${past?"":tog(k).replace('class="btn" ','')}</div>`;
   bindTog();$$("[data-back]").forEach(b=>b.onclick=()=>{tSel=t;rTraining()});
  }
  else if(!isTrainDay(t)){const nx=nextTrain(t);$("#t-name").textContent="Heute Ruhetag";$("#t-cnt").textContent="";
@@ -549,7 +557,7 @@ function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
   $$("[data-ex]").forEach(c=>c.onclick=()=>{buzz();d.t[c.dataset.ex]=!d.t[c.dataset.ex];save();rTraining()});
   $$("[data-wt]").forEach(inp=>inp.onchange=()=>{d.wt=d.wt||{};d.wt[inp.dataset.wt]=inp.value.replace(",",".");save()})}
  const st=stats();let wk=0;for(let i=0;i<7;i++){const k=addDays(t,-i);if(S.days[k]&&S.days[k].td)wk++}
- $("#t-stats").innerHTML=`<div class="kv"><span>Einheiten gesamt</span><b>${st.trains}</b></div><div class="kv"><span>Letzte 7 Tage</span><b>${wk} / ${S.trainDays.length}</b></div><div class="kv"><span>Trainingstage</span><b>${S.trainDays.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(x=>WD[x]).join(", ")||"—"}</b></div>`}
+ $("#t-stats").innerHTML=`<div class="st"><b>${st.trains}</b><small>Einheiten</small></div><div class="st"><b>${wk}/${S.trainDays.length}</b><small>Diese Woche</small></div><div class="st"><b>${S.trainDays.length}×</b><small>pro Woche</small></div>`}
 
 /* ---------- ESSEN ---------- */
 function rEssen(){const t=today(),d=day(t),T=totals(t),G=S.goals;
