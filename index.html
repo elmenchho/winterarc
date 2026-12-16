@@ -440,10 +440,13 @@ function day(k=today()){return S.days[k]||(S.days[k]={s:{},t:{},td:false,w:0,mea
 const dayNum=()=>Math.max(1,diff(S.start,today())+1);
 
 /* ---------- training ---------- */
-const PLAN={A:{name:"Ganzkörper A",ex:[["Beinpresse","3×10"],["Bankdrücken","3×10"],["Rudern am Kabel","3×12"],["Schulterdrücken KH","2×12"],["Plank","3×30 s"]]},
- B:{name:"Ganzkörper B",ex:[["Rumän. Kreuzheben","3×10"],["Latziehen","3×12"],["Schrägbank KH","3×10"],["Beinpresse","3×12"],["Bizeps + Trizeps","2×12"]]}};
+const ORDER=["A","B","C","D"];
+const PLAN={A:{name:"Rücken & Bizeps",k:"Rü",ex:[["Latziehen breit / Klimmzüge","4×8–10"],["Langhantelrudern","4×8–10"],["Kabelrudern eng","3×10–12"],["Straight-Arm Pulldown","3×12–15"],["Face Pulls","3×15"],["SZ-Curls","3×10"],["Hammercurls","3×12"]]},
+ B:{name:"Brust & Trizeps",k:"Br",ex:[["Bankdrücken","4×8"],["Schrägbank KH","4×10"],["Butterfly / Kabel-Flys","3×12"],["Dips","3×10"],["Trizeps Pushdown","3×12"],["Trizeps über Kopf","3×12"]]},
+ C:{name:"Beine & Bauch",k:"Be",ex:[["Beinpresse","4×10"],["Rumän. Kreuzheben","3×10"],["Beinstrecker","3×12"],["Beinbeuger","3×12"],["Wadenheben","3×15"],["Beinheben hängend","3×12"],["Plank","3×45 s"]]},
+ D:{name:"Schultern & Oberkörper",k:"Sch",ex:[["Schulterdrücken KH","4×10"],["Seitheben","4×15"],["Reverse Flys","3×15"],["Schrägbank Maschine","3×10"],["Latziehen eng","3×10"],["Bizeps + Trizeps Supersatz","3×12"],["Crunches am Kabel","3×15"]]}};
 const isTrainDay=k=>!!(S.days[k]&&S.days[k].x)||S.trainDays.includes(parse(k).getDay());
-function sessionType(k){let n=0;for(let d=S.start;d<k;d=addDays(d,1))if(S.days[d]&&S.days[d].td)n++;return n%2?"B":"A"}
+function sessionType(k){let n=0;for(let d=S.start;d<k;d=addDays(d,1))if(S.days[d]&&S.days[d].td)n++;return ORDER[n%4]}
 function nextTrain(k){for(let i=1;i<9;i++){const d=addDays(k,i);if(S.trainDays.includes(parse(d).getDay()))return d}return null}
 function lastWeight(name,before){let w=null;for(const d of Object.keys(S.days).sort()){if(d>=before)break;const v=S.days[d].wt&&S.days[d].wt[name];if(v)w=v}return w}
 
@@ -501,7 +504,7 @@ function rHeute(){const t=today(),d=day(t),n=dayNum(),st=stats(),sc=score(t),now
  const L=[];
  const sd=S.supps.filter(sp=>suppDue(sp,t)||d.s[sp.id]),sdn=sd.filter(sp=>d.s[sp.id]).length,sdue=S.supps.filter(sp=>suppDue(sp,t)).length;
  if(sd.length)L.push({on:sdn>=sdue&&sdue>0,t:"Supplements",sub:sdn>=sdue?"alle genommen":sd.filter(sp=>!d.s[sp.id]).map(sp=>sp.name).join(", "),xp:10*sdue,cnt:`${sdn}/${sdue}`,supp:true});
- if(isTrainDay(t)){const p=PLAN[sessionType(t)];L.push({on:d.td,t:"Training · "+p.name,sub:`${p.ex.length} Übungen · ca. 50 min`,xp:60,go:"training"})}
+ if(isTrainDay(t)){const p=PLAN[sessionType(t)];L.push({on:d.td,t:"Training · "+p.name,sub:`${p.ex.length} Übungen · ca. 60 min`,xp:60,go:"training"})}
  L.push({on:T.w>=S.goals.water*1000,t:`${S.goals.water} L Wasser`,sub:`${(T.w/1000).toFixed(2).replace(/0$/,"").replace(".",",")} / ${S.goals.water} L`,xp:15,water:true});
  L.push({on:T.pr>=S.goals.prot,t:`${S.goals.prot} g Protein`,sub:`${T.pr} / ${S.goals.prot} g`,xp:20,go:"essen"});
  const ot=openTodos(),dn=doneOn(t);
@@ -535,12 +538,12 @@ function agSheet(a){const nw=!a;a=a||{t:"",d:today(),time:""};
 
 /* ---------- TRAINING ---------- */
 let tSel=null;
-function predType(k){const t=today();if(k<=t)return sessionType(k);let n=0;for(let d=S.start;d<t;d=addDays(d,1))if(S.days[d]&&S.days[d].td)n++;for(let d=t;d<k;d=addDays(d,1))if(isTrainDay(d))n++;return n%2?"B":"A"}
+function predType(k){const t=today();if(k<=t)return sessionType(k);let n=0;for(let d=S.start;d<t;d=addDays(d,1))if(S.days[d]&&S.days[d].td)n++;for(let d=t;d<k;d=addDays(d,1))if(isTrainDay(d))n++;return ORDER[n%4]}
 function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
  const W=$("#week");W.innerHTML="";const mon=addDays(t,-((parse(t).getDay()+6)%7));
  for(let i=0;i<7;i++){const k=addDays(mon,i),wd=parse(k).getDay(),b=document.createElement("button");
   b.className="wd"+(S.trainDays.includes(wd)?" t":"")+(k===t?" today":"")+(k===tSel&&k!==t?" sel":"")+(S.days[k]&&S.days[k].td?" done":"");
-  const dn=S.days[k]&&S.days[k].td,tg=dn?"✓":k<t?"":isTrainDay(k)?predType(k):"";b.innerHTML=`${WD[wd]}<b>${parse(k).getDate()}</b><i class="tg${dn?" ok":""}">${tg||"·"}</i>`;b.onclick=()=>{buzz();tSel=k;rTraining()};W.appendChild(b)}
+  const dn=S.days[k]&&S.days[k].td,tg=dn?"✓":k<t?"":isTrainDay(k)?PLAN[predType(k)].k:"";b.innerHTML=`${WD[wd]}<b>${parse(k).getDate()}</b><i class="tg${dn?" ok":""}">${tg||"·"}</i>`;b.onclick=()=>{buzz();tSel=k;rTraining()};W.appendChild(b)}
  $("#t-phase").innerHTML=n<=14?`<b>Phase 1 · Wiedereinstieg</b><span>Tag ${n}/14 · leicht starten</span>`:`<b>Phase 2 · Aufbau</b><span>jede Woche etwas mehr</span>`;
  const L=$("#t-list"),B=$("#t-btns");
  const tog=k=>{const wd=parse(k).getDay(),on=S.trainDays.includes(wd);return`<button class="btn" data-tog="${wd}">${on?"Trainingstag aus":"Trainingstag an"}</button>`};
