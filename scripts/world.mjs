@@ -201,6 +201,35 @@ S.runners = async () => {
 S.trend = async () => { await sleep(2500); return cg("search/trending").then(j => (j.coins || []).slice(0, 8).map(c => ({ sym: c.item.symbol, name: c.item.name, chg: c.item.data?.price_change_percentage_24h?.eur ?? null }))) };
 S.fg = async () => get("https://api.alternative.me/fng/?limit=1").then(j => ({ value: +j.data[0].value, label: j.data[0].value_classification }));
 
+// ---------- Spritpreise Mering (clever-tanken.de) ----------
+S.fuel = async () => {
+  const st = new Map();
+  for (const f of ["super-e10", "super-e5", "diesel"]) {
+    try {
+      const h = await get(`https://www.clever-tanken.de/spritpreise/${f}-preise/mering`, "text");
+      for (const m of h.matchAll(/tankstelle_details\/(\d+)">([^<]+)</g)) if (!st.has(m[1])) st.set(m[1], unent(m[2]).trim());
+    } catch (e) { console.log("fuel liste", f, e.message) }
+    await sleep(800);
+  }
+  if (!st.has("9549")) st.set("9549", "Shell, Augsburger Str. 59, 86415 Mering");
+  const out = [];
+  for (const [id, label] of st) {
+    try {
+      const h = await get(`https://www.clever-tanken.de/tankstelle_details/${id}`, "text"), p = {};
+      for (const m of h.matchAll(/price-type-name">([^<]+)<[\s\S]*?current-price-\d+">([\d.,]+)<\/span>\s*<sup[^>]*>(\d?)</g)) {
+        const n = m[1].trim(), v = parseFloat((m[2] + m[3]).replace(",", "."));
+        const k = /diesel/i.test(n) ? "diesel" : /e10/i.test(n) ? "e10" : /e5|super$/i.test(n) ? "e5" : null;
+        if (k && v > 0.5 && !p[k]) p[k] = v;
+      }
+      const [brand, ...rest] = label.split(",");
+      if (Object.keys(p).length) out.push({ id, brand: brand.trim(), addr: (rest[0] || "").trim(), ...p });
+    } catch (e) { console.log("fuel", id, e.message) }
+    await sleep(800);
+  }
+  if (!out.length) throw new Error("keine Spritpreise");
+  return out.sort((a, b) => (b.brand === "Shell") - (a.brand === "Shell") || (a.e10 || 9) - (b.e10 || 9));
+};
+
 // ---------- Lauf ----------
 let old = {};
 try { old = JSON.parse(await readFile("world.json", "utf8")) } catch {}
