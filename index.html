@@ -284,6 +284,19 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 .ai{display:flex;gap:8px;margin-top:16px}
 .ai input{flex:1;border-color:var(--glow);box-shadow:0 0 10px rgba(170,205,235,.2)}
 .ai button{width:52px;border-radius:14px;background:#e3effa;color:#06121c;font-size:20px;font-weight:700;text-align:center;box-shadow:0 0 14px rgba(200,228,250,.5)}
+.dk{display:grid;gap:10px}
+.dk .bl{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px}
+.dk .bl.sh{border-color:rgba(95,212,255,.35);background:linear-gradient(180deg,rgba(95,212,255,.10),var(--card))}
+.dk .bl.fr{border-style:dashed;border-color:rgba(78,240,160,.35)}
+.dk .hd{display:flex;justify-content:space-between;align-items:baseline;font:600 13px var(--sans);color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.dk .ev{display:flex;gap:10px;align-items:center;width:100%;padding:9px 12px;margin-top:6px;border-radius:14px;background:var(--card2);font-size:15px}
+.dk .ev small{margin-left:auto;color:var(--dim);font-size:12px}
+.dk .ev.am{background:rgba(95,212,255,.14);color:var(--c);font-weight:600}
+.dk .ev.ok{opacity:.5;text-decoration:line-through}
+.dk .ev.fz{background:none;border:1px dashed rgba(78,240,160,.35);color:var(--grn)}
+.shsw{display:flex;background:var(--card2);border-radius:12px;padding:3px;font-size:12px}
+.shsw button{padding:5px 10px;border-radius:9px;color:var(--dim)}
+.shsw button.on{background:var(--c);color:#04121a;font-weight:600}
 </style>
 </head>
 <body>
@@ -306,6 +319,8 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
   <div class="st"><b id="st2">0</b><small>Perfekte Tage</small></div>
   <div class="st"><b id="st3">0</b><small>Trainings</small></div>
  </div>
+ <h3>Tagesplan <span class="shsw" id="h-shsw"><button data-sh="1">Früh</button><button data-sh="0">Spät</button><button data-sh="f">Frei</button></span></h3>
+ <div class="dk" id="h-kal"></div>
  <h3>Heute erledigen <span id="h-cnt">0 / 0</span></h3>
  <div class="list" id="h-list"></div>
  <h3>Termine &amp; To-dos <button data-act="agadd">+ Neu</button></h3>
@@ -557,8 +572,27 @@ function rHeute(){const t=today(),d=day(t),n=dayNum(),st=stats(),sc=score(t),now
   if(it.supp&&suppOpen)S.supps.filter(sp=>suppDue(sp,t)||d.s[sp.id]||sp.every===0).forEach(sp=>{const c=document.createElement("button");c.className="it"+(d.s[sp.id]?" d":"");c.style.paddingLeft="56px";c.style.background="rgba(255,255,255,.02)";
    c.innerHTML=`<span class="ck${d.s[sp.id]?" on":""}" style="width:22px;height:22px"></span><span class="t" style="font-size:15px">${esc(sp.name)}<small>${sp.every===0?"bei Bedarf":sp.every>1?`alle ${sp.every} Tage`:(sp.hint||"täglich")}</small></span><span class="x${d.s[sp.id]?" g":""}">+10</span>`;
    c.onclick=()=>{buzz();d.s[sp.id]=!d.s[sp.id];save();renderAll();if(d.s[sp.id])toast(`+10 XP · <b>${esc(sp.name)}</b>`)};H.appendChild(c)})});
- rAgenda(t)}
+ rAgenda(t);rKal(t)}
 
+/* ---------- TAGESKALENDER ---------- */
+const monK=k=>{const d=parse(k);return addDays(k,-((d.getDay()+6)%7))};
+function earlyWeek(k){const sh=S.shift||(S.shift={a:monK(today()),e:true});return Math.round(diff(sh.a,monK(k))/7)%2===0?sh.e:!sh.e}
+function rKal(t){const d=day(t),wd=parse(t).getDay(),work=wd>=1&&wd<=5&&!d.off,er=earlyWeek(t);
+ $$("#h-shsw button").forEach(b=>{const v=b.dataset.sh;b.classList.toggle("on",v==="f"?!!d.off:!d.off&&(v==="1")===er);b.onclick=()=>{buzz();if(v==="f")d.off=!d.off;else{d.off=false;S.shift={a:monK(t),e:v==="1"}}save();rHeute()}});
+ const B=[{n:"Vormittag",r:"bis 12 Uhr",e:[]},{n:"Nachmittag",r:"12–17:30",e:[]},{n:"Abend",r:"ab 17:30",e:[]}];
+ if(work){if(er)B[0].sh=1,B[0].e.push({am:1,t:"Amazon · Frühschicht",m:"06:45–15:05"});
+  else{B[1].sh=B[2].sh=1;B[1].e.push({am:1,t:"Amazon · Spätschicht",m:"ab 15:05"});B[2].e.push({am:1,t:"Amazon · Spätschicht",m:"bis 23:25"})}}
+ const blk=tm=>!tm?-1:tm<"12:00"?0:tm<"17:30"?1:2;
+ S.agenda.filter(a=>a.d===t).forEach(a=>{const i=blk(a.time);const ev={t:esc(a.t),m:a.time||"",ok:!!a.done,ag:a.id};if(i>=0)B[i].e.push(ev);else(B.find(b=>!b.sh)||B[0]).e.push(ev)});
+ const fre=B.filter(b=>!b.sh),fx=fre.filter(b=>!b.e.length).pop()||fre[fre.length-1]||B[2];fx.fr=1;
+ const put=fre.filter(b=>b!==fx),tg=i=>put[i]||put[0]||fx;
+ if(isTrainDay(t)||d.lbl)tg(0).e.push({t:"Gym · "+(d.lbl||PLAN[sessionType(t)].name),m:"ca. 60 min",ok:!!d.td,go:1});
+ tg(put.length-1).e.push({t:"10 Seiten lesen",m:"10 min",ok:!!d.rd,rd:1});
+ fx.e.push({fz:1,t:"Frei für Spontanes",m:"Freunde · raus"});
+ $("#h-kal").innerHTML=B.map(b=>`<div class="bl${b.sh?" sh":""}${b.fr&&!b.sh?" fr":""}"><div class="hd"><span>${b.n}</span><span>${b.r}</span></div>${b.e.map(e=>`<button class="ev${e.am?" am":""}${e.ok?" ok":""}${e.fz?" fz":""}"${e.ag?` data-kag="${e.ag}"`:""}${e.go?' data-kgo="1"':""}${e.rd?' data-krd="1"':""}>${e.t}<small>${e.m}</small></button>`).join("")}</div>`).join("");
+ $$("[data-kag]").forEach(b=>b.onclick=()=>{buzz();agSheet(S.agenda.find(x=>x.id===b.dataset.kag))});
+ $$("[data-kgo]").forEach(b=>b.onclick=()=>{buzz();go("training")});
+ $$("[data-krd]").forEach(b=>b.onclick=()=>{buzz();d.rd=!d.rd;save();renderAll()})}
 /* ---------- AGENDA ---------- */
 function rAgenda(t){const A=S.agenda.filter(a=>a.d===t||(a.d<t&&!a.done)||(a.done===t)).sort((a,b)=>(a.d<t?-1:0)-(b.d<t?-1:0)||(a.time||"99").localeCompare(b.time||"99")),
   up=S.agenda.filter(a=>a.d>t&&!a.done).sort((a,b)=>a.d.localeCompare(b.d)||(a.time||"").localeCompare(b.time||"")).slice(0,3);
