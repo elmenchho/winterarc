@@ -497,6 +497,15 @@ if(!S.cash)S.cash=fresh().cash;
 if(!S.agenda)S.agenda=[];
 if(!S.off1217){(S.offR||(S.offR=[])).push(["2026-12-17",null]);S.off1217=true}
 if(!S.off1227){const r=S.offR.find(x=>x[0]==="2026-12-17");if(r)r[1]="2026-12-27";else S.offR.push(["2026-12-17","2026-12-27"]);S.off1227=true}
+if(!S.plan365){const P=[["2026-12-17","Profil fertig: Name, Bio, Bild (TikTok, Insta, YT)"],["2026-12-17","YouTube-Kanal @365.lockedin anlegen"]];
+for(let d=17;d<=19;d++)P.push(["2026-12-"+d,"Aufwärmen: 20 Min Mindset-Videos schauen, liken, kommentieren (nicht posten)"]);
+P.push(["2026-12-18","10 Video-Ideen + Texte fertig (mit Claude)"],["2026-12-19","Erste 3 Videos bauen (Vorrat)"]);
+for(let d=20;d<=27;d++){P.push(["2026-12-"+d,"Video posten: TikTok + Insta + YT Shorts"],["2026-12-"+d,"Nächstes Video bauen + Kommentare beantworten"])}
+[["28","Noch 4 Tage"],["29","Noch 3 Tage"],["30","Noch 2 Tage"],["31","Morgen geht's los"]].forEach(([d,x])=>P.push(["2026-12-"+d,"Countdown-Video posten: „"+x+"“ – 365-Tage-App"]));
+P.push(["2027-01-01","LAUNCH: App-Link in alle Bios + Launch-Video posten"]);
+P.forEach(([d,t],i)=>S.agenda.push({id:"a365_"+i,t,d,time:"",done:null}));
+const pj=(S.projects||[]).find(x=>x.id==="p_social");if(pj){pj.stand="Name: 365.lockedin (TikTok + Insta stehen). Nische: animierte Mindset-Videos. Plan: aufwärmen bis 19.12., täglich posten 20.–27.12., Countdown 28.–31.12., App-Launch 1.1.2027.";pj.todos.slice(0,2).forEach(x=>x.d=x.d||"2026-12-17");const n=pj.todos.find(x=>x.t.startsWith("Nische"));if(n){n.t="Nische: animierte Mindset-Videos";n.d="2026-12-17"}}
+S.plan365=true;save()}
 S.agenda=S.agenda.filter(a=>!a.done||diff(a.done,key(new Date()))<30);
 S.v=2;
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){toast("Speichern fehlgeschlagen")}}
