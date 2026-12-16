@@ -219,9 +219,24 @@ body{background:radial-gradient(ellipse 120% 40% at 0% 30%,rgba(90,130,165,.16),
 .nav .on{color:#eef6fd;text-shadow:0 0 10px rgba(200,228,250,.7)}
 .nav .on svg{filter:drop-shadow(0 0 5px rgba(200,228,250,.7))}
 body::before{background:rgba(0,0,0,.75)}
+/* === Glow 2: Wallpaper-Linien + lebendige Raender === */
+.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8;animation:bgb 9s ease-in-out infinite}
+.bgfx svg{width:100%;height:100%;display:block}
+.bgfx .flow{stroke-dasharray:140 1800;animation:flow 14s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-1940}}
+@keyframes bgb{50%{opacity:1}}
+.view{position:relative;z-index:1}
+.card,.st,.list,.pill{background:linear-gradient(180deg,rgba(6,10,14,.92) 0%,rgba(2,3,4,.94) 55%,rgba(14,26,38,.92) 100%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hero{background:linear-gradient(180deg,rgba(7,12,17,.92) 0%,rgba(2,3,4,.94) 48%,rgba(20,36,52,.92) 100%);box-shadow:0 0 1px #fff,0 0 14px rgba(170,205,235,.4),0 0 40px rgba(110,155,200,.18),inset 0 0 16px rgba(170,205,235,.14),inset 0 -40px 40px -30px rgba(170,205,235,.45)}
+.hero:before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--a),transparent 0 70%,rgba(255,255,255,.95) 82%,transparent 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite;pointer-events:none;z-index:2;filter:drop-shadow(0 0 4px #fff)}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.st:active,.list>*:active,.card:active{box-shadow:0 0 1px #fff,0 0 18px rgba(190,220,245,.55),inset 0 0 18px rgba(170,205,235,.2)}
+.top h1{text-shadow:0 0 18px rgba(200,225,248,.25)}
 </style>
 </head>
 <body>
+<div class="bgfx" aria-hidden="true"><svg viewBox="0 0 390 1200" preserveAspectRatio="xMidYMin slice"><defs><filter id="gb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gs" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc3e3"/><stop offset=".5" stop-color="#e8f3fc"/><stop offset="1" stop-color="#7fa3c4"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-40 120 H300 Q360 120 360 180 V330 Q360 390 300 390 H120 Q60 390 60 450 V470 Q60 530 120 530 H430 M-40 760 H250 Q300 760 300 810 Q300 860 350 860 H430 M60 1060 Q60 1000 120 1000 H330 Q390 1000 390 1060 V1200" stroke="#6f9cc4" stroke-width="26" opacity=".22" filter="url(#gb)"/><path d="M-40 120 H300 Q360 120 360 180 V330 Q360 390 300 390 H120 Q60 390 60 450 V470 Q60 530 120 530 H430 M-40 760 H250 Q300 760 300 810 Q300 860 350 860 H430 M60 1060 Q60 1000 120 1000 H330 Q390 1000 390 1060 V1200" stroke="url(#gl)" stroke-width="4" opacity=".55" filter="url(#gs)"/><path class="flow" d="M-40 120 H300 Q360 120 360 180 V330 Q360 390 300 390 H120 Q60 390 60 450 V470 Q60 530 120 530 H430 M-40 760 H250 Q300 760 300 810 Q300 860 350 860 H430 M60 1060 Q60 1000 120 1000 H330 Q390 1000 390 1060 V1200" stroke="url(#gl)" stroke-width="1.4" opacity=".9"/></g></svg></div>
 
 <!-- ================= HEUTE ================= -->
 <section class="view on" id="v-heute">
