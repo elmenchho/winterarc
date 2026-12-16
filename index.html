@@ -84,12 +84,13 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
 .wd b{display:block;font:600 17px var(--sans);color:var(--fg);margin-top:4px}
 .wd.t{border-color:rgba(95,212,255,.45);color:var(--c)}
 .wd.today{box-shadow:0 0 0 2px var(--amb) inset}
+.wd.sel{box-shadow:0 0 0 2px #fff inset,0 0 14px rgba(205,228,248,.6);color:#fff}
 .wd.done{background:rgba(95,212,255,.15)}
 .ex{display:grid;grid-template-columns:26px 1fr 74px;gap:14px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}
 .ex:last-child{border:0}
 .ex .t{font-size:16px}.ex .t small{display:block;font-size:12px;color:var(--dim);margin-top:2px}
 .ex input{padding:9px 10px;font-size:15px;text-align:right;border-radius:12px}
-.phase{margin-top:14px;border-radius:18px;padding:14px 16px;background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.2);font-size:14px;line-height:1.45;color:#e8d4b0}
+.phase{position:relative;margin-top:14px;border-radius:18px;padding:14px 16px;background:linear-gradient(rgba(255,181,71,.08),rgba(255,181,71,.08)),#050608;border:1px solid rgba(255,181,71,.2);font-size:14px;line-height:1.45;color:#e8d4b0}
 .phase b{color:var(--amb)}
 /* rings row */
 .rings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
@@ -274,7 +275,7 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 <section class="view" id="v-training">
  <h2>Körper</h2>
  <div class="sw"><button class="on" data-go="training">Training</button><button data-go="essen">Essen</button></div>
- <div class="sub" style="margin-top:10px">Tippe auf einen Tag, um ihn als Trainingstag an- oder auszuschalten.</div>
+ <div class="sub" style="margin-top:10px">Tippe auf einen Tag, um zu sehen, was dran ist.</div>
  <div class="week" id="week"></div>
  <div class="phase" id="t-phase"></div>
  <h3><span style="color:var(--fg);font-size:17px;font-weight:600" id="t-name">—</span><span id="t-cnt"></span></h3>
@@ -520,18 +521,30 @@ function agSheet(a){const nw=!a;a=a||{t:"",d:today(),time:""};
   if(nw)S.agenda.push({id:"a"+Date.now(),done:null,...o});else Object.assign(a,o);save();rHeute()}]])}
 
 /* ---------- TRAINING ---------- */
-function rTraining(){const t=today(),d=day(t),n=dayNum();
+let tSel=null;
+function predType(k){const t=today();if(k<=t)return sessionType(k);let n=0;for(let d=S.start;d<t;d=addDays(d,1))if(S.days[d]&&S.days[d].td)n++;for(let d=t;d<k;d=addDays(d,1))if(isTrainDay(d))n++;return n%2?"B":"A"}
+function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
  const W=$("#week");W.innerHTML="";const mon=addDays(t,-((parse(t).getDay()+6)%7));
  for(let i=0;i<7;i++){const k=addDays(mon,i),wd=parse(k).getDay(),b=document.createElement("button");
-  b.className="wd"+(S.trainDays.includes(wd)?" t":"")+(k===t?" today":"")+(S.days[k]&&S.days[k].td?" done":"");
-  b.innerHTML=`${WD[wd]}<b>${parse(k).getDate()}</b>`;b.onclick=()=>{const j=S.trainDays.indexOf(wd);j<0?S.trainDays.push(wd):S.trainDays.splice(j,1);save();renderAll()};W.appendChild(b)}
+  b.className="wd"+(S.trainDays.includes(wd)?" t":"")+(k===t?" today":"")+(k===tSel&&k!==t?" sel":"")+(S.days[k]&&S.days[k].td?" done":"");
+  b.innerHTML=`${WD[wd]}<b>${parse(k).getDate()}</b>`;b.onclick=()=>{buzz();tSel=k;rTraining()};W.appendChild(b)}
  $("#t-phase").innerHTML=n<=14?`<b>Phase 1 · Wiedereinstieg</b> (Tag ${n} von 14)<br>Leichte Gewichte, 2–3 Wiederholungen im Tank lassen. Ziel ist hingehen, nicht zerstören.`:`<b>Phase 2 · Aufbau</b><br>Jede Woche etwas mehr Gewicht oder eine Wiederholung mehr.`;
  const L=$("#t-list"),B=$("#t-btns");
- if(!isTrainDay(t)){const nx=nextTrain(t);$("#t-name").textContent="Heute Ruhetag";$("#t-cnt").textContent="";
+ const tog=k=>{const wd=parse(k).getDay(),on=S.trainDays.includes(wd);return`<button class="btn" data-tog="${wd}">${on?"Trainingstag aus":"Trainingstag an"}</button>`};
+ const bindTog=()=>$$("[data-tog]").forEach(b=>b.onclick=()=>{const wd=+b.dataset.tog,j=S.trainDays.indexOf(wd);j<0?S.trainDays.push(wd):S.trainDays.splice(j,1);save();renderAll()});
+ if(tSel!==t){const k=tSel,lbl=WDL[parse(k).getDay()]+", "+parse(k).getDate()+".",past=k<t,dk=S.days[k];
+  if(!isTrainDay(k)&&!(dk&&dk.td)){$("#t-name").textContent=lbl+" · Ruhetag";$("#t-cnt").textContent="";
+   L.innerHTML=`<div class="it"><span class="t">Erholung<small>${past?"Kein Training an dem Tag":"Kein Training geplant"}</small></span></div>`}
+  else{const p=PLAN[predType(k)];$("#t-name").textContent=lbl+" · "+p.name;$("#t-cnt").textContent=past?(dk&&dk.td?"erledigt ✓":"verpasst"):"geplant";
+   L.innerHTML=p.ex.map(e=>{const lw=lastWeight(e[0],past?addDays(k,1):t),w=past&&dk&&dk.wt&&dk.wt[e[0]];return`<div class="ex"><span class="ck${past&&dk&&dk.td?" on":""}" style="opacity:.6"></span><div class="t">${e[0]}<small>${e[1]}${w?` · ${esc(w)} kg`:lw?` · zuletzt ${esc(lw)} kg`:""}</small></div></div>`}).join("")}
+  B.innerHTML=`<div class="btnrow">${past?"":tog(k)}<button class="btn" data-back="1">Zurück zu heute</button></div>`;
+  bindTog();$$("[data-back]").forEach(b=>b.onclick=()=>{tSel=t;rTraining()});
+ }
+ else if(!isTrainDay(t)){const nx=nextTrain(t);$("#t-name").textContent="Heute Ruhetag";$("#t-cnt").textContent="";
   L.innerHTML=`<div class="it"><span class="t">Erholung<small>${nx?`Nächste Einheit: ${WDL[parse(nx).getDay()]} · ${PLAN[sessionType(nx)].name}`:"Keine Trainingstage gewählt"}</small></span></div>`;
   B.innerHTML=`<div class="btnrow"><button class="btn" data-act="trainanyway">Trotzdem trainieren</button></div>`}
  else{const p=PLAN[sessionType(t)],dc=p.ex.filter((_,i)=>d.t[i]).length;$("#t-name").textContent=p.name;$("#t-cnt").textContent=`${dc} / ${p.ex.length}`;
-  L.innerHTML=p.ex.map((e,i)=>{const lw=lastWeight(e[0],t);return`<div class="ex"><button class="ck${d.t[i]?" on":""}" data-ex="${i}"></button><div class="t">${e[0]}<small>${e[1]}${lw?` · zuletzt ${esc(lw)} kg`:""}</small></div><input inputmode="decimal" placeholder="kg" data-wt="${esc(e[0])}" value="${esc((d.wt||{})[e[0]]||"")}"></div>`}).join("");
+  L.innerHTML=p.ex.map((e,i)=>{const lw=lastWeight(e[0],t);return`<div class="ex"><button class="ck${d.t[i]?" on":""}" data-ex="${i}"></button><div class="t">${e[0]}<small>${e[1]}${lw?` · zuletzt ${esc(lw)} kg`:""}</small></div><input inputmode="decimal" placeholder="${/ s$/.test(e[1])?"s":"kg"}" data-wt="${esc(e[0])}" value="${esc((d.wt||{})[e[0]]||"")}"></div>`}).join("");
   B.innerHTML=`<div class="btnrow">${d.td?`<button class="btn" data-act="trainundo">Erledigt ✓ · rückgängig</button>`:`<button class="btn p" data-act="traindone">Einheit abschließen · +60 XP</button>`}</div>`;
   $$("[data-ex]").forEach(c=>c.onclick=()=>{buzz();d.t[c.dataset.ex]=!d.t[c.dataset.ex];save();rTraining()});
   $$("[data-wt]").forEach(inp=>inp.onchange=()=>{d.wt=d.wt||{};d.wt[inp.dataset.wt]=inp.value.replace(",",".");save()})}
