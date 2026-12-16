@@ -496,13 +496,14 @@ function totals(k=today()){const d=S.days[k]||{meals:[],w:0};return{kc:(d.meals|
 function score(k){const d=S.days[k]||{s:{}},T=totals(k);let due=0,done=0;
  for(const sp of S.supps)if(suppDue(sp,k)){due++;if(d.s&&d.s[sp.id])done++}
  if(isTrainDay(k)){due++;if(d.td)done++}
+ if(k>="2026-12-16"){due++;if(d.rd)done++}
  due+=2;if(T.pr>=S.goals.prot)done++;if(T.w>=S.goals.water*1000)done++;
  if(k===today()?openTodos().length||doneOn(k):doneOn(k)){due++;if(doneOn(k))done++}
  return{due,done,r:due?done/due:0}}
 function protDays(p){return Math.max(0,(Date.now()-new Date(p.since).getTime())/864e5)}
 function stats(){const t=today();let run=0,best=0,perfect=0,xp=0,trains=0,xpToday=0;
  for(let k=S.start;k<=t;k=addDays(k,1)){const sc=score(k),d=S.days[k],T=totals(k);let x=0;
-  if(d){x+=Object.values(d.s||{}).filter(Boolean).length*10+(d.td?60:0)+((d.meals||[]).length?5:0);if(T.pr>=S.goals.prot)x+=20;if(T.w>=S.goals.water*1000)x+=15;if(d.td)trains++}
+  if(d){x+=Object.values(d.s||{}).filter(Boolean).length*10+(d.td?60:0)+((d.meals||[]).length?5:0);if(T.pr>=S.goals.prot)x+=20;if(T.w>=S.goals.water*1000)x+=15;if(d.rd)x+=15;if(d.td)trains++}
   x+=doneOn(k)*20+S.agenda.filter(a=>a.done===k).length*10;
   if(sc.r>=1){perfect++;x+=50}
   if(k===t)xpToday=x;xp+=x;
@@ -540,6 +541,7 @@ function rHeute(){const t=today(),d=day(t),n=dayNum(),st=stats(),sc=score(t),now
  if(isTrainDay(t)||d.lbl){const p=PLAN[sessionType(t)];L.push({on:d.td,t:"Training · "+(d.lbl||p.name),sub:`${p.ex.length} Übungen · ca. 60 min`,xp:60,go:"training"})}
  if((S.saunaDays||(S.saunaDays=[5,6])).includes(parse(t).getDay()))L.push({on:!!d.sa,t:"Sauna · ca. 21 Uhr",sub:isTrainDay(t)?"Erst Gym, dann Sauna · 2–3 Gänge":"2–3 Gänge · viel trinken",xp:15,sauna:true});
  L.push({on:T.w>=S.goals.water*1000,t:`${S.goals.water} L Wasser`,sub:`${(T.w/1000).toFixed(2).replace(/0$/,"").replace(".",",")} / ${S.goals.water} L`,xp:15,water:true});
+ L.push({on:!!d.rd,t:"10 Seiten lesen",sub:d.rd?"Gelesen. Stark.":"ca. 10 Minuten · statt Handy",xp:15,read:true});
  L.push({on:T.pr>=S.goals.prot,t:`${S.goals.prot} g Protein`,sub:`${T.pr} / ${S.goals.prot} g`,xp:20,go:"essen"});
  const ot=openTodos(),dn=doneOn(t);
  if(ot.length||dn){const f=ot[0];L.push({on:dn>0,t:dn?`Business · ${dn} erledigt`:`Business · ${f.t.t}`,sub:dn?"Stark. Weiter so.":f.p.name,xp:20,go:"business"})}
@@ -548,6 +550,7 @@ function rHeute(){const t=today(),d=day(t),n=dayNum(),st=stats(),sc=score(t),now
  L.forEach(it=>{const b=document.createElement("button");b.className="it"+(it.on?" d":"");
   b.innerHTML=`<span class="ck${it.on?" on":""}"></span><span class="t">${esc(it.t)}${it.sub?`<small>${esc(it.sub)}</small>`:""}</span>${it.supp?`<span class="x">${it.cnt} ${suppOpen?"▴":"▾"}</span>`:it.water?`<span class="x" style="padding:7px 12px" data-w="1">+250 ml</span>`:`<span class="x${it.on?" g":""}">+${it.xp}</span>`}`;
   b.onclick=e=>{buzz();if(it.supp){suppOpen=!suppOpen;rHeute();return}if(it.water){day().w+=250;save();renderAll();toast(`+250 ml <b>Wasser</b>`);return}
+   if(it.read){const dd=day();dd.rd=!dd.rd;save();renderAll();if(dd.rd)toast(`+15 XP · <b>Gelesen</b> 📖`);return}
    if(it.sauna){const dd=day();dd.sa=!dd.sa;save();renderAll();if(dd.sa)toast(`<b>Sauna</b> erledigt 🔥`);return}
    if(it.go){go(it.go);return}};H.appendChild(b);
   if(it.supp&&suppOpen)S.supps.filter(sp=>suppDue(sp,t)||d.s[sp.id]||sp.every===0).forEach(sp=>{const c=document.createElement("button");c.className="it"+(d.s[sp.id]?" d":"");c.style.paddingLeft="56px";c.style.background="rgba(255,255,255,.02)";
