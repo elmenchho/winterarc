@@ -363,7 +363,7 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
   <div class="tv-top"><span class="live">Live</span><span id="tv-cnt"></span></div>
   <div class="l3" id="l3"></div>
   <div class="tick"><div class="tick-in" id="tick"></div></div>
-  <div class="cr2">© OpenStreetMap · © CARTO</div>
+  <div class="cr2">© Esri</div>
  </div>
  <div id="w-body"></div>
  <p class="note" id="w-src"></p>
@@ -757,7 +757,7 @@ async function initGlobe(){if(globe||globeTry)return;globeTry=true;const box=$("
  try{if(!window.Globe)await loadScript("vendor/globe.gl.min.js");
   const m=$("#g-msg");m&&m.remove();
   globe=Globe()(box).width(box.clientWidth).height(box.clientHeight).backgroundColor("#000").showAtmosphere(true).atmosphereColor("#2aa7e0").atmosphereAltitude(.12)
-   .globeTileEngineUrl((x,y,l)=>`https://${"abcd"[(x+y)%4]}.basemaps.cartocdn.com/dark_all/${l}/${x}/${y}.png`).globeTileEngineMaxLevel(17)
+   .globeTileEngineUrl((x,y,l)=>`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${l}/${y}/${x}`).globeTileEngineMaxLevel(16)
    .pointAltitude(.003).pointRadius(d=>d.r).pointColor(d=>d.c)
    .ringColor(d=>t=>`rgba(255,181,71,${1-t})`).ringMaxRadius(d=>d.city?.6:3).ringPropagationSpeed(d=>d.city?.3:1.4).ringRepeatPeriod(1200)
    .onPointClick(d=>{const i=deck.indexOf(d);if(i>=0){di=i;showTV()}});
@@ -793,7 +793,7 @@ function rWelt(){const W=WD2||{},B=$("#w-body");
  $("#w-upd").textContent=W.at?`Stand ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr · alle 2 Std. neu`:"Noch keine Daten";
  $$("#w-sw button").forEach(b=>b.classList.toggle("on",b.dataset.w===wTab));
  const src={news:"Google News Deutschland",intl:"Google News International, übersetzt",viral:"Reddit / Google Trends, übersetzt",tech:"Hacker News, übersetzt",fin:"Yahoo Finance, CoinGecko, alternative.me · nur Info, keine Anlageberatung"};
- $("#w-src").textContent="Quelle: "+src[wTab]+" · Karte: © OpenStreetMap, © CARTO";
+ $("#w-src").textContent="Quelle: "+src[wTab]+" · Karte: © Esri";
  const tvOn=wTab!=="fin";$("#tv").style.display=tvOn?"":"none";
  if(tvOn){deck=(W[wTab]||[]).slice(0,20);di=0;tvPaused=false;
   $("#tick").innerHTML=deck.map(x=>`<span>${esc(x.title)}</span>`).join("");
