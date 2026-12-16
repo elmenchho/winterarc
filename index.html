@@ -366,7 +366,7 @@ function toast(h){const e=$("#toast");e.innerHTML=h;e.classList.add("on");clearT
 function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
 
 /* ---------- state ---------- */
-const SKEY="jarvis-os-v1",START="2026-12-11";
+const SKEY="jarvis-os-v1",START="2026-12-16";
 function fresh(){return{v:2,start:START,goals:{kcal:2400,prot:160,water:3},
  supps:[{id:"ash",name:"Ashwagandha",every:1},{id:"om3",name:"Omega 3",every:1},{id:"mag",name:"Magnesium",every:1,hint:"abends"},{id:"d3k2",name:"Vitamin D3/K2",every:3},{id:"ele",name:"Elektrolyte",every:0}],
  trainDays:[1,3,5],days:{},kg:{},
@@ -377,6 +377,7 @@ function fresh(){return{v:2,start:START,goals:{kcal:2400,prot:160,water:3},
 let S;try{S=JSON.parse(localStorage.getItem(SKEY))}catch(e){S=null}
 if(!S||!S.v)S=fresh();
 if(!S.projects)S.projects=fresh().projects;
+if(!S.restart1216){S.start=START;for(const p of Object.values(S.prot||{}))if(p.since<START)p.since=START+"T00:00";S.restart1216=true}
 if(!S.cash)S.cash=fresh().cash;
 if(!S.agenda)S.agenda=[];
 S.agenda=S.agenda.filter(a=>!a.done||diff(a.done,key(new Date()))<30);
