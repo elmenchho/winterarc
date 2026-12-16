@@ -284,16 +284,27 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 .ai{display:flex;gap:8px;margin-top:16px}
 .ai input{flex:1;border-color:var(--glow);box-shadow:0 0 10px rgba(170,205,235,.2)}
 .ai button{width:52px;border-radius:14px;background:#e3effa;color:#06121c;font-size:20px;font-weight:700;text-align:center;box-shadow:0 0 14px rgba(200,228,250,.5)}
-.dk{display:grid;gap:10px}
-.dk .bl{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px}
-.dk .bl.sh{border-color:rgba(95,212,255,.35);background:linear-gradient(180deg,rgba(95,212,255,.10),var(--card))}
-.dk .bl.fr{border-style:dashed;border-color:rgba(78,240,160,.35)}
-.dk .hd{display:flex;justify-content:space-between;align-items:baseline;font:600 13px var(--sans);color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
-.dk .ev{display:flex;gap:10px;align-items:center;width:100%;padding:9px 12px;margin-top:6px;border-radius:14px;background:var(--card2);font-size:15px}
-.dk .ev small{margin-left:auto;color:var(--dim);font-size:12px}
-.dk .ev.am{background:rgba(95,212,255,.14);color:var(--c);font-weight:600}
-.dk .ev.ok{opacity:.5;text-decoration:line-through}
-.dk .ev.fz{background:none;border:1px dashed rgba(78,240,160,.35);color:var(--grn)}
+.kw{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:10px}
+.kw button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 0;text-align:center;font-size:11px;color:var(--dim)}
+.kw button b{display:block;font:600 17px var(--disp);color:var(--fg);margin:2px 0}
+.kw button i{font-style:normal;font-size:10px;font-weight:600}
+.kw button i.f{color:var(--c)}.kw button i.s{color:var(--amb)}.kw button i.o{color:var(--grn)}
+.kw button.on{background:var(--c);border-color:var(--c);color:#04121a}.kw button.on b,.kw button.on i{color:#04121a}
+.kw button.td:not(.on){border-color:rgba(95,212,255,.5)}
+.dk{display:block;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px 14px}
+.dk .bl{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);background:none;border-radius:0}
+.dk .bl:last-child{border-bottom:0}
+.dk .tc{font:600 12px var(--sans);color:var(--dim);padding-top:9px;border-right:2px solid var(--line);line-height:1.5}
+.dk .bl.sh .tc{border-color:var(--c);color:var(--c)}.dk .bl.fr .tc{border-color:var(--grn)}
+.dk .tc span{display:block;font-weight:400;font-size:10px}
+.dk .ev{display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;margin-bottom:6px;border-radius:14px;background:var(--card2);border-left:3px solid var(--dim);font-size:15px}
+.dk .ev:last-child{margin-bottom:0}
+.dk .ev small{margin-left:auto;color:var(--dim);font-size:12px;white-space:nowrap}
+.dk .ev.am{background:rgba(95,212,255,.13);border-left-color:var(--c);color:var(--c);font-weight:600}
+.dk .ev.ap{background:rgba(255,255,255,.07);border-left-color:#fff;font-weight:600}
+.dk .ev.gy{border-left-color:var(--amb)}.dk .ev.rd{border-left-color:#b48cff}.dk .ev.tm{border-left-color:var(--fg)}
+.dk .ev.ok{opacity:.45;text-decoration:line-through}
+.dk .ev.fz{background:none;border:1px dashed rgba(78,240,160,.4);border-left:3px solid var(--grn);color:var(--grn)}
 .shsw{display:flex;background:var(--card2);border-radius:12px;padding:3px;font-size:12px}
 .shsw button{padding:5px 10px;border-radius:9px;color:var(--dim)}
 .shsw button.on{background:var(--c);color:#04121a;font-weight:600}
@@ -320,6 +331,7 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
   <div class="st"><b id="st3">0</b><small>Trainings</small></div>
  </div>
  <h3>Tagesplan <span class="shsw" id="h-shsw"><button data-sh="1">Früh</button><button data-sh="0">Spät</button><button data-sh="f">Frei</button></span></h3>
+ <div class="kw" id="h-kw"></div>
  <div class="dk" id="h-kal"></div>
  <h3>Heute erledigen <span id="h-cnt">0 / 0</span></h3>
  <div class="list" id="h-list"></div>
@@ -481,6 +493,7 @@ if(!S.done1216){const k="2026-12-16";S.days[k]=S.days[k]||{s:{},t:{},td:false,w:
 if(!S.pjSocial){(S.projects||(S.projects=[])).unshift({id:"p_social",name:"Social Media → App verkaufen",status:"Aktiv",stand:"Plan steht: Accounts → Nische → viral gehen → App verkaufen → später Shop. Name noch offen.",todos:[{t:"Account-Namen festlegen (überall gleich)",d:null},{t:"Accounts anlegen: TikTok, Instagram, YouTube",d:null},{t:"Nische festlegen (Vorschlag: deine Reise – Schicht, Gym, Disziplin, App)",d:null},{t:"10 Video-Ideen sammeln",d:null},{t:"Erstes Video posten",d:null},{t:"30 Tage täglich posten + Zahlen checken",d:null},{t:"App für andere fertig machen (zum Verkaufen)",d:null},{t:"Später: Shop & eigene Produkte",d:null}]});S.pjSocial=true;save()}
 if(!S.cash)S.cash=fresh().cash;
 if(!S.agenda)S.agenda=[];
+if(!S.off1217){(S.offR||(S.offR=[])).push(["2026-12-17",null]);S.off1217=true}
 S.agenda=S.agenda.filter(a=>!a.done||diff(a.done,key(new Date()))<30);
 S.v=2;
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){toast("Speichern fehlgeschlagen")}}
@@ -578,23 +591,30 @@ function rHeute(){const t=today(),d=day(t),n=dayNum(),st=stats(),sc=score(t),now
 /* ---------- TAGESKALENDER ---------- */
 const monK=k=>{const d=parse(k);return addDays(k,-((d.getDay()+6)%7))};
 function earlyWeek(k){const sh=S.shift||(S.shift={a:monK(today()),e:true});return Math.round(diff(sh.a,monK(k))/7)%2===0?sh.e:!sh.e}
-function rKal(t){const d=day(t),wd=parse(t).getDay(),off=isOff(t),work=wd>=1&&wd<=5&&!off,er=earlyWeek(t);
+let kSel=null,CAL=null;try{CAL=JSON.parse(localStorage.getItem("jarvis-cal")||"null")}catch(_){}
+async function loadCal(){try{const r=await fetch("/api/cal?t="+Date.now()),j=await r.json();if(j.ok){CAL=j.ev;try{localStorage.setItem("jarvis-cal",JSON.stringify(CAL))}catch(_){}if(cur==="heute")rHeute()}}catch(_){}}
+loadCal();setInterval(loadCal,9e5);
+function rKal(t){if(!kSel||monK(kSel)!==monK(t))kSel=t;const k=kSel,d=S.days[k]||{},wd=parse(k).getDay(),off=isOff(k),work=wd>=1&&wd<=5&&!off,er=earlyWeek(k),toff=isOff(t);
  const R=S.offR||(S.offR=[]),endOff=()=>{const r=R[R.length-1];if(r&&!r[1]){const y=addDays(t,-1);if(y<r[0])R.pop();else r[1]=y}};
- $$("#h-shsw button").forEach(b=>{const v=b.dataset.sh;b.classList.toggle("on",v==="f"?off:!off&&(v==="1")===er);b.onclick=()=>{buzz();if(v==="f"){if(off)endOff();else R.push([t,null])}else{if(off)endOff();S.shift={a:monK(t),e:v==="1"}}save();renderAll();if(v==="f"&&!off)toast("<b>Frei</b> bis du's ausschaltest · gute Besserung")}});
- const B=[{n:"Vormittag",r:"bis 12 Uhr",e:[]},{n:"Nachmittag",r:"12–17:30",e:[]},{n:"Abend",r:"ab 17:30",e:[]}];
- if(work){if(er)B[0].sh=1,B[0].e.push({am:1,t:"Amazon · Frühschicht",m:"06:45–15:05"});
-  else{B[1].sh=B[2].sh=1;B[1].e.push({am:1,t:"Amazon · Spätschicht",m:"ab 15:05"});B[2].e.push({am:1,t:"Amazon · Spätschicht",m:"bis 23:25"})}}
+ $$("#h-shsw button").forEach(b=>{const v=b.dataset.sh;b.classList.toggle("on",v==="f"?toff:!toff&&(v==="1")===earlyWeek(t));b.onclick=()=>{buzz();if(v==="f"){if(toff)endOff();else R.push([t,null])}else{if(toff)endOff();S.shift={a:monK(t),e:v==="1"}}save();renderAll();if(v==="f"&&!toff)toast("<b>Frei</b> bis du's ausschaltest · gute Besserung")}});
+ const m=monK(t);$("#h-kw").innerHTML=[0,1,2,3,4,5,6].map(i=>{const x=addDays(m,i),w=parse(x).getDay(),o=isOff(x),tag=o?'<i class="o">FREI</i>':w>=1&&w<=5?(earlyWeek(x)?'<i class="f">FRÜH</i>':'<i class="s">SPÄT</i>'):"<i>–</i>";
+  return`<button data-kd="${x}" class="${x===k?"on":""}${x===t?" td":""}">${WD[w]}<b>${parse(x).getDate()}</b>${tag}</button>`}).join("");
+ $$("[data-kd]").forEach(b=>b.onclick=()=>{buzz();kSel=b.dataset.kd;rKal(t)});
+ const B=[{n:"Vorm.",r:"06–12",e:[]},{n:"Nachm.",r:"12–17:30",e:[]},{n:"Abend",r:"ab 17:30",e:[]}];
+ if(work){if(er)B[0].sh=1,B[0].e.push({c:"am",t:"Amazon · Frühschicht",m:"06:45–15:05"});
+  else{B[1].sh=B[2].sh=1;B[1].e.push({c:"am",t:"Amazon · Spätschicht",m:"ab 15:05"});B[2].e.push({c:"am",t:"Amazon · Spätschicht",m:"bis 23:25"})}}
  const blk=tm=>!tm?-1:tm<"12:00"?0:tm<"17:30"?1:2;
- S.agenda.filter(a=>a.d===t).forEach(a=>{const i=blk(a.time);const ev={t:esc(a.t),m:a.time||"",ok:!!a.done,ag:a.id};if(i>=0)B[i].e.push(ev);else(B.find(b=>!b.sh)||B[0]).e.push(ev)});
+ (CAL||[]).filter(a=>a.d===k).forEach(a=>{const i=blk(a.time),ev={c:"ap",t:esc(a.t),m:a.time||"ganztägig"};if(i>=0)B[i].e.unshift(ev);else(B.find(b=>!b.sh)||B[0]).e.unshift(ev)});
+ S.agenda.filter(a=>a.d===k).sort((a,b)=>(a.time||"").localeCompare(b.time||"")).forEach(a=>{const i=blk(a.time);const ev={c:"tm",t:esc(a.t),m:a.time||"",ok:!!a.done,ag:a.id};if(i>=0)B[i].e.push(ev);else(B.find(b=>!b.sh)||B[0]).e.push(ev)});
  const fre=B.filter(b=>!b.sh),fx=fre.filter(b=>!b.e.length).pop()||fre[fre.length-1]||B[2];fx.fr=1;
  const put=fre.filter(b=>b!==fx),tg=i=>put[i]||put[0]||fx;
- if(isTrainDay(t)||d.lbl)tg(0).e.push({t:"Gym · "+(d.lbl||PLAN[sessionType(t)].name),m:"ca. 60 min",ok:!!d.td,go:1});
- tg(put.length-1).e.push({t:"10 Seiten lesen",m:"10 min",ok:!!d.rd,rd:1});
- fx.e.push(off?{fz:1,t:"Frei · erholen",m:"bis auf Weiteres"}:{fz:1,t:"Frei für Spontanes",m:"Freunde · raus"});
- $("#h-kal").innerHTML=B.map(b=>`<div class="bl${b.sh?" sh":""}${b.fr&&!b.sh?" fr":""}"><div class="hd"><span>${b.n}</span><span>${b.r}</span></div>${b.e.map(e=>`<button class="ev${e.am?" am":""}${e.ok?" ok":""}${e.fz?" fz":""}"${e.ag?` data-kag="${e.ag}"`:""}${e.go?' data-kgo="1"':""}${e.rd?' data-krd="1"':""}>${e.t}<small>${e.m}</small></button>`).join("")}</div>`).join("");
+ if(isTrainDay(k)||d.lbl)tg(0).e.push({c:"gy",t:"Gym · "+(d.lbl||PLAN[predType(k)].name),m:"ca. 60 min",ok:!!d.td,go:1});
+ tg(put.length-1).e.push({c:"rd",t:"10 Seiten lesen",m:"10 min",ok:!!d.rd,rd:k===t});
+ fx.e.push(off?{c:"fz",t:"Frei · erholen",m:"bis auf Weiteres"}:{c:"fz",t:"Frei für Spontanes",m:"Freunde · raus"});
+ $("#h-kal").innerHTML=B.map(b=>`<div class="bl${b.sh?" sh":""}${b.fr&&!b.sh?" fr":""}"><div class="tc">${b.n}<span>${b.r}</span></div><div>${b.e.map(e=>`<button class="ev ${e.c}${e.ok?" ok":""}"${e.ag?` data-kag="${e.ag}"`:""}${e.go?' data-kgo="1"':""}${e.rd?' data-krd="1"':""}>${e.t}<small>${e.m}</small></button>`).join("")}</div></div>`).join("");
  $$("[data-kag]").forEach(b=>b.onclick=()=>{buzz();agSheet(S.agenda.find(x=>x.id===b.dataset.kag))});
  $$("[data-kgo]").forEach(b=>b.onclick=()=>{buzz();go("training")});
- $$("[data-krd]").forEach(b=>b.onclick=()=>{buzz();d.rd=!d.rd;save();renderAll()})}
+ $$("[data-krd]").forEach(b=>b.onclick=()=>{buzz();const dd=day(t);dd.rd=!dd.rd;save();renderAll()})}
 /* ---------- AGENDA ---------- */
 function rAgenda(t){const A=S.agenda.filter(a=>a.d===t||(a.d<t&&!a.done)||(a.done===t)).sort((a,b)=>(a.d<t?-1:0)-(b.d<t?-1:0)||(a.time||"99").localeCompare(b.time||"99")),
   up=S.agenda.filter(a=>a.d>t&&!a.done).sort((a,b)=>a.d.localeCompare(b.d)||(a.time||"").localeCompare(b.time||"")).slice(0,3);
