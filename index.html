@@ -772,10 +772,10 @@ async function initCountries(){try{if(!window.topojson)await loadScript("vendor/
  CF=topojson.feature(t,t.objects.countries).features;
  CF.forEach(f=>{f.n=ISO[f.id]?dn.of(ISO[f.id]):f.properties.name;const P=f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.coordinates;
   const big=P.reduce((a,p)=>p[0].length>a[0].length?p:a);let b=[180,90,-180,-90];big[0].forEach(([x,y])=>{b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]});
-  f.bb=b;f.lng=(b[0]+b[2])/2;f.lat=(b[1]+b[3])/2;f.sz=(b[2]-b[0])*(b[3]-b[1])});
+  f.bb=b;f.lng=(b[0]+b[2])/2;f.lat=(b[1]+b[3])/2;f.sz=(b[2]-b[0])*(b[3]-b[1]);f.on=f.id==="643"||f.lng<-30||(f.lng>-25&&f.lng<45&&f.lat>35.5)});CF=CF.filter(f=>f.on);
  globe.polygonsData(CF).polygonCapColor(f=>f===sel?"rgba(95,212,255,.22)":"rgba(0,0,0,0)").polygonSideColor(()=>"rgba(0,0,0,0)").polygonStrokeColor(f=>f===sel?"#5fd4ff":"rgba(150,200,230,.22)").polygonAltitude(f=>f===sel?.012:.004).onPolygonClick(pickCountry)
-  .htmlElementsData(CF.filter(f=>f.sz>60)).htmlLat(f=>f.lat).htmlLng(f=>f.lng).htmlAltitude(.01)
-  .htmlElement(f=>{const e=document.createElement("div");e.textContent=f.n;e.style.cssText=`color:rgba(235,245,250,.8);font:600 ${f.sz>800?11:9}px var(--sans);letter-spacing:.04em;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%)`;return e})}catch(_){}}
+  .htmlElementsData(CF.filter(f=>f.sz>6)).htmlLat(f=>f.lat).htmlLng(f=>f.lng).htmlAltitude(.01)
+  .htmlElement(f=>{const e=document.createElement("div");e.textContent=f.n;e.style.cssText=`color:rgba(235,245,250,.8);font:600 ${f.sz>800?11:f.sz>60?9:8}px var(--sans);letter-spacing:.04em;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%)`;return e})}catch(_){}}
 function pickCountry(f){if(!f)return;sel=f;buzz&&buzz();tvPaused=true;clearTimeout(tvT);clearTimeout(window.resT);const ct=globe.controls();ct.autoRotate=false;
  globe.polygonsData(CF);globe.ringsData([]);globe.pointOfView({lat:f.lat,lng:f.lng,altitude:f.sz>800?1.1:f.sz>100?.6:.3},1500);
  const W=WD2||{},b=f.bb,N=["news","intl"].flatMap(k=>W[k]||[]).filter(x=>x.lat!=null&&x.lng>=b[0]-1&&x.lng<=b[2]+1&&x.lat>=b[1]-1&&x.lat<=b[3]+1).slice(0,3);
