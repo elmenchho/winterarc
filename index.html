@@ -494,7 +494,8 @@ const PLAN={A:{name:"Rücken & Bizeps",k:"Rü",ex:[["Latziehen breit / Klimmzüg
  B:{name:"Brust & Trizeps",k:"Br",ex:[["Bankdrücken","4×8"],["Schrägbank KH","4×10"],["Butterfly / Kabel-Flys","3×12"],["Dips","3×10"],["Trizeps Pushdown","3×12"],["Trizeps über Kopf","3×12"]]},
  C:{name:"Beine & Bauch",k:"Be",ex:[["Beinpresse","4×10"],["Rumän. Kreuzheben","3×10"],["Beinstrecker","3×12"],["Beinbeuger","3×12"],["Wadenheben","3×15"],["Beinheben hängend","3×12"],["Plank","3×45 s"]]},
  D:{name:"Schultern & Oberkörper",k:"Sch",ex:[["Schulterdrücken KH","4×10"],["Seitheben","4×15"],["Reverse Flys","3×15"],["Schrägbank Maschine","3×10"],["Latziehen eng","3×10"],["Bizeps + Trizeps Supersatz","3×12"],["Crunches am Kabel","3×15"]]}};
-const isTrainDay=k=>!!(S.days[k]&&S.days[k].x)||S.trainDays.includes(parse(k).getDay());
+const isOff=k=>(S.offR||[]).some(r=>k>=r[0]&&(!r[1]||k<=r[1]));
+const isTrainDay=k=>!!(S.days[k]&&S.days[k].x)||(!isOff(k)&&S.trainDays.includes(parse(k).getDay()));
 function sessionType(k){let n=0;for(let d=S.start;d<k;d=addDays(d,1))if(S.days[d]&&S.days[d].td)n++;return ORDER[n%4]}
 function nextTrain(k){for(let i=1;i<9;i++){const d=addDays(k,i);if(S.trainDays.includes(parse(d).getDay()))return d}return null}
 function lastWeight(name,before){let w=null;for(const d of Object.keys(S.days).sort()){if(d>=before)break;const v=S.days[d].wt&&S.days[d].wt[name];if(v)w=v}return w}
@@ -577,8 +578,9 @@ function rHeute(){const t=today(),d=day(t),n=dayNum(),st=stats(),sc=score(t),now
 /* ---------- TAGESKALENDER ---------- */
 const monK=k=>{const d=parse(k);return addDays(k,-((d.getDay()+6)%7))};
 function earlyWeek(k){const sh=S.shift||(S.shift={a:monK(today()),e:true});return Math.round(diff(sh.a,monK(k))/7)%2===0?sh.e:!sh.e}
-function rKal(t){const d=day(t),wd=parse(t).getDay(),work=wd>=1&&wd<=5&&!d.off,er=earlyWeek(t);
- $$("#h-shsw button").forEach(b=>{const v=b.dataset.sh;b.classList.toggle("on",v==="f"?!!d.off:!d.off&&(v==="1")===er);b.onclick=()=>{buzz();if(v==="f")d.off=!d.off;else{d.off=false;S.shift={a:monK(t),e:v==="1"}}save();rHeute()}});
+function rKal(t){const d=day(t),wd=parse(t).getDay(),off=isOff(t),work=wd>=1&&wd<=5&&!off,er=earlyWeek(t);
+ const R=S.offR||(S.offR=[]),endOff=()=>{const r=R[R.length-1];if(r&&!r[1]){const y=addDays(t,-1);if(y<r[0])R.pop();else r[1]=y}};
+ $$("#h-shsw button").forEach(b=>{const v=b.dataset.sh;b.classList.toggle("on",v==="f"?off:!off&&(v==="1")===er);b.onclick=()=>{buzz();if(v==="f"){if(off)endOff();else R.push([t,null])}else{if(off)endOff();S.shift={a:monK(t),e:v==="1"}}save();renderAll();if(v==="f"&&!off)toast("<b>Frei</b> bis du's ausschaltest · gute Besserung")}});
  const B=[{n:"Vormittag",r:"bis 12 Uhr",e:[]},{n:"Nachmittag",r:"12–17:30",e:[]},{n:"Abend",r:"ab 17:30",e:[]}];
  if(work){if(er)B[0].sh=1,B[0].e.push({am:1,t:"Amazon · Frühschicht",m:"06:45–15:05"});
   else{B[1].sh=B[2].sh=1;B[1].e.push({am:1,t:"Amazon · Spätschicht",m:"ab 15:05"});B[2].e.push({am:1,t:"Amazon · Spätschicht",m:"bis 23:25"})}}
@@ -588,7 +590,7 @@ function rKal(t){const d=day(t),wd=parse(t).getDay(),work=wd>=1&&wd<=5&&!d.off,e
  const put=fre.filter(b=>b!==fx),tg=i=>put[i]||put[0]||fx;
  if(isTrainDay(t)||d.lbl)tg(0).e.push({t:"Gym · "+(d.lbl||PLAN[sessionType(t)].name),m:"ca. 60 min",ok:!!d.td,go:1});
  tg(put.length-1).e.push({t:"10 Seiten lesen",m:"10 min",ok:!!d.rd,rd:1});
- fx.e.push({fz:1,t:"Frei für Spontanes",m:"Freunde · raus"});
+ fx.e.push(off?{fz:1,t:"Frei · erholen",m:"bis auf Weiteres"}:{fz:1,t:"Frei für Spontanes",m:"Freunde · raus"});
  $("#h-kal").innerHTML=B.map(b=>`<div class="bl${b.sh?" sh":""}${b.fr&&!b.sh?" fr":""}"><div class="hd"><span>${b.n}</span><span>${b.r}</span></div>${b.e.map(e=>`<button class="ev${e.am?" am":""}${e.ok?" ok":""}${e.fz?" fz":""}"${e.ag?` data-kag="${e.ag}"`:""}${e.go?' data-kgo="1"':""}${e.rd?' data-krd="1"':""}>${e.t}<small>${e.m}</small></button>`).join("")}</div>`).join("");
  $$("[data-kag]").forEach(b=>b.onclick=()=>{buzz();agSheet(S.agenda.find(x=>x.id===b.dataset.kag))});
  $$("[data-kgo]").forEach(b=>b.onclick=()=>{buzz();go("training")});
