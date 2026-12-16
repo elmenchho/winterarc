@@ -93,11 +93,27 @@ const asNews = a => { const p = place(a.title); return { title: a.title, url: a.
 
 const S = {};
 const asItem = a => { const p = place(a.title), j = p && !p.city; return { ...a, place: p ? p.name : null, city: !!(p && p.city), lat: p ? p.ll[0] + (j ? jitter() : 0) : null, lng: p ? p.ll[1] + (j ? jitter() : 0) : null } };
+async function tagesschau(ressort) {
+  const j = await get(`https://www.tagesschau.de/api2u/news/?ressort=${ressort}`);
+  const L = (j.news || []).filter(n => n.title && n.type !== "video" && n.shareURL).slice(0, 12);
+  const out = [];
+  for (const n of L) {
+    let c = n.content;
+    if (!c && n.details) { try { c = (await get(n.details)).content } catch (_) {} }
+    const text = (c || []).filter(b => b.type === "text" && b.value).map(b => unent(b.value)).filter(t => t.length > 30).slice(0, 10);
+    const iv = n.teaserImage && n.teaserImage.imageVariants || {};
+    out.push(asItem({ title: n.title, top: n.topline || "", sum: n.firstSentence || text[0] || "", text, img: iv["16x9-640"] || iv["16x9-512"] || null, url: n.shareURL, src: "tagesschau", at: n.date }));
+  }
+  if (out.length < 3) throw new Error("tagesschau leer");
+  return out;
+}
 S.news = async () => {
+  try { return await tagesschau("inland") } catch (e) { console.log("tagesschau inland:", e.message) }
   const a = (await rss("https://news.google.com/rss?hl=de&gl=DE&ceid=DE:de")).map(gn);
   return dedupe(a).slice(0, 25).map(asItem);
 };
 S.intl = async () => {
+  try { return await tagesschau("ausland") } catch (e) { console.log("tagesschau ausland:", e.message) }
   const a = (await rss("https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en")).map(gn);
   const top = dedupe(a).slice(0, 20).map(asItem);
   const de = await translate(top.map(x => x.title));

@@ -786,15 +786,17 @@ function showTV(){const L=$("#l3");if(!L)return;clearTimeout(tvT);
  if(!deck.length){L.innerHTML=`<div class="box"><b style="margin:0">Gerade keine Daten</b></div>`;$("#tv-cnt").textContent="";return}
  di=(di+deck.length)%deck.length;const x=deck[di];
  $("#tv-cnt").textContent=`${di+1} / ${deck.length}`;
- L.innerHTML=`<div class="box"><span class="pl${x.place==="Erdbeben"?" q":""}">${esc(x.place||x.src)}</span><b>${esc(x.title)}</b><small><span>${esc(x.src)}${x.score?` · ${num(x.score,0)} ▲`:""}${x.at?" · "+ago(x.at):""}</span><span style="color:var(--c)">Lesen ›</span></small><div class="prog"><i id="tvp"></i></div></div>`;
+ L.innerHTML=`<div class="box"><span class="pl${x.place==="Erdbeben"?" q":""}">${esc(x.place||x.src)}</span><b>${esc(x.title)}</b>${x.sum?`<div style="font-size:13px;line-height:1.4;color:#b9c6ce;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(x.sum)}</div>`:""}<small><span>${esc(x.src)}${x.score?` · ${num(x.score,0)} ▲`:""}${x.at?" · "+ago(x.at):""}</span><span style="color:var(--c)">Lesen ›</span></small><div class="prog"><i id="tvp"></i></div></div>`;
  const p=$("#tvp");if(p&&!tvPaused){p.style.transition=`width ${SEC}ms linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.width="100%"))}
  if(globe)globe.ringsData(x.lat!=null?[x]:[]);
  if(!tvPaused)tvT=setTimeout(()=>step(1),SEC);
  const bx=L.firstElementChild;let sx=0,dx=0,drag=false;
  bx.addEventListener("pointerdown",e=>{drag=true;sx=e.clientX;dx=0;bx.setPointerCapture(e.pointerId)});
  bx.addEventListener("pointermove",e=>{if(drag){dx=e.clientX-sx;bx.style.transform=`translateX(${dx}px)`;bx.style.opacity=String(1-Math.min(.7,Math.abs(dx)/300))}});
- bx.addEventListener("pointerup",()=>{if(!drag)return;drag=false;if(Math.abs(dx)>70){buzz();step(dx<0?1:-1)}else{bx.style.transform="";bx.style.opacity="";if(Math.abs(dx)<6)window.open(x.url,"_blank","noopener")}});
+ bx.addEventListener("pointerup",()=>{if(!drag)return;drag=false;if(Math.abs(dx)>70){buzz();step(dx<0?1:-1)}else{bx.style.transform="";bx.style.opacity="";if(Math.abs(dx)<6)readNews(x)}});
  bx.addEventListener("pointercancel",()=>{drag=false;bx.style.transform="";bx.style.opacity=""})}
+function readNews(x){if(!x.text||!x.text.length){window.open(x.url,"_blank","noopener");return}tvPaused=true;clearTimeout(tvT);
+ sheet(esc(x.title),`${x.img?`<img src="${esc(x.img)}" alt="" style="width:100%;border-radius:14px;margin:8px 0 12px;display:block">`:""}<div style="font-size:12px;color:var(--c);font-weight:600;margin-bottom:8px">${esc(x.top||"")}${x.at?" · "+ago(x.at):""}</div>${x.text.map(p=>`<p style="font-size:15px;line-height:1.55;color:#d6e0e6;margin:0 0 12px">${esc(p)}</p>`).join("")}<div style="font-size:11px;color:var(--dim)">Quelle: tagesschau.de</div>`,[["Schließen","p",()=>{tvPaused=false;showTV()}]])}
 function step(d){const bx=$("#l3 .box");if(bx){bx.classList.add("out");setTimeout(()=>{di+=d;showTV()},300)}else{di+=d;showTV()}}
 function rWelt(){const W=WD2||{},B=$("#w-body");
  $("#w-upd").textContent=W.at?`Stand ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr · alle 2 Std. neu`:"Noch keine Daten";
