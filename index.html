@@ -121,7 +121,7 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
 #tv .tv-top{position:absolute;left:14px;top:12px;display:flex;gap:8px;align-items:center;font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;pointer-events:none;z-index:2}
 #tv{border-radius:22px;margin:14px 0 0;border:1px solid var(--line)}
 #tv{height:auto;overflow:visible;background:none;border:0;border-radius:0;margin:4px -20px 0}
-#globe{position:relative;inset:auto;height:360px;overflow:hidden;pointer-events:none;animation:flt 7s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(95,212,255,.18))}
+#globe{position:relative;inset:auto;height:max(320px,calc(100svh - 470px));overflow:hidden;pointer-events:none;animation:flt 7s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(95,212,255,.18))}
 @keyframes flt{50%{transform:translateY(-12px)}}
 #tv .tv-top{left:20px}
 .l3{position:relative;left:auto;right:auto;bottom:auto;margin:6px 20px 0}
@@ -762,7 +762,7 @@ function loadScript(src){return new Promise((ok,no)=>{const s=document.createEle
 async function initGlobe(){if(globe||globeTry)return;globeTry=true;const box=$("#globe");
  try{if(!window.Globe)await loadScript("vendor/globe.gl.min.js");
   const m=$("#g-msg");m&&m.remove();
-  globe=Globe()(box).width(box.clientWidth||innerWidth).height(360).backgroundColor("rgba(0,0,0,0)").showAtmosphere(true).atmosphereColor("#5fd4ff").atmosphereAltitude(.2)
+  globe=Globe()(box).width(box.clientWidth||innerWidth).height(Math.max(320,innerHeight-470)).backgroundColor("rgba(0,0,0,0)").showAtmosphere(true).atmosphereColor("#5fd4ff").atmosphereAltitude(.2)
    
    .pointAltitude(.003).pointRadius(d=>d.r).pointColor(d=>d.c)
    .ringColor(d=>t=>`rgba(255,181,71,${1-t})`).ringMaxRadius(d=>d.city?.6:3).ringPropagationSpeed(d=>d.city?.3:1.4).ringRepeatPeriod(1200)
@@ -770,7 +770,7 @@ async function initGlobe(){if(globe||globeTry)return;globeTry=true;const box=$("
   const ct=globe.controls();ct.autoRotate=true;ct.autoRotateSpeed=.5;ct.enableZoom=false;ct.enableRotate=false;ct.enablePan=false;
   ct.addEventListener("start",()=>{ct.autoRotate=false;tvPaused=true;clearTimeout(tvT);clearTimeout(window.resT)});ct.addEventListener("end",()=>{clearTimeout(window.resT);window.resT=setTimeout(()=>{tvPaused=false;ct.autoRotate=true;if(cur==="welt")step(1)},8000)});
   globe.pointOfView({lat:30,lng:11,altitude:2.9});dayNight();
-  addEventListener("resize",()=>globe&&box.clientWidth&&globe.width(box.clientWidth).height(360));globePts();if(deck.length)showTV()}
+  addEventListener("resize",()=>globe&&box.clientWidth&&globe.width(box.clientWidth).height(Math.max(320,innerHeight-470)));globePts();if(deck.length)showTV()}
  catch(e){globeTry=false;const m=$("#g-msg");if(m)m.textContent="Karte konnte nicht laden"}}
 async function dayNight(){try{const T=await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.min.js"),L=new T.TextureLoader();
  const m=new T.ShaderMaterial({uniforms:{dayTexture:{value:L.load("https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-day.jpg")},nightTexture:{value:L.load("https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg")},sunPosition:{value:new T.Vector2()},globeRotation:{value:new T.Vector2()}},
