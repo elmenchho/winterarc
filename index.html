@@ -205,6 +205,20 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .lvlup b{display:block;font:200 96px/1 var(--disp);color:var(--c);text-shadow:0 0 30px var(--c)}
 .lvlup span{font-size:13px;color:var(--dim);letter-spacing:.2em}
 .lvlup p{font:600 20px var(--sans);margin-top:10px}
+/* === Glow-Theme (Silber-Neon wie iPhone-Wallpaper) === */
+:root{--c:#cfe3f5;--c2:#8fb3d3;--bg:#000;--card:#05080b;--card2:#0a1016;--line:rgba(200,225,245,.10);--dim:#8293a2;--glow:rgba(205,228,248,.75)}
+body{background:radial-gradient(ellipse 120% 40% at 0% 30%,rgba(90,130,165,.16),transparent 60%) fixed,radial-gradient(ellipse 100% 35% at 100% 85%,rgba(90,130,165,.12),transparent 60%) fixed,#000}
+.card,.hero,.st,.list,.pill{background:linear-gradient(180deg,#05080b 0%,#020304 55%,#0b1520 100%);border:1px solid var(--glow);box-shadow:0 0 1px rgba(255,255,255,.9),0 0 10px rgba(150,190,225,.28),0 0 28px rgba(110,155,200,.12),inset 0 0 12px rgba(150,190,225,.10),inset 0 -24px 30px -22px rgba(140,180,220,.35)}
+.hero{border-radius:32px;background:linear-gradient(180deg,#060a0e 0%,#020304 50%,#0e1b28 100%)}
+.hero:after{border-color:rgba(205,228,248,.18);box-shadow:0 0 0 22px rgba(205,228,248,.025),0 0 0 44px rgba(205,228,248,.015)}
+.k{color:var(--c);text-shadow:0 0 10px rgba(180,210,240,.45)}
+.hero .d{text-shadow:0 0 24px rgba(190,220,245,.35)}
+.bar i{background:linear-gradient(90deg,#7fa6c8,#e9f3fb);box-shadow:0 0 10px rgba(205,228,248,.7)}
+.pill i{background:rgba(205,228,248,.12);color:#e9f3fb}
+.nav{background:#000;border-top:1px solid var(--glow);box-shadow:0 -1px 0 rgba(255,255,255,.25),0 -8px 24px rgba(130,175,215,.18)}
+.nav .on{color:#eef6fd;text-shadow:0 0 10px rgba(200,228,250,.7)}
+.nav .on svg{filter:drop-shadow(0 0 5px rgba(200,228,250,.7))}
+body::before{background:rgba(0,0,0,.75)}
 </style>
 </head>
 <body>
