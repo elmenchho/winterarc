@@ -509,7 +509,7 @@ const PLAN={A:{name:"Rücken & Bizeps",k:"Rü",ex:[["Latziehen breit / Klimmzüg
  C:{name:"Beine & Bauch",k:"Be",ex:[["Beinpresse","4×10"],["Rumän. Kreuzheben","3×10"],["Beinstrecker","3×12"],["Beinbeuger","3×12"],["Wadenheben","3×15"],["Beinheben hängend","3×12"],["Plank","3×45 s"]]},
  D:{name:"Schultern & Oberkörper",k:"Sch",ex:[["Schulterdrücken KH","4×10"],["Seitheben","4×15"],["Reverse Flys","3×15"],["Schrägbank Maschine","3×10"],["Latziehen eng","3×10"],["Bizeps + Trizeps Supersatz","3×12"],["Crunches am Kabel","3×15"]]}};
 const isOff=k=>(S.offR||[]).some(r=>k>=r[0]&&(!r[1]||k<=r[1]));
-const isTrainDay=k=>!!(S.days[k]&&S.days[k].x)||(!isOff(k)&&S.trainDays.includes(parse(k).getDay()));
+const isTrainDay=k=>!!(S.days[k]&&S.days[k].x)||S.trainDays.includes(parse(k).getDay());
 function sessionType(k){let n=0;for(let d=S.start;d<k;d=addDays(d,1))if(S.days[d]&&S.days[d].td)n++;return ORDER[n%4]}
 function nextTrain(k){for(let i=1;i<9;i++){const d=addDays(k,i);if(S.trainDays.includes(parse(d).getDay()))return d}return null}
 function lastWeight(name,before){let w=null;for(const d of Object.keys(S.days).sort()){if(d>=before)break;const v=S.days[d].wt&&S.days[d].wt[name];if(v)w=v}return w}
