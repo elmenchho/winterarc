@@ -509,6 +509,8 @@ if(!S.cash.fix3){const g=n=>S.cash.fix.find(x=>x.n===n),up=(n,o)=>{const f=g(n);
  const gi=S.cash.acc.find(x=>x.id==="giro");if(gi&&!gi.bal)gi.bal=80.52;S.cash.fix3=1;save()}
 if(!S.cash.fix4){if(!S.cash.acc.some(x=>x.id==="vers"))S.cash.acc.push({id:"vers",n:"Versicherungskonto",bal:300});const v=S.cash.fix.find(x=>x.n==="Versicherung");if(v)v.acc="vers";S.cash.fix4=1;save()}
 if(!S.cash.fix5){S.cash.acc=S.cash.acc.filter(x=>x.id!=="vers");const v=S.cash.fix.find(x=>x.n==="Versicherung");if(v)v.acc="ext";S.cash.fix5=1;save()}
+if(!S.cash.fix6){const o=S.cash.fix.find(x=>x.n==="o2 Handy");if(o){o.a=25.26;o.day=7;delete o.q}
+ S.cash.fix.push({id:"f"+Date.now(),n:"o2 Vertrag Mama",a:15,day:1,sg:-1,since:"2026-12-17",q:1});S.cash.fix6=1;save()}
 const accOf=id=>S.cash.acc.find(a=>a.id===id),accMv=(id,v)=>{const a=accOf(id);if(a)a.bal=Math.round((a.bal+v)*100)/100};
 function bookFix(){const t=today(),ym=t.slice(0,7),last=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();let ch=0;
  (S.cash.fix||[]).forEach(f=>{if(f.q||!(f.a>0))return;const d=ym+"-"+String(Math.min(f.day,last)).padStart(2,"0");
