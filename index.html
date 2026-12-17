@@ -504,6 +504,9 @@ if(!S.cash.fix){const F=(n,a,day,sg,o)=>({id:"f"+Math.random().toString(36).slic
 if(!S.cash.fix2){const f=S.cash.fix.find(x=>x.n==="o2 Handy");if(f)f.a=40;const F=(n,a,until)=>({id:"f"+Math.random().toString(36).slice(2,8),n,a,day:1,sg:-1,since:"2027-01-01",until,q:1});
  S.cash.fix.push(F("Leasing Restraten",235,"2027-02"),F("Inkasso-Rate",71.89,"2027-04"));S.cash.fix2=1;save()}
 if(!S.cash.acc){S.cash.acc=[{id:"giro",n:"Gehaltskonto",bal:0},{id:"rev",n:"Revolut",bal:0},{id:"bar",n:"Geldbeutel",bal:0}];save()}
+if(!S.cash.fix3){const g=n=>S.cash.fix.find(x=>x.n===n),up=(n,o)=>{const f=g(n);if(f){Object.assign(f,o);delete f.q}};
+ up("DKV",{a:63.17,day:1});up("Allianz (2×)",{a:30.06,day:1});up("Leasing Restraten",{a:235.75,day:11});const o2=g("o2 Handy");if(o2)o2.day=7;
+ const gi=S.cash.acc.find(x=>x.id==="giro");if(gi&&!gi.bal)gi.bal=80.52;S.cash.fix3=1;save()}
 const accOf=id=>S.cash.acc.find(a=>a.id===id),accMv=(id,v)=>{const a=accOf(id);if(a)a.bal=Math.round((a.bal+v)*100)/100};
 function bookFix(){const t=today(),ym=t.slice(0,7),last=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();let ch=0;
  (S.cash.fix||[]).forEach(f=>{if(f.q||!(f.a>0))return;const d=ym+"-"+String(Math.min(f.day,last)).padStart(2,"0");
