@@ -499,9 +499,11 @@ if(!S.pjSocial){(S.projects||(S.projects=[])).unshift({id:"p_social",name:"Socia
 if(!S.cash)S.cash=fresh().cash;
 if(!S.cash.fix){const F=(n,a,day,sg,o)=>({id:"f"+Math.random().toString(36).slice(2,8),n,a,day,sg,since:"2026-12-17",...o});
  S.cash.fix=[F("Lohn Amazon",0,1,1,{q:1}),F("Versicherung",277,19,-1),F("DKV",65,1,-1),F("Allianz (2×)",30,1,-1),F("Gym",65,3,-1),F("Leasing Golf GTI",350,5,-1),F("Grover",100,1,-1,{q:1}),F("o2 Handy",20,1,-1,{q:1}),F("iPhone 17 Pro Rate",50,1,-1,{q:1}),F("Claude Pro",0,17,-1,{q:1}),F("Mama",700,1,-1,{q:1,since:"2027-01-01"})]}
+if(!S.cash.fix2){const f=S.cash.fix.find(x=>x.n==="o2 Handy");if(f)f.a=40;const F=(n,a,until)=>({id:"f"+Math.random().toString(36).slice(2,8),n,a,day:1,sg:-1,since:"2027-01-01",until,q:1});
+ S.cash.fix.push(F("Leasing Restraten",235,"2027-02"),F("Inkasso-Rate",71.89,"2027-04"));S.cash.fix2=1;save()}
 function bookFix(){const t=today(),ym=t.slice(0,7),last=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();let ch=0;
  (S.cash.fix||[]).forEach(f=>{if(f.q||!(f.a>0))return;const d=ym+"-"+String(Math.min(f.day,last)).padStart(2,"0");
-  if(d>t||d<f.since||S.cash.items.some(x=>x.fx===f.id&&x.d.slice(0,7)===ym))return;S.cash.items.push({d,a:f.sg*f.a,n:f.n,fx:f.id});ch=1});if(ch)save()}
+  if(d>t||d<f.since||(f.until&&ym>f.until)||S.cash.items.some(x=>x.fx===f.id&&x.d.slice(0,7)===ym))return;S.cash.items.push({d,a:f.sg*f.a,n:f.n,fx:f.id});ch=1});if(ch)save()}
 bookFix();
 if(!S.agenda)S.agenda=[];
 if(!S.off1217){(S.offR||(S.offR=[])).push(["2026-12-17",null]);S.off1217=true}
@@ -771,12 +773,12 @@ function pjSheet(i){const p=i>=0?S.projects[i]:{name:"",status:"Aktiv",stand:"",
 const euro=v=>(v<0?"−":"")+Math.abs(v).toLocaleString("de-DE",{minimumFractionDigits:0,maximumFractionDigits:2})+" €";
 function rCash(){bookFix();const t=today(),ym=t.slice(0,7),it=S.cash.items.filter(x=>x.d.slice(0,7)===ym),inn=it.filter(x=>x.a>0).reduce((a,x)=>a+x.a,0),out=-it.filter(x=>x.a<0).reduce((a,x)=>a+x.a,0),
  last=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate(),dOf=f=>ym+"-"+String(Math.min(f.day,last)).padStart(2,"0"),
- FX=(S.cash.fix||[]).filter(f=>!f.q&&f.a>0),open=FX.filter(f=>dOf(f)>=f.since&&!it.some(x=>x.fx===f.id)),pend=open.reduce((a,f)=>a+f.sg*f.a,0),left=inn-out+pend;
+ FX=(S.cash.fix||[]).filter(f=>!f.q&&f.a>0&&!(f.until&&ym>f.until)),open=FX.filter(f=>dOf(f)>=f.since&&!it.some(x=>x.fx===f.id)),pend=open.reduce((a,f)=>a+f.sg*f.a,0),left=inn-out+pend;
  const fs=FX.reduce((a,f)=>a+(f.sg<0&&f.since<=ym+"-31"?f.a:0),0);$("#c-fsum").textContent=euro(fs)+" / Monat raus";
  const FL=(S.cash.fix||[]).slice().sort((a,b)=>(b.sg-a.sg)||(a.day-b.day));
  $("#c-fix").innerHTML=FL.map(f=>{const bk=it.some(x=>x.fx===f.id),fut=f.since>ym+"-31",dd=parse(dOf(f)).getDate()-parse(t).getDate();
-  const st=f.q?'<span style="color:var(--amb)">fehlt noch · antippen</span>':fut?"ab "+fmtD(f.since):bk?"✓ gebucht":dd===0?"heute":dd>0?"in "+dd+" Tag"+(dd>1?"en":""):"wieder nächsten Monat";
-  return`<button class="cash" data-fx="${f.id}"><span class="t">${esc(f.n)}<small>${f.q?"":"am "+f.day+". · "}${st}</small></span><span class="a ${f.sg>0?"up":"dn"}" style="${bk||fut?"opacity:.5":""}">${f.a>0?(f.sg>0?"+":"−")+euro(f.a):"?"}</span></button>`}).join("")||empty("Noch keine Fixkosten");
+  const end=f.until&&ym>f.until,ut=f.until?" · bis "+MON[+f.until.slice(5)-1].slice(0,3)+" "+f.until.slice(2,4):"";const st=end?"abbezahlt ✓":f.q?'<span style="color:var(--amb)">fehlt noch · antippen</span>':fut?"ab "+fmtD(f.since):bk?"✓ gebucht":dd===0?"heute":dd>0?"in "+dd+" Tag"+(dd>1?"en":""):"wieder nächsten Monat";
+  return`<button class="cash" data-fx="${f.id}"><span class="t">${esc(f.n)}<small>${f.q?"":"am "+f.day+". · "}${st}${end?"":ut}</small></span><span class="a ${f.sg>0?"up":"dn"}" style="${bk||fut||end?"opacity:.5":""}">${f.a>0?(f.sg>0?"+":"−")+euro(f.a):"?"}</span></button>`}).join("")||empty("Noch keine Fixkosten");
  $$("[data-fx]").forEach(b=>b.onclick=()=>{buzz();fixSheet(S.cash.fix.find(f=>f.id===b.dataset.fx))});
  $("#c-mon").textContent=MON[parse(t).getMonth()].toUpperCase()+" "+t.slice(0,4);
  $("#c-left").textContent=euro(left);$("#c-left").style.color=left<0?"var(--red)":"";
@@ -787,9 +789,9 @@ function rCash(){bookFix();const t=today(),ym=t.slice(0,7),it=S.cash.items.filte
  const L=$("#c-list");L.innerHTML=it.length?it.slice().reverse().map(x=>`<button class="cash" data-ci="${S.cash.items.indexOf(x)}"><span class="t">${esc(x.n||(x.a>0?"Einnahme":"Ausgabe"))}<small>${fmtD(x.d)}${x.goal?" · Sparziel":""}</small></span><span class="a ${x.a>0?"up":"dn"}">${x.a>0?"+":""}${euro(x.a)}</span></button>`).join(""):empty("Noch keine Einträge");
  $$("[data-ci]").forEach(b=>b.onclick=()=>{const i=+b.dataset.ci;sheet("Eintrag löschen?",`<p>${esc(S.cash.items[i].n||"Eintrag")} · ${euro(S.cash.items[i].a)}</p>`,[["Abbrechen"],["Löschen","w",()=>{S.cash.items.splice(i,1);save();rCash()}]])})}
 function fixSheet(f){const nw=!f;f=f||{id:"f"+Date.now(),n:"",a:0,day:1,sg:-1,since:today()};let sg=f.sg;
- sheet(nw?"Fixkosten / Lohn":"Fix bearbeiten",`<label>Was</label><input id="f1" value="${esc(f.n)}" placeholder="z. B. Netflix, Lohn"><label>Betrag in € pro Monat</label><input id="f2" inputmode="decimal" value="${f.a||""}" placeholder="0"><label>Tag im Monat</label><input id="f3" inputmode="numeric" value="${f.q&&!f.day?"":f.day}" placeholder="1–31"><label>Art</label><div class="seg3" id="f4"><button data-s="-1" class="${sg<0?"on":""}">Ausgabe</button><button data-s="1" class="${sg>0?"on":""}">Einnahme</button></div>`,
+ sheet(nw?"Fixkosten / Lohn":"Fix bearbeiten",`<label>Was</label><input id="f1" value="${esc(f.n)}" placeholder="z. B. Netflix, Lohn"><label>Betrag in € pro Monat</label><input id="f2" inputmode="decimal" value="${f.a||""}" placeholder="0"><label>Tag im Monat</label><input id="f3" inputmode="numeric" value="${f.q&&!f.day?"":f.day}" placeholder="1–31"><label>Letzte Rate (optional, bei Krediten/Raten)</label><input id="f5" type="month" value="${f.until||""}"><label>Art</label><div class="seg3" id="f4"><button data-s="-1" class="${sg<0?"on":""}">Ausgabe</button><button data-s="1" class="${sg>0?"on":""}">Einnahme</button></div>`,
  [nw?["Abbrechen"]:["Löschen","w",()=>{S.cash.fix=S.cash.fix.filter(x=>x.id!==f.id);save();rCash()}],["Speichern","p",()=>{const a=parseFloat($("#f2").value.replace(",",".")),d=parseInt($("#f3").value,10),n=$("#f1").value.trim();if(!n||!(a>0)||!(d>=1&&d<=31))return toast("Name, Betrag und Tag ausfüllen");
-  Object.assign(f,{n,a,day:d,sg});delete f.q;if(nw)S.cash.fix.push(f);save();rCash();toast("<b>Gespeichert</b>")}]]);
+  Object.assign(f,{n,a,day:d,sg,until:$("#f5").value||null});delete f.q;if(nw)S.cash.fix.push(f);save();rCash();toast("<b>Gespeichert</b>")}]]);
  $$("#f4 button").forEach(b=>b.onclick=()=>{sg=+b.dataset.s;$$("#f4 button").forEach(x=>x.classList.toggle("on",x===b))})}
 function cashSheet(sign){let toGoal=false;sheet(sign>0?"Einnahme":"Ausgabe",`<label>Betrag in €</label><input id="f1" inputmode="decimal" placeholder="0"><label>Wofür</label><input id="f2" placeholder="${sign>0?"z. B. Lohn Amazon":"z. B. Tanken"}">${sign<0?`<label>Art</label><div class="seg3" id="f3"><button class="on" data-g="0">Ausgabe</button><button data-g="1">Ins Sparziel</button></div>`:""}`,
  [["Abbrechen"],["Speichern","p",()=>{const a=parseFloat($("#f1").value.replace(",","."));if(!(a>0))return;S.cash.items.push({d:today(),a:sign*a,n:$("#f2").value.trim(),goal:toGoal});save();rCash();toast(toGoal?"<b>Gespart</b> · stark":"<b>Eingetragen</b>")}]]);
