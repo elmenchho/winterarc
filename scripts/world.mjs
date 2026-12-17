@@ -218,16 +218,17 @@ S.fuel = async () => {
       const h = await get(`https://www.clever-tanken.de/tankstelle_details/${id}`, "text"), p = {};
       for (const m of h.matchAll(/price-type-name">([^<]+)<[\s\S]*?current-price-\d+">([\d.,]+)<\/span>\s*<sup[^>]*>(\d?)</g)) {
         const n = m[1].trim(), v = parseFloat((m[2] + m[3]).replace(",", "."));
-        const k = /diesel/i.test(n) ? "diesel" : /e10/i.test(n) ? "e10" : /e5|super$/i.test(n) ? "e5" : null;
+        const k = /super ?plus/i.test(n) ? "splus" : /v-power racing|ultimate 10[02]|super 100/i.test(n) ? "sprem" : /diesel/i.test(n) ? "diesel" : /e10/i.test(n) ? "e10" : /e5|^super$/i.test(n) ? "e5" : null;
         if (k && v > 0.5 && !p[k]) p[k] = v;
       }
       const [brand, ...rest] = label.split(",");
+      if (!p.splus && p.sprem) { p.splus = p.sprem; p.splusX = 1 } delete p.sprem;
       if (Object.keys(p).length) out.push({ id, brand: brand.trim(), addr: (rest[0] || "").trim(), ...p });
     } catch (e) { console.log("fuel", id, e.message) }
     await sleep(800);
   }
   if (!out.length) throw new Error("keine Spritpreise");
-  return out.sort((a, b) => (b.brand === "Shell") - (a.brand === "Shell") || (a.e10 || 9) - (b.e10 || 9));
+  return out.sort((a, b) => (b.brand === "Shell") - (a.brand === "Shell") || (a.e5 || 9) - (b.e5 || 9));
 };
 
 // ---------- Lauf ----------
