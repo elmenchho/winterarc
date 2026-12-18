@@ -525,6 +525,14 @@ pj.todos=pj.todos.filter(x=>x.d||!["10 Video-Ideen sammeln","Erstes Video posten
 const N=["Profil fertig: Name, Bio, Bild (TikTok, Insta, YT)","YouTube-Kanal @365.lockedin anlegen","17.–19.12. aufwärmen: täglich 20 Min Mindset-Videos schauen, liken, kommentieren","10 Video-Ideen + Texte (mit Claude)","Animations-Tool festlegen + erste 3 Videos bauen","20.–27.12. täglich 1 Video posten (TikTok, Insta, YT)","28.–31.12. Countdown-Videos posten","1.1. LAUNCH: App-Link in alle Bios + Launch-Video"].filter(t=>!pj.todos.some(x=>x.t===t)).map(t=>({t,d:null}));
 const i=pj.todos.findIndex(x=>x.t.startsWith("App für andere"));pj.todos.splice(i<0?pj.todos.length:i,0,...N)}
 S.plan365=true;S.plan365b=true;save()}
+if(!S.plan1218){const pj=(S.projects||[]).find(x=>x.id==="p_social");if(pj){
+pj.stand="365.lockedin · Launch 1.1.2027 als Web-App (eigene Konten über Supabase), danach App Store: 7 Tage gratis, dann 14,99 €/Monat oder 99,99 €/Jahr. Content: KI-Serie „Max“ (Pixar-Look, Deutsch), täglich 1 Folge mit Countdown bis Silvester. Ziel: 100 Anmeldungen bis 7.1. Du bleibst anonym.";
+const OLD=["Animations-Tool festlegen + erste 3 Videos bauen","20.–27.12. täglich 1 Video posten (TikTok, Insta, YT)","28.–31.12. Countdown-Videos posten"];
+pj.todos=pj.todos.filter(x=>x.d||!OLD.includes(x.t));
+const N=["HEUTE: Kling-Test – Snooze-Szene anschauen (läuft in der Warteschlange)","HEUTE: Supabase-Konto anlegen (365.lockedin-Mail)","HEUTE: Folge 1 „Max“ bauen (Drehbuch im Doc „Max – Serie bis zum Launch“)","Sa 19.12. ca. 18 Uhr: Folge 1 posten (TikTok + Insta)","Video-Tool festlegen: Kling oder Google Flow (gleiche Szene vergleichen)","Ab 20.12. täglich 1 Max-Folge posten, Countdown bis Silvester","Impressum + Datenschutzerklärung erstellen","Web-App mit Konten (Supabase) fertig bis 1.1.","Bis 7.1.: 100 Anmeldungen","Danach: App-Store-Version mit Abo (7 Tage gratis)"].filter(t=>!pj.todos.some(x=>x.t===t)).map(t=>({t,d:null}));
+const i=pj.todos.findIndex(x=>!x.d);pj.todos.splice(i<0?pj.todos.length:i,0,...N)}
+if(!S.agenda.some(a=>a.id==="a_kart1219"))S.agenda.push({id:"a_kart1219",t:"Kartfahren",d:"2026-12-19",time:"",done:null});
+S.plan1218=true;save()}
 S.agenda=S.agenda.filter(a=>!a.done||diff(a.done,key(new Date()))<30);
 S.v=2;
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){toast("Speichern fehlgeschlagen")}}
