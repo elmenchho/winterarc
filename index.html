@@ -483,7 +483,7 @@ function toast(h){const e=$("#toast");e.innerHTML=h;e.classList.add("on");clearT
 function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
 
 /* ---------- state ---------- */
-const SKEY="jarvis-os-v1",START="2026-12-16";
+const SKEY="jarvis-os-v1",START="2026-12-22";
 function fresh(){return{v:2,start:START,goals:{kcal:2400,prot:160,water:3},
  supps:[{id:"ash",name:"Ashwagandha",every:1},{id:"om3",name:"Omega 3",every:1},{id:"mag",name:"Magnesium",every:1,hint:"abends"},{id:"d3k2",name:"Vitamin D3/K2",every:3},{id:"ele",name:"Elektrolyte",every:0}],
  trainDays:[1,3,5],days:{},kg:{},
@@ -494,7 +494,7 @@ function fresh(){return{v:2,start:START,goals:{kcal:2400,prot:160,water:3},
 let S;try{S=JSON.parse(localStorage.getItem(SKEY))}catch(e){S=null}
 if(!S||!S.v)S=fresh();
 if(!S.projects)S.projects=fresh().projects;
-if(!S.restart1216){S.start=START;for(const p of Object.values(S.prot||{}))if(p.since<START)p.since=START+"T00:00";S.restart1216=true}
+if(!S.restart1222){if(!S.start||S.start<START)S.start=START;S.restart1216=S.restart1222=true;save()}
 if(!S.done1216){const k="2026-12-16";S.days[k]=S.days[k]||{s:{},t:{},td:false,w:0,meals:[],wt:{}};S.days[k].td=true;S.days[k].lbl="Ganzkörper A (alter Plan)";S.done1216=true}
 if(!S.pjSocial){(S.projects||(S.projects=[])).unshift({id:"p_social",name:"Social Media → App verkaufen",status:"Aktiv",stand:"Plan steht: Accounts → Nische → viral gehen → App verkaufen → später Shop. Name noch offen.",todos:[{t:"Account-Namen festlegen (überall gleich)",d:null},{t:"Accounts anlegen: TikTok, Instagram, YouTube",d:null},{t:"Nische festlegen (Vorschlag: deine Reise – Schicht, Gym, Disziplin, App)",d:null},{t:"10 Video-Ideen sammeln",d:null},{t:"Erstes Video posten",d:null},{t:"30 Tage täglich posten + Zahlen checken",d:null},{t:"App für andere fertig machen (zum Verkaufen)",d:null},{t:"Später: Shop & eigene Produkte",d:null}]});S.pjSocial=true;save()}
 if(!S.cash)S.cash=fresh().cash;
