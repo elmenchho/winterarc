@@ -453,6 +453,10 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 <div id="priv">
  <div class="top"><div><h2>Protokolle</h2><div class="sub">Nur für dich.</div></div><button class="x" style="padding:8px 12px" data-act="privclose">Schließen</button></div>
  <div id="priv-list"></div>
+ <div class="card pc"><b style="font-size:17px">Wenn der Drang kommt</b>
+  <ol style="margin:10px 0 0;padding-left:20px;line-height:1.6"><li>Aufstehen, anderer Raum oder raus an die Luft</li><li>15 Minuten Timer: Liegestütze, duschen oder jemanden anrufen</li><li>Danach neu entscheiden. Die Welle geht vorbei</li></ol></div>
+ <div class="card pc"><b style="font-size:17px">Mein Plan</b>
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.6"><li>Handy nachts weg vom Bett</li><li>Einmal am Tag raus oder trainieren</li><li>So 27.12. beim Heimkommen: zuerst alles wegwerfen, Abend nicht allein im Zimmer</li><li>Bei Kumpels: „Bin auf Pause, für mich heute nix“</li></ul></div>
  <p class="note">Jeder volle Tag zählt. Ein Rückfall setzt nur den Zähler zurück. Dein Bestwert und deine XP bleiben.</p>
 </div>
 
@@ -498,6 +502,7 @@ if(!S.restart1222){if(!S.start||S.start<START)S.start=START;S.restart1216=S.rest
 if(!S.done1216){const k="2026-12-16";S.days[k]=S.days[k]||{s:{},t:{},td:false,w:0,meals:[],wt:{}};S.days[k].td=true;S.days[k].lbl="Ganzkörper A (alter Plan)";S.done1216=true}
 if(!S.pjSocial){(S.projects||(S.projects=[])).unshift({id:"p_social",name:"Social Media → App verkaufen",status:"Aktiv",stand:"Plan steht: Accounts → Nische → viral gehen → App verkaufen → später Shop. Name noch offen.",todos:[{t:"Account-Namen festlegen (überall gleich)",d:null},{t:"Accounts anlegen: TikTok, Instagram, YouTube",d:null},{t:"Nische festlegen (Vorschlag: deine Reise – Schicht, Gym, Disziplin, App)",d:null},{t:"10 Video-Ideen sammeln",d:null},{t:"Erstes Video posten",d:null},{t:"30 Tage täglich posten + Zahlen checken",d:null},{t:"App für andere fertig machen (zum Verkaufen)",d:null},{t:"Später: Shop & eigene Produkte",d:null}]});S.pjSocial=true;save()}
 if(!S.cash)S.cash=fresh().cash;
+if(!S.clean1224){const n="2026-12-24T00:00";for(const p of Object.values(S.prot||(S.prot=fresh().prot)))if(p.since<n){const dd=Math.max(0,(new Date(n)-new Date(p.since))/864e5);p.best=Math.max(p.best||0,Math.floor(dd));(p.log||(p.log=[])).push({at:new Date().toISOString(),days:dd});p.since=n}S.clean1224=true;save()}
 if(!S.cash.fix){const F=(n,a,day,sg,o)=>({id:"f"+Math.random().toString(36).slice(2,8),n,a,day,sg,since:"2026-12-17",...o});
  S.cash.fix=[F("Lohn Amazon",0,1,1,{q:1}),F("Versicherung",277,19,-1),F("DKV",65,1,-1),F("Allianz (2×)",30,1,-1),F("Gym",65,3,-1),F("Leasing Golf GTI",350,5,-1),F("Grover",100,1,-1,{q:1}),F("o2 Handy",20,1,-1,{q:1}),F("iPhone 17 Pro Rate",50,1,-1,{q:1}),F("Claude Pro",0,17,-1,{q:1}),F("Mama",700,1,-1,{q:1,since:"2027-01-01"})]}
 if(!S.cash.fix2){const f=S.cash.fix.find(x=>x.n==="o2 Handy");if(f)f.a=40;const F=(n,a,until)=>({id:"f"+Math.random().toString(36).slice(2,8),n,a,day:1,sg:-1,since:"2027-01-01",until,q:1});
@@ -851,7 +856,7 @@ function suppSheet(i){const s=i>=0?S.supps[i]:{name:"",every:1,hint:""};
 function rPriv(){const L=$("#priv-list");L.innerHTML="";const PM=[1,3,7,14,30,60,90,180,365];
  for(const[id,p]of Object.entries(S.prot)){const dd=protDays(p),days=Math.floor(dd),hrs=Math.floor((dd-days)*24),box=document.createElement("div");
   box.className="card pc";box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">${esc(p.name)}</b><span class="x g">Best ${Math.max(p.best,days)} T</span></div>
-  <div class="cd">${days}<small>Tage</small>${hrs}<small>Std</small></div><div style="font-size:13px;color:var(--dim)">Clean seit ${fmtD(p.since.slice(0,10))} · ${(p.log||[]).length} Resets</div>
+  <div class="cd">${days}<small>Tage</small>${hrs}<small>Std</small></div><div style="font-size:13px;color:var(--dim)"><b style="color:var(--fg)">Tag ${diff(p.since.slice(0,10),today())+1}</b> · Clean seit ${fmtD(p.since.slice(0,10))} · ${(p.log||[]).length} Resets</div>
   <div class="ms" data-pm="${id}"></div><div class="btnrow"><button class="btn" data-ren="${id}">Umbenennen</button><button class="btn w" data-rel="${id}">Rückfall</button></div>`;L.appendChild(box);
   msRow(box.querySelector("[data-pm]"),Math.max(p.best,days),days,PM)}
  $$("[data-rel]").forEach(b=>b.onclick=()=>{const p=S.prot[b.dataset.rel];sheet("Rückfall eintragen?",`<p>Der Zähler startet neu. Dein Bestwert (${Math.max(p.best,Math.floor(protDays(p)))} Tage) und deine XP bleiben.</p><p style="color:var(--dim);margin-top:8px">Kein Drama. Neu starten ist der Move.</p>`,
