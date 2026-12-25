@@ -623,24 +623,26 @@ function rHeute(){const t=today(),d=day(t),n=dayNum(),st=stats(),sc=score(t),now
  $("#h-xpt").textContent=`Level ${st.lvl} · ${st.xp} / ${hi} XP`;$("#h-xpd").textContent=`+${st.xpToday} XP heute`;
  $("#st1").textContent=st.streak;$("#st2").textContent=st.perfect;$("#st3").textContent=st.trains;
  $("#st1s").textContent=`Streak · Ziel ${nextMs(st.streak)}`;
- // nebenbei
- const due=S.supps.filter(sp=>suppDue(sp,t)||d.s[sp.id]),sd=due.filter(sp=>d.s[sp.id]).length,wg=S.goals.water*1000,pc=(a,b)=>Math.min(100,Math.round(100*a/(b||1)));
- const tile=(id,n,x,sub,p,w)=>`<button class="nt${w?" w":""}" data-nb="${id}"><b>${n}<i>${x}</i></b><small>${sub}</small><u><i style="width:${p}%"></i></u></button>`;
- $("#h-neb").innerHTML=tile("w","Wasser",T.w>=wg?"✓":"+250 ml",`${(T.w/1000).toFixed(2).replace(/0$/,"").replace(".",",")} / ${S.goals.water} L`,pc(T.w,wg))
-  +tile("p","Protein",T.pr>=S.goals.prot?"✓":"+",`${T.pr} / ${S.goals.prot} g`,pc(T.pr,S.goals.prot))
-  +(S.supps.length?tile("s","Supplements",suppOpen?"▴":"▾",due.length&&sd===due.length?"Alles genommen":`${sd} / ${due.length} genommen`,pc(sd,due.length),1):"")
-  +(suppOpen?`<div class="list">${S.supps.filter(sp=>due.includes(sp)||sp.every===0).map(sp=>`<button class="it${d.s[sp.id]?" d":""}" data-ns="${sp.id}"><span class="ck${d.s[sp.id]?" on":""}"></span><span class="t">${esc(sp.name)}<small>${sp.every===0?"bei Bedarf":sp.every>1?`alle ${sp.every} Tage`:esc(sp.hint||"täglich")}</small></span></button>`).join("")}</div>`:"");
- $$("[data-nb]").forEach(b=>b.onclick=()=>{buzz();const x=b.dataset.nb;if(x==="p")go("essen");else if(x==="s"){suppOpen=!suppOpen;rHeute()}else{day().w+=250;save();renderAll();toast("+250 ml <b>Wasser</b>")}});
- $$("[data-ns]").forEach(b=>b.onclick=()=>{buzz();const dd=day(),i=b.dataset.ns;dd.s[i]=!dd.s[i];save();renderAll();if(dd.s[i])toast(`+10 XP · <b>${esc(S.supps.find(x=>String(x.id)===i).name)}</b>`)});
  rAgenda(t);rKal(t)}
+
+/* Wasser, Protein, Supplements des gewählten Tages; nur heute änderbar */
+function rNeb(t){const k=kSel,ro=k!==t,d=S.days[k]||{},ds=d.s||{},T=totals(k);
+ const due=S.supps.filter(sp=>suppDue(sp,k)||ds[sp.id]),sd=due.filter(sp=>ds[sp.id]).length,wg=S.goals.water*1000,pc=(a,b)=>Math.min(100,Math.round(100*a/(b||1)));
+ const tile=(id,n,x,sub,p,w)=>`<button class="nt${w?" w":""}" data-nb="${id}"><b>${n}<i>${x}</i></b><small>${sub}</small><u><i style="width:${p}%"></i></u></button>`;
+ $("#h-neb").innerHTML=(ro?`<div class="ph" style="grid-column:1/-1">${k===addDays(t,-1)?"Gestern":k===addDays(t,1)?"Morgen":WDL[parse(k).getDay()]} · ${fmtD(k)}</div>`:"")+tile("w","Wasser",T.w>=wg?"✓":ro?"":"+250 ml",`${(T.w/1000).toFixed(2).replace(/0$/,"").replace(".",",")} / ${S.goals.water} L`,pc(T.w,wg))
+  +tile("p","Protein",T.pr>=S.goals.prot?"✓":ro?"":"+",`${T.pr} / ${S.goals.prot} g`,pc(T.pr,S.goals.prot))
+  +(S.supps.length?tile("s","Supplements",suppOpen?"▴":"▾",due.length&&sd===due.length?"Alles genommen":`${sd} / ${due.length} genommen`,pc(sd,due.length),1):"")
+  +(suppOpen?`<div class="list">${S.supps.filter(sp=>due.includes(sp)||sp.every===0).map(sp=>`<button class="it${ds[sp.id]?" d":""}" data-ns="${sp.id}"><span class="ck${ds[sp.id]?" on":""}"></span><span class="t">${esc(sp.name)}<small>${sp.every===0?"bei Bedarf":sp.every>1?`alle ${sp.every} Tage`:esc(sp.hint||"täglich")}</small></span></button>`).join("")}</div>`:"");
+ $$("[data-nb]").forEach(b=>b.onclick=()=>{buzz();const x=b.dataset.nb;if(x==="s"){suppOpen=!suppOpen;rNeb(t)}else if(ro)toast("Nur Ansicht · tippe auf <b>heute</b>");else if(x==="p")go("essen");else{day().w+=250;save();renderAll();toast("+250 ml <b>Wasser</b>")}});
+ $$("[data-ns]").forEach(b=>b.onclick=()=>{buzz();if(ro)return toast("Nur Ansicht · tippe auf <b>heute</b>");const dd=day(),i=b.dataset.ns;dd.s[i]=!dd.s[i];save();renderAll();if(dd.s[i])toast(`+10 XP · <b>${esc(S.supps.find(x=>String(x.id)===i).name)}</b>`)});}
 
 /* ---------- TAGESKALENDER ---------- */
 const monK=k=>{const d=parse(k);return addDays(k,-((d.getDay()+6)%7))};
 function earlyWeek(k){const sh=S.shift||(S.shift={a:monK(today()),e:true});return Math.round(diff(sh.a,monK(k))/7)%2===0?sh.e:!sh.e}
-let kSel=null,CAL=null;try{CAL=JSON.parse(localStorage.getItem("jarvis-cal")||"null")}catch(_){}
+let kSel=null,kDay=null,CAL=null;try{CAL=JSON.parse(localStorage.getItem("jarvis-cal")||"null")}catch(_){}
 async function loadCal(){try{let j={};try{j=await (await fetch("/api/cal?t="+Date.now())).json()}catch(_){}if(!j.ok||!(j.ev||[]).length){if(CAL&&CAL.length)return;j=await (await fetch("cal.json?t="+Date.now())).json()}if(j.ok){CAL=j.ev;try{localStorage.setItem("jarvis-cal",JSON.stringify(CAL))}catch(_){}if(cur==="heute")rHeute()}}catch(_){}}
 loadCal();setInterval(loadCal,9e5);
-function rKal(t){if(!kSel||monK(kSel)!==monK(t))kSel=t;const k=kSel,d=S.days[k]||{},wd=parse(k).getDay(),off=isOff(k),work=wd>=1&&wd<=5&&!off,er=earlyWeek(k),toff=isOff(t);
+function rKal(t){if(!kSel||kDay!==t){kSel=t;kDay=t}rNeb(t);const k=kSel,d=S.days[k]||{},wd=parse(k).getDay(),off=isOff(k),work=wd>=1&&wd<=5&&!off,er=earlyWeek(k),toff=isOff(t);
  const R=S.offR||(S.offR=[]),endOff=()=>{const r=R[R.length-1];if(r&&!r[1]){const y=addDays(t,-1);if(y<r[0])R.pop();else r[1]=y}};
  $$("#h-shsw button").forEach(b=>{const v=b.dataset.sh;b.classList.toggle("on",v==="f"?toff:!toff&&(v==="1")===earlyWeek(t));b.onclick=()=>{buzz();if(v==="f"){if(toff)endOff();else R.push([t,null])}else{if(toff)endOff();S.shift={a:monK(t),e:v==="1"}}save();renderAll();if(v==="f"&&!toff)toast("<b>Frei</b> bis du's ausschaltest · gute Besserung")}});
  const m=monK(t);$("#h-kw").innerHTML=[0,1,2,3,4,5,6].map(i=>{const x=addDays(m,i),w=parse(x).getDay(),o=isOff(x),tag=o?'<i class="o">FREI</i>':w>=1&&w<=5?(earlyWeek(x)?'<i class="f">FRÜH</i>':'<i class="s">SPÄT</i>'):"<i>–</i>";
