@@ -634,6 +634,10 @@ function rNeb(t){const k=kSel,ro=k!==t,d=S.days[k]||{},ds=d.s||{},T=totals(k);
   +(S.supps.length?tile("s","Supplements",suppOpen?"▴":"▾",due.length&&sd===due.length?"Alles genommen":`${sd} / ${due.length} genommen`,pc(sd,due.length),1):"")
   +(suppOpen?`<div class="list">${S.supps.filter(sp=>due.includes(sp)||sp.every===0).map(sp=>`<button class="it${ds[sp.id]?" d":""}" data-ns="${sp.id}"><span class="ck${ds[sp.id]?" on":""}"></span><span class="t">${esc(sp.name)}<small>${sp.every===0?"bei Bedarf":sp.every>1?`alle ${sp.every} Tage`:esc(sp.hint||"täglich")}</small></span></button>`).join("")}</div>`:"");
  $$("[data-nb]").forEach(b=>b.onclick=()=>{buzz();const x=b.dataset.nb;if(x==="s"){suppOpen=!suppOpen;rNeb(t)}else if(ro)toast("Nur Ansicht · tippe auf <b>heute</b>");else if(x==="p")go("essen");else{day().w+=250;save();renderAll();toast("+250 ml <b>Wasser</b>")}});
+ /* Wasser lange drücken: Menge korrigieren */
+ const wb=$('[data-nb="w"]');if(wb&&!ro){const add=wb.onclick;let lp,long=false;const fix=()=>{if(long)return;long=true;clearTimeout(lp);waterSheet()};
+  wb.addEventListener("touchstart",()=>{long=false;lp=setTimeout(fix,600)},{passive:true});["touchend","touchmove","touchcancel"].forEach(e=>wb.addEventListener(e,()=>clearTimeout(lp),{passive:true}));
+  wb.addEventListener("contextmenu",e=>{e.preventDefault();fix()});wb.onclick=()=>{if(long){long=false;return}add()}}
  $$("[data-ns]").forEach(b=>b.onclick=()=>{buzz();if(ro)return toast("Nur Ansicht · tippe auf <b>heute</b>");const dd=day(),i=b.dataset.ns;dd.s[i]=!dd.s[i];save();renderAll();if(dd.s[i])toast(`+10 XP · <b>${esc(S.supps.find(x=>String(x.id)===i).name)}</b>`)});}
 
 /* ---------- TAGESKALENDER ---------- */
@@ -884,6 +888,7 @@ function sheet(ttl,html,btns){const sh=$("#sheet");sh.innerHTML=`<h4>${ttl}</h4>
 $("#ov").onclick=e=>{if(e.target.id==="ov")$("#ov").classList.remove("on")};
 
 /* ---------- actions ---------- */
+function waterSheet(){sheet("Wasser korrigieren",`<label>Heute getrunken (ml)</label><input id="f1" inputmode="numeric" value="${day().w}">`,[["Abbrechen"],["Speichern","p",()=>{const v=parseInt($("#f1").value);if(v>=0&&v<=10000){day().w=v;save();renderAll();toast("<b>Wasser</b> korrigiert")}}]])}
 const ACT={
  meal:()=>sheet("Mahlzeit eintragen",`<label>Was</label><input id="f1" placeholder="z. B. Hähnchen mit Reis"><label>Kalorien</label><input id="f2" inputmode="numeric" placeholder="650"><label>Protein (g)</label><input id="f3" inputmode="numeric" placeholder="45">`,
   [["Abbrechen"],["Eintragen","p",()=>{const nm={n:$("#f1").value.trim(),k:parseInt($("#f2").value)||0,p:parseInt($("#f3").value)||0};day().meals.push(nm);if(nm.n){S.myfoods=(S.myfoods||[]).filter(f=>f[0]!==nm.n);S.myfoods.unshift([nm.n,nm.k,nm.p]);S.myfoods=S.myfoods.slice(0,10)}save();renderAll();toast("<b>Eingetragen</b>")}]]),
