@@ -295,6 +295,19 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 .kw button.on{background:var(--c);border-color:var(--c);color:#04121a}.kw button.on b,.kw button.on i{color:#04121a}
 .kw button.td:not(.on){border-color:rgba(95,212,255,.5)}
 .dk{display:block;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px 14px}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px 16px 8px}
+.pl .pa{display:flex;justify-content:space-between;gap:10px;padding:12px 0;font-size:14px;color:var(--fg);border-bottom:1px solid var(--line)}.pl .pa span{color:var(--dim)}
+.pl .ph{font-size:13px;color:var(--dim);padding:14px 0 2px}.pl .ph.now{color:var(--c);font-weight:600}
+.pl .pr{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:9px 0;text-align:left;font-size:16px}
+.pl .pr+.pr{border-top:1px solid var(--line)}
+.pl .pr .t{flex:1;min-width:0}.pl .pr small{color:var(--dim);font-size:13px;white-space:nowrap}
+.pl .pr.d .t{color:var(--dim)}.pl .pr.am .t{color:var(--c);font-weight:600}.pl .pr.fz .t{color:var(--grn)}
+.nb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.nb .nt{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;text-align:left;font-size:15px}
+.nb .nt b{display:flex;justify-content:space-between;gap:8px;font-weight:500}.nb .nt b i{font-style:normal;font-size:13px;color:var(--c)}
+.nb .nt small{display:block;color:var(--dim);font-size:13px;margin-top:3px}
+.nb .nt u{display:block;height:4px;border-radius:2px;background:rgba(205,228,248,.12);margin-top:10px;overflow:hidden}.nb .nt u i{display:block;height:100%;border-radius:2px;background:var(--c)}
+.nb .w{grid-column:1/-1}.nb .list{grid-column:1/-1}
 .dk .bl{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);background:none;border-radius:0}
 .dk .bl:last-child{border-bottom:0}
 .dk .tc{font:600 12px var(--sans);color:var(--dim);padding-top:9px;border-right:2px solid var(--line);line-height:1.5}
@@ -336,9 +349,8 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
  </div>
  <h3>Tagesplan <span class="shsw" id="h-shsw"><button data-sh="1">Früh</button><button data-sh="0">Spät</button><button data-sh="f">Frei</button></span></h3>
  <div class="kw" id="h-kw"></div>
- <div class="dk" id="h-kal"></div>
- <h3>Heute erledigen <span id="h-cnt">0 / 0</span></h3>
- <div class="list" id="h-list"></div>
+ <div class="pl" id="h-kal"></div>
+ <div class="nb" id="h-neb"></div>
  <h3>Termine &amp; To-dos <button data-act="agadd">+ Neu</button></h3>
  <div class="list" id="h-agenda"></div>
 </section>
@@ -575,7 +587,7 @@ function score(k){const d=S.days[k]||{s:{}},T=totals(k);let due=0,done=0;
  if(isTrainDay(k)){due++;if(d.td)done++}
  if(k>="2026-12-16"){due++;if(d.rd)done++}
  due+=2;if(T.pr>=S.goals.prot)done++;if(T.w>=S.goals.water*1000)done++;
- if(k===today()?openTodos().length||doneOn(k):doneOn(k)){due++;if(doneOn(k))done++}
+ if(k<"2026-12-25"&&(k===today()?openTodos().length||doneOn(k):doneOn(k))){due++;if(doneOn(k))done++}
  return{due,done,r:due?done/due:0}}
 function protDays(p){return Math.max(0,(Date.now()-new Date(p.since).getTime())/864e5)}
 function stats(){const t=today();let run=0,best=0,perfect=0,xp=0,trains=0,xpToday=0;
@@ -611,30 +623,15 @@ function rHeute(){const t=today(),d=day(t),n=dayNum(),st=stats(),sc=score(t),now
  $("#h-xpt").textContent=`Level ${st.lvl} · ${st.xp} / ${hi} XP`;$("#h-xpd").textContent=`+${st.xpToday} XP heute`;
  $("#st1").textContent=st.streak;$("#st2").textContent=st.perfect;$("#st3").textContent=st.trains;
  $("#st1s").textContent=`Streak · Ziel ${nextMs(st.streak)}`;
- // list
- const L=[];
- const sd=S.supps.filter(sp=>suppDue(sp,t)||d.s[sp.id]),sdn=sd.filter(sp=>d.s[sp.id]).length,sdue=S.supps.filter(sp=>suppDue(sp,t)).length;
- if(sd.length)L.push({on:sdn>=sdue&&sdue>0,t:"Supplements",sub:sdn>=sdue?"alle genommen":sd.filter(sp=>!d.s[sp.id]).map(sp=>sp.name).join(", "),xp:10*sdue,cnt:`${sdn}/${sdue}`,supp:true});
- if(isTrainDay(t)||d.lbl){const p=PLAN[sessionType(t)];L.push({on:d.td,t:"Training · "+(d.lbl||p.name),sub:`${p.ex.length} Übungen · ca. 60 min`,xp:60,go:"training"})}
- if(gymP(t))L.push({on:!!d.lp,t:"Liegestütze · 4 Sätze",sub:"Bei Oma statt Gym · ca. 10 min",xp:20,lp:true});
- if(isSaunaDay(t))L.push({on:!!d.sa,t:"Sauna · ca. 21 Uhr",sub:isTrainDay(t)?"Erst Gym, dann Sauna · 2–3 Gänge":"2–3 Gänge · viel trinken",xp:50,sauna:true});
- L.push({on:T.w>=S.goals.water*1000,t:`${S.goals.water} L Wasser`,sub:`${(T.w/1000).toFixed(2).replace(/0$/,"").replace(".",",")} / ${S.goals.water} L`,xp:15,water:true});
- L.push({on:!!d.rd,t:"10 Seiten lesen",sub:d.rd?"Gelesen. Stark.":"ca. 10 Minuten · statt Handy",xp:15,read:true});
- L.push({on:T.pr>=S.goals.prot,t:`${S.goals.prot} g Protein`,sub:`${T.pr} / ${S.goals.prot} g`,xp:20,go:"essen"});
- const ot=openTodos(),dn=doneOn(t);
- if(ot.length||dn){const f=ot[0];L.push({on:dn>0,t:dn?`Business · ${dn} erledigt`:`Business · ${f.t.t}`,sub:dn?"Stark. Weiter so.":f.p.name,xp:20,go:"business"})}
- $("#h-cnt").textContent=`${sc.done} / ${sc.due}`;
- const H=$("#h-list");H.innerHTML="";
- L.forEach(it=>{const b=document.createElement("button");b.className="it"+(it.on?" d":"");
-  b.innerHTML=`<span class="ck${it.on?" on":""}"></span><span class="t">${esc(it.t)}${it.sub?`<small>${esc(it.sub)}</small>`:""}</span>${it.supp?`<span class="x">${it.cnt} ${suppOpen?"▴":"▾"}</span>`:it.water?`<span class="x" style="padding:7px 12px" data-w="1">+250 ml</span>`:`<span class="x${it.on?" g":""}">+${it.xp}</span>`}`;
-  b.onclick=e=>{buzz();if(it.supp){suppOpen=!suppOpen;rHeute();return}if(it.water){day().w+=250;save();renderAll();toast(`+250 ml <b>Wasser</b>`);return}
-   if(it.read){const dd=day();dd.rd=!dd.rd;save();renderAll();if(dd.rd)toast(`+15 XP · <b>Gelesen</b> 📖`);return}
-   if(it.lp){const dd=day();dd.lp=!dd.lp;save();renderAll();if(dd.lp)toast(`+20 XP · <b>Liegestütze</b> 💪`);return}
-   if(it.sauna){const dd=day();dd.sa=!dd.sa;save();renderAll();if(dd.sa)toast(`+50 XP · <b>Sauna</b> 🔥`);return}
-   if(it.go){go(it.go);return}};H.appendChild(b);
-  if(it.supp&&suppOpen)S.supps.filter(sp=>suppDue(sp,t)||d.s[sp.id]||sp.every===0).forEach(sp=>{const c=document.createElement("button");c.className="it"+(d.s[sp.id]?" d":"");c.style.paddingLeft="56px";c.style.background="rgba(255,255,255,.02)";
-   c.innerHTML=`<span class="ck${d.s[sp.id]?" on":""}" style="width:22px;height:22px"></span><span class="t" style="font-size:15px">${esc(sp.name)}<small>${sp.every===0?"bei Bedarf":sp.every>1?`alle ${sp.every} Tage`:(sp.hint||"täglich")}</small></span><span class="x${d.s[sp.id]?" g":""}">+10</span>`;
-   c.onclick=()=>{buzz();d.s[sp.id]=!d.s[sp.id];save();renderAll();if(d.s[sp.id])toast(`+10 XP · <b>${esc(sp.name)}</b>`)};H.appendChild(c)})});
+ // nebenbei
+ const due=S.supps.filter(sp=>suppDue(sp,t)||d.s[sp.id]),sd=due.filter(sp=>d.s[sp.id]).length,wg=S.goals.water*1000,pc=(a,b)=>Math.min(100,Math.round(100*a/(b||1)));
+ const tile=(id,n,x,sub,p,w)=>`<button class="nt${w?" w":""}" data-nb="${id}"><b>${n}<i>${x}</i></b><small>${sub}</small><u><i style="width:${p}%"></i></u></button>`;
+ $("#h-neb").innerHTML=tile("w","Wasser",T.w>=wg?"✓":"+250 ml",`${(T.w/1000).toFixed(2).replace(/0$/,"").replace(".",",")} / ${S.goals.water} L`,pc(T.w,wg))
+  +tile("p","Protein",T.pr>=S.goals.prot?"✓":"+",`${T.pr} / ${S.goals.prot} g`,pc(T.pr,S.goals.prot))
+  +(S.supps.length?tile("s","Supplements",suppOpen?"▴":"▾",due.length&&sd===due.length?"Alles genommen":`${sd} / ${due.length} genommen`,pc(sd,due.length),1):"")
+  +(suppOpen?`<div class="list">${S.supps.filter(sp=>due.includes(sp)||sp.every===0).map(sp=>`<button class="it${d.s[sp.id]?" d":""}" data-ns="${sp.id}"><span class="ck${d.s[sp.id]?" on":""}"></span><span class="t">${esc(sp.name)}<small>${sp.every===0?"bei Bedarf":sp.every>1?`alle ${sp.every} Tage`:esc(sp.hint||"täglich")}</small></span></button>`).join("")}</div>`:"");
+ $$("[data-nb]").forEach(b=>b.onclick=()=>{buzz();const x=b.dataset.nb;if(x==="p")go("essen");else if(x==="s"){suppOpen=!suppOpen;rHeute()}else{day().w+=250;save();renderAll();toast("+250 ml <b>Wasser</b>")}});
+ $$("[data-ns]").forEach(b=>b.onclick=()=>{buzz();const dd=day(),i=b.dataset.ns;dd.s[i]=!dd.s[i];save();renderAll();if(dd.s[i])toast(`+10 XP · <b>${esc(S.supps.find(x=>String(x.id)===i).name)}</b>`)});
  rAgenda(t);rKal(t)}
 
 /* ---------- TAGESKALENDER ---------- */
@@ -649,11 +646,11 @@ function rKal(t){if(!kSel||monK(kSel)!==monK(t))kSel=t;const k=kSel,d=S.days[k]|
  const m=monK(t);$("#h-kw").innerHTML=[0,1,2,3,4,5,6].map(i=>{const x=addDays(m,i),w=parse(x).getDay(),o=isOff(x),tag=o?'<i class="o">FREI</i>':w>=1&&w<=5?(earlyWeek(x)?'<i class="f">FRÜH</i>':'<i class="s">SPÄT</i>'):"<i>–</i>";
   return`<button data-kd="${x}" class="${x===k?"on":""}${x===t?" td":""}">${WD[w]}<b>${parse(x).getDate()}</b>${tag}</button>`}).join("");
  $$("[data-kd]").forEach(b=>b.onclick=()=>{buzz();kSel=b.dataset.kd;rKal(t)});
- const B=[{n:"Vorm.",r:"06–12",e:[]},{n:"Nachm.",r:"12–17:30",e:[]},{n:"Abend",r:"ab 17:30",e:[]}];
+ const AD=[],B=[{n:"Vormittag",r:"06–12",e:[]},{n:"Nachmittag",r:"12–17:30",e:[]},{n:"Abend",r:"ab 17:30",e:[]}];
  if(work){if(er)B[0].sh=1,B[0].e.push({c:"am",t:"Amazon · Frühschicht",m:"06:45–15:05"});
   else{B[1].sh=B[2].sh=1;B[1].e.push({c:"am",t:"Amazon · Spätschicht",m:"ab 15:05"});B[2].e.push({c:"am",t:"Amazon · Spätschicht",m:"bis 23:25"})}}
  const blk=tm=>!tm?-1:tm<"12:00"?0:tm<"17:30"?1:2;
- (CAL||[]).filter(a=>a.d===k).forEach(a=>{const i=blk(a.time),ev={c:"ap",t:esc(a.t),m:a.time||"ganztägig"};if(i>=0)B[i].e.unshift(ev);else(B.find(b=>!b.sh)||B[0]).e.unshift(ev)});
+ (CAL||[]).filter(a=>a.d===k).forEach(a=>{const i=blk(a.time),ev={c:"ap",t:esc(a.t),m:a.time||"ganztägig"};if(i>=0)B[i].e.unshift(ev);else AD.push(ev)});
  S.agenda.filter(a=>a.d===k).sort((a,b)=>(a.time||"").localeCompare(b.time||"")).forEach(a=>{const i=blk(a.time);const ev={c:"tm",t:esc(a.t),m:a.time||"",ok:!!a.done,ag:a.id};if(i>=0)B[i].e.push(ev);else(B.find(b=>!b.sh)||B[0]).e.push(ev)});
  const fre=B.filter(b=>!b.sh),fx=fre.filter(b=>!b.e.length).pop()||fre[fre.length-1]||B[2];fx.fr=1;
  const put=fre.filter(b=>b!==fx),tg=i=>put[i]||put[0]||fx;
@@ -661,18 +658,21 @@ function rKal(t){if(!kSel||monK(kSel)!==monK(t))kSel=t;const k=kSel,d=S.days[k]|
  tg(put.length-1).e.push({c:"rd",t:"10 Seiten lesen",m:"10 min",ok:!!d.rd,rd:k===t});
  if(gymP(k))tg(put.length-1).e.unshift({c:"gy",t:"Liegestütze",m:"4 Sätze",ok:!!d.lp,lp:k===t});
  if(isSaunaDay(k))(B[2].sh?fx:B[2]).e.push({c:"sa",t:"Sauna",m:"ca. 21 Uhr",ok:!!d.sa,sa:k===t});
- fx.e.push(off?{c:"fz",t:"Frei · erholen",m:"bis auf Weiteres"}:{c:"fz",t:"Frei für Spontanes",m:"Freunde · raus"});
- $("#h-kal").innerHTML=B.map(b=>`<div class="bl${b.sh?" sh":""}${b.fr&&!b.sh?" fr":""}"><div class="tc">${b.n}<span>${b.r}</span></div><div>${b.e.map(e=>`<button class="ev ${e.c}${e.ok?" ok":""}"${e.ag?` data-kag="${e.ag}"`:""}${e.go?' data-kgo="1"':""}${e.rd?' data-krd="1"':""}${e.sa?' data-ksa="1"':""}${e.lp?' data-klp="1"':""}>${e.t}<small>${e.m}</small></button>`).join("")}</div></div>`).join("");
- $$("[data-kag]").forEach(b=>b.onclick=()=>{buzz();agSheet(S.agenda.find(x=>x.id===b.dataset.kag))});
- $$("[data-kgo]").forEach(b=>b.onclick=()=>{buzz();go("training")});
- $$("[data-klp]").forEach(b=>b.onclick=()=>{buzz();const dd=day(t);dd.lp=!dd.lp;save();renderAll()});
- $$("[data-ksa]").forEach(b=>b.onclick=()=>{buzz();const dd=day(t);dd.sa=!dd.sa;save();renderAll();if(dd.sa)toast(`+50 XP · <b>Sauna</b> 🔥`)});
- $$("[data-krd]").forEach(b=>b.onclick=()=>{buzz();const dd=day(t);dd.rd=!dd.rd;save();renderAll()})}
+ fx.e.push({c:"fz",t:off?"Frei":"Frei für Spontanes",m:""});
+ const hr=new Date().getHours()+new Date().getMinutes()/60,nw=k===t?(hr<12?0:hr<17.5?1:2):-1;
+ const kind=e=>e.ag?"ag":e.go?"go":e.rd!==undefined?"rd":e.sa!==undefined?"sa":e.lp!==undefined?"lp":"";
+ $("#h-kal").innerHTML=AD.map(e=>`<div class="pa">${e.t}<span>${e.m}</span></div>`).join("")+B.map((b,i)=>b.e.length?`<div class="ph${i===nw?" now":""}">${b.n}${i===nw?" · jetzt":""}</div>`+b.e.map(e=>{const q=kind(e);return`<button class="pr ${e.c}${e.ok?" d":""}"${q?` data-pk="${q}"${e.ag?` data-id="${e.ag}"`:""}`:""}>${q?`<span class="ck${e.ok?" on":""}"></span>`:""}<span class="t">${e.t}</span><small>${e.m}</small></button>`}).join(""):"").join("");
+ const flip=(f,x,n)=>{const dd=day(t);dd[f]=!dd[f];save();renderAll();if(dd[f])toast(`+${x} XP · <b>${n}</b>`)};
+ $$("[data-pk]").forEach(b=>{const q=b.dataset.pk,a=q==="ag"&&S.agenda.find(x=>x.id===b.dataset.id);let lp,long=false;
+  if(a){b.addEventListener("touchstart",()=>{long=false;lp=setTimeout(()=>{long=true;agSheet(a)},600)},{passive:true});["touchend","touchmove"].forEach(e=>b.addEventListener(e,()=>clearTimeout(lp),{passive:true}));b.addEventListener("contextmenu",e=>{e.preventDefault();agSheet(a)})}
+  b.onclick=()=>{if(long)return;buzz();if(q==="go")return go("training");if(k!==t)return a?agSheet(a):0;
+   if(a){a.done=a.done?null:t;save();renderAll();if(a.done)toast("+10 XP · <b>Erledigt</b>")}
+   else if(q==="rd")flip("rd",15,"Gelesen");else if(q==="sa")flip("sa",50,"Sauna");else flip("lp",20,"Liegestütze")}})}
 /* ---------- AGENDA ---------- */
-function rAgenda(t){const A=S.agenda.filter(a=>a.d===t||(a.d<t&&!a.done)||(a.done===t)).sort((a,b)=>(a.d<t?-1:0)-(b.d<t?-1:0)||(a.time||"99").localeCompare(b.time||"99")),
+function rAgenda(t){const A=S.agenda.filter(a=>a.d<t&&(!a.done||a.done===t)).sort((a,b)=>(a.d<t?-1:0)-(b.d<t?-1:0)||(a.time||"99").localeCompare(b.time||"99")),
   up=S.agenda.filter(a=>a.d>t&&!a.done).sort((a,b)=>a.d.localeCompare(b.d)||(a.time||"").localeCompare(b.time||"")).slice(0,3);
  const L=$("#h-agenda");
- L.innerHTML=(A.length?A.map(a=>`<button class="it${a.done?" d":""}" data-ag="${a.id}"><span class="ck${a.done?" on":""}"></span><span class="tm${a.d<t?" o":""}">${a.d<t?"offen":a.time||"·"}</span><span class="t">${esc(a.t)}${a.d<t?`<small>seit ${fmtD(a.d)}</small>`:""}</span></button>`).join(""):empty("Heute nichts eingetragen"))
+ L.innerHTML=(A.length?A.map(a=>`<button class="it${a.done?" d":""}" data-ag="${a.id}"><span class="ck${a.done?" on":""}"></span><span class="tm${a.d<t?" o":""}">${a.d<t?"offen":a.time||"·"}</span><span class="t">${esc(a.t)}${a.d<t?`<small>seit ${fmtD(a.d)}</small>`:""}</span></button>`).join(""):(up.length?"":empty("Nichts offen")))
   +up.map(a=>`<button class="it" data-ag="${a.id}" style="opacity:.6"><span class="ck"></span><span class="tm">${WD[parse(a.d).getDay()]} ${a.time||""}</span><span class="t">${esc(a.t)}<small>${fmtD(a.d)}</small></span></button>`).join("");
  $$("[data-ag]").forEach(b=>{let lpt,long=false;const a=S.agenda.find(x=>x.id===b.dataset.ag);
   b.addEventListener("touchstart",()=>{long=false;lpt=setTimeout(()=>{long=true;agSheet(a)},600)},{passive:true});
