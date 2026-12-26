@@ -563,7 +563,7 @@ const planTrain=k=>!!(S.days[k]&&S.days[k].x)||GEVE.includes(k)||(!gymP(k)&&S.tr
 const isTrainDay=k=>k<today()&&S.days[k]&&S.days[k].cfg?!!S.days[k].cfg.tr||!!S.days[k].x:planTrain(k);
 const saunaT=k=>{const w=parse(k).getDay();return w>=1&&w<=5&&!isOff(k)&&!earlyWeek(k)?"vor der Schicht":"ca. 21 Uhr"};
 const isSaunaDay=k=>!gymP(k)&&(S.saunaDays||[5,6]).includes(parse(k).getDay());
-function sessionType(k){let n=0;for(let d=S.start;d<k;d=addDays(d,1))if(S.days[d]&&S.days[d].td)n++;return ORDER[n%4]}
+function sessionType(k){const x=S.days[k];if(x&&x.tt&&PLAN[x.tt])return x.tt;let n=0;for(let d=S.start;d<k;d=addDays(d,1))if(S.days[d]&&S.days[d].td)n++;return ORDER[n%4]}
 function nextTrain(k){for(let i=1;i<9;i++){const d=addDays(k,i);if(isTrainDay(d))return d}return null}
 function lastWeight(name,before){let w=null;for(const d of Object.keys(S.days).sort()){if(d>=before)break;const v=S.days[d].wt&&S.days[d].wt[name];if(v)w=v}return w}
 
@@ -710,7 +710,7 @@ const FDB=[["leberkässemmel|leberkassemmel",285,11,180],["eistee|eistea",30,0,3
 ["pizza",250,11,350],["döner|kebab",215,12,400],["burger",250,13,200],["dürüm|wrap",220,11,350],["salat",20,1.5,150],["gemüse|brokkoli|paprika|gurke|tomate",25,1.8,100],["avocado",160,2,150],["bohne|linse|kichererbse",120,8,150],["tofu",120,13,100],
 ["cola|fanta|sprite|limo",42,0,330],["saft",45,.5,250],["energy|red bull|redbull|monster",45,0,250],["bier",43,.5,500],["kaffee",2,.1,200]];
 const norm=x=>x.toLowerCase().replace(/ß/g,"ss");
-function parseFood(txt){return txt.split(/(?<!\d),|,(?!\d)|\+|\bund\b|\bmit\b|\n/i).map(x=>x.trim()).filter(Boolean).map(part=>{
+function parseFood(txt){txt=txt.replace(/\b(\d)\s*\/\s*(\d)\b/g,(m,a,b)=>+b?String(Math.round(100*a/b)/100):m).replace(/½/g,"0.5").replace(/(\d)\s*[x×]\s+/gi,"$1 ");return txt.split(/(?<!\d),|,(?!\d)|\+|\bund\b|\bmit\b|\n/i).map(x=>x.trim()).filter(Boolean).map(part=>{
  let g=null,n=1,m;const p=norm(part);
  if(m=p.match(/(\d+[.,]?\d*)\s*(kg|g|gr|gramm|ml|l)\b/)){g=parseFloat(m[1].replace(",","."));if(/^(kg|l)$/.test(m[2]))g*=1000}
  else if(m=p.match(/^(\d+[.,]?\d*)|\b(ein|eine|einen|zwei|drei|vier|fünf|halbe?)\b/)){n=m[1]?parseFloat(m[1].replace(",",".")):{ein:1,eine:1,einen:1,zwei:2,drei:3,vier:4,"fünf":5,halb:.5,halbe:.5}[m[2]]||1}
@@ -767,7 +767,7 @@ function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel||tDay!==t&&tSe
  else{const p=PLAN[sessionType(t)],dc=p.ex.filter((_,i)=>d.t[i]).length;$("#t-name").textContent=p.name;$("#t-cnt").textContent=`${dc} / ${p.ex.length}`;
   L.innerHTML=p.ex.map((e,i)=>{const lw=lastWeight(e[0],t);return`<div class="ex"><button class="ck${d.t[i]?" on":""}" data-ex="${i}"></button><div class="t">${e[0]}<small>${e[1]}${lw?` · zuletzt ${esc(lw)} kg`:""}</small></div><input inputmode="decimal" placeholder="${/ s$/.test(e[1])?"s":"kg"}" data-wt="${esc(e[0])}" value="${esc((d.wt||{})[e[0]]||"")}"></div>`}).join("");
   B.innerHTML=`<div class="btnrow">${d.td?`<button class="btn" data-act="trainundo">Erledigt ✓ · rückgängig</button>`:`<button class="btn p" data-act="traindone">Einheit abschließen · +60 XP</button>${d.x?`<button class="btn" data-act="trainskip" style="flex:.6">Doch nicht</button>`:""}`}</div>`;
-  $$("[data-ex]").forEach(c=>c.onclick=()=>{buzz();d.t[c.dataset.ex]=!d.t[c.dataset.ex];save();rTraining()});
+  $$("[data-ex]").forEach(c=>c.onclick=()=>{buzz();const ty=sessionType(t);d.t[c.dataset.ex]=!d.t[c.dataset.ex];if(d.td||Object.values(d.t).some(Boolean))d.tt=ty;else delete d.tt;save();rTraining()});
   $$("[data-wt]").forEach(inp=>inp.onchange=()=>{d.wt=d.wt||{};d.wt[inp.dataset.wt]=inp.value.replace(",",".");save()})}
  const SA=$("#t-sa");if(isSaunaDay(tSel)){const sd=S.days[tSel]||{},it=tSel===t;
   SA.innerHTML=`<h3>Sauna 🔥 <span>${sd.sa?"erledigt ✓":it?"heute":"geplant"}</span></h3><div class="list"><div class="it"><span class="ck${sd.sa?" on":""}"></span><span class="t">2–3 Gänge · ${saunaT(tSel)}<small>${isTrainDay(tSel)?"Erst Gym, dann Sauna · viel trinken":"Viel trinken"}</small></span></div></div>${it?`<div class="btnrow">${sd.sa?`<button class="btn" data-tsa="1">Erledigt ✓ · rückgängig</button>`:`<button class="btn p" data-tsa="1">Sauna abschließen · +50 XP</button>`}</div>`:""}`;
@@ -913,8 +913,12 @@ db.addEventListener("touchstart",()=>{lp=setTimeout(()=>{buzz();openPriv()},700)
 db.addEventListener("contextmenu",e=>{e.preventDefault();openPriv()});
 
 /* ---------- sheet ---------- */
+/* öffnet sich ein Fenster beim Halten, darf das Loslassen nichts darin antippen */
+let finger=false,skipClick=false;
+document.addEventListener("touchstart",()=>{finger=true;skipClick=false},{passive:true,capture:true});["touchend","touchcancel"].forEach(e=>document.addEventListener(e,()=>{finger=false},{passive:true,capture:true}));
+document.addEventListener("click",e=>{if(skipClick){skipClick=false;e.stopPropagation();e.preventDefault()}},true);
 function sheet(ttl,html,btns){const sh=$("#sheet");sh.innerHTML=`<h4>${ttl}</h4>${html}<div class="btnrow" style="margin-top:20px">${btns.map((b,i)=>`<button class="btn ${b[1]||""}" data-b="${i}">${b[0]}</button>`).join("")}</div>`;
- $("#ov").classList.add("on");btns.forEach((b,i)=>sh.querySelector(`[data-b="${i}"]`).onclick=()=>{if(b[2]&&b[2]()===false)return;$("#ov").classList.remove("on")});
+ if(finger)skipClick=true;$("#ov").classList.add("on");btns.forEach((b,i)=>sh.querySelector(`[data-b="${i}"]`).onclick=()=>{if(b[2]&&b[2]()===false)return;$("#ov").classList.remove("on")});
  const f=sh.querySelector("input");f&&setTimeout(()=>f.focus(),80);return false}
 $("#ov").onclick=e=>{if(e.target.id!=="ov")return;$("#ov").classList.remove("on");if(cur==="welt"&&tvPaused){tvPaused=false;showTV()}};
 
@@ -926,7 +930,7 @@ const ACT={
  w250:()=>{day(eD()).w+=250;save();renderAll();toast("+250 ml <b>Wasser</b>")},
  w500:()=>{day(eD()).w+=500;save();renderAll();toast("+500 ml <b>Wasser</b>")},
  kg:()=>sheet("Gewicht",`<label>Kilogramm heute</label><input id="f1" inputmode="decimal" placeholder="80,0">`,[["Abbrechen"],["Speichern","p",()=>{const v=pn($("#f1").value);if(!(v>20&&v<400)){toast("Gewicht prüfen");return false}{S.kg[today()]=v;save();renderAll()}}]]),
- traindone:()=>{day().td=true;save();renderAll();toast("+60 XP · <b>Einheit erledigt</b>")},
+ traindone:()=>{day().tt=sessionType(today());day().td=true;save();renderAll();toast("+60 XP · <b>Einheit erledigt</b>")},
  trainundo:()=>{day().td=false;save();renderAll()},
  trainskip:()=>{delete day().x;save();renderAll()},
  trainanyway:()=>{day().x=true;save();renderAll()},
@@ -944,7 +948,7 @@ const R={heute:rHeute,training:rTraining,essen:rEssen,business:rBusiness,cash:rC
 let cur="heute";
 const NAVOF={essen:"training",cash:"business"};
 function go(v){if(v!=="welt")clearTimeout(tvT);cur=v;$$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===(NAVOF[v]||v)));window.scrollTo(0,0);R[v]()}
-$$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+$$("#nav button").forEach(b=>b.onclick=()=>{kSel=tSel=eK=null;go(b.dataset.v)});
 function renderAll(){rHeute();if(cur!=="heute"&&cur!=="welt")R[cur]()}
 
 /* ================= WELT ================= */
@@ -998,12 +1002,12 @@ function readNews(x){if(!x.text||!x.text.length){window.open(x.url,"_blank","noo
  sheet(esc(x.title),`${x.img?`<img src="${esc(x.img)}" alt="" style="width:100%;border-radius:14px;margin:8px 0 12px;display:block">`:""}<div style="font-size:12px;color:var(--c);font-weight:600;margin-bottom:8px">${esc(x.top||"")}${x.at?" · "+ago(x.at):""}</div><div style="background:rgba(95,212,255,.07);border:1px solid rgba(95,212,255,.18);border-radius:14px;padding:12px 14px;margin-bottom:14px"><div style="font-size:11px;font-weight:700;color:var(--c);letter-spacing:.06em;margin-bottom:6px">DAS WICHTIGSTE</div>${x.text.slice(0,3).map(p=>`<div style="font-size:14px;line-height:1.45;margin-top:6px">• ${esc((p.match(/^.*?[.!?](?=\s|$)/)||[p])[0])}</div>`).join("")}</div>${x.text.map(p=>`<p style="font-size:15px;line-height:1.55;color:#d6e0e6;margin:0 0 12px">${esc(p)}</p>`).join("")}<div style="font-size:11px;color:var(--dim)">Quelle: ${esc(x.src||"")}</div>`,[["Ganzer Artikel","",()=>{window.open(x.url,"_blank","noopener");tvPaused=false;showTV()}],["Schließen","p",()=>{tvPaused=false;showTV()}]])}
 function step(d){const bx=$("#l3 .box");if(bx){bx.classList.add("out");setTimeout(()=>{di+=d;showTV()},300)}else{di+=d;showTV()}}
 function nsRow(x,id){return`<button class="ns" data-nw="${id}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:""}<div><em>${esc(x.top||x.src||"")}</em><b>${esc(x.title)}</b><small>${esc(x.src||"")}${x.at?" · "+ago(x.at):""}</small></div></button>`}
-let NW=[];
+let NW=[],wAt=null;
 function rWelt(){const W=WD2||{},B=$("#w-body");
  $("#w-upd").textContent=W.at?`Briefing · ${WD[new Date(W.at).getDay()]} ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr`:"Noch keine Daten";$("#w-age").textContent=W.at?"Stand "+ago(W.at):"—";
  $("#w-src").textContent="Quellen: tagesschau.de, heise online, clever-tanken.de, CoinGecko, Yahoo Finance, Stooq, alternative.me · Erde: NASA · Nur Info, keine Anlageberatung.";
  const key=x=>(x.title||"").toLowerCase().slice(0,40),seen=new Set(),take=(l,n)=>(l||[]).filter(x=>x&&x.title&&!seen.has(key(x))&&seen.add(key(x))).slice(0,n);
- deck=[...take(W.news,2),...take(W.intl,1),...take(W.wirtschaft,1),...take(W.tech,1)];di=Math.min(di,deck.length);tvPaused=false;NW=[];
+ deck=[...take(W.news,2),...take(W.intl,1),...take(W.wirtschaft,1),...take(W.tech,1)];if(W.at!==wAt){wAt=W.at;di=0}di=Math.min(di,deck.length);tvPaused=false;NW=[];
  const sec=(t,l)=>{if(!l.length)return"";const s=NW.length;NW.push(...l);return`<h3>${t}</h3><div class="list">${l.map((x,i)=>nsRow(x,s+i)).join("")}</div>`};
  const tile=(n,p,c,sp)=>`<div class="mt"><small>${esc(n)}</small><b>${p}</b>${pct(c)}${sp?spark(sp,(c||0)>=0).replace('width="70"','width="110"').replace('viewBox="0 0 70 24"','viewBox="0 0 70 24" preserveAspectRatio="none"'):""}</div>`;
  let m="";(W.crypto||[]).forEach(c=>m+=tile(c.name,eur(c.price),c.chg,c.spark));
