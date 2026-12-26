@@ -166,7 +166,7 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
 .m{flex:none;width:72px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 0;text-align:center;font-size:11px;color:var(--dim)}
 .m b{display:block;font:600 20px var(--sans);color:#46525b;margin-bottom:2px}
 .m.done{border-color:rgba(95,212,255,.4);background:rgba(95,212,255,.08)}.m.done b{color:var(--c)}
-.m.next{border-color:rgba(255,181,71,.4)}.m.next b{color:var(--amb)}
+.m.nxt{border-color:rgba(255,181,71,.4)}.m.nxt b{color:var(--amb)}
 /* nav */
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:rgba(5,8,11,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);z-index:25;pointer-events:none}
 .nav{position:fixed;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom);background:#0a0e12;border-top:.5px solid rgba(255,255,255,.12);display:flex;justify-content:space-around;align-items:center;z-index:20}
@@ -322,6 +322,9 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 .dk .ev.gy{border-left-color:var(--amb)}.dk .ev.rd{border-left-color:#b48cff}.dk .ev.tm{border-left-color:var(--fg)}
 .dk .ev.ok{opacity:.45;text-decoration:line-through}
 .dk .ev.fz{background:none;border:1px dashed rgba(78,240,160,.4);border-left:3px solid var(--grn);color:var(--grn)}
+.st{min-width:0}.st b{overflow-wrap:anywhere}
+.kwn{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dim);margin-bottom:6px}.kwn button{font-size:14px;font-weight:600;color:var(--c);padding:8px 10px}
+.fuel td:first-child{padding-left:16px!important}.fuel td:last-child{padding-right:16px}.fuel tr:first-child td{padding-top:12px}.fuel tr:last-child td{padding-bottom:12px!important}
 .shsw{display:flex;background:var(--card2);border-radius:12px;padding:3px;font-size:12px}
 .shsw button{padding:5px 10px;border-radius:9px;color:var(--dim)}
 .shsw button.on{background:var(--c);color:#04121a;font-weight:600}
@@ -348,6 +351,7 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
   <div class="st"><b id="st3">0</b><small>Trainings</small></div>
  </div>
  <h3>Tagesplan <span class="shsw" id="h-shsw"><button data-sh="1">Früh</button><button data-sh="0">Spät</button><button data-sh="f">Frei</button></span></h3>
+ <div class="kwn" id="h-wn"></div>
  <div class="kw" id="h-kw"></div>
  <div class="pl" id="h-kal"></div>
  <div class="nb" id="h-neb"></div>
@@ -376,6 +380,7 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 <section class="view" id="v-essen">
  <h2>Körper</h2>
  <div class="sw"><button data-go="training">Training</button><button class="on" data-go="essen">Essen</button></div>
+ <div class="dchips" id="e-day" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"></div>
  <div class="sub" id="e-sub" style="margin-top:10px">—</div>
  <div class="rings" id="e-rings"></div>
  <div class="btnrow"><button class="btn p" data-act="meal">+ Mahlzeit</button><button class="btn" data-act="w250">+ 250 ml</button><button class="btn" data-act="w500">+ 500 ml</button></div>
@@ -407,12 +412,14 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 <section class="view" id="v-cash">
  <h2>Business</h2>
  <div class="sw"><button data-go="business">Projekte</button><button class="on" data-go="cash">Cash</button></div>
- <div class="hero" style="margin-top:14px"><div class="k">KONTOSTAND</div><div style="font:200 52px/1 var(--disp);margin-top:8px;position:relative;z-index:1;font-variant-numeric:tabular-nums" id="c-left">0 €</div><div id="c-sub" style="font-size:13px;margin-top:10px;position:relative;z-index:1"></div></div>
+ <h3>Konten <span>antippen = Stand setzen</span></h3>
+ <div class="stats" id="c-acc" style="margin-top:0"></div>
+ <div id="c-sub" style="font-size:13px;margin:12px 4px 0"></div>
+ <div id="c-pay"></div>
  <h3><span id="c-mon" style="font:inherit;color:inherit">Dieser Monat</span></h3>
  <div class="stats" id="c-stats" style="margin-top:0"></div>
  <details class="fold"><summary>Business-Umsatz <span id="c-bsum"></span></summary><div class="list" id="c-biz"></div></details>
  <details class="fold"><summary>Fixkosten <span id="c-fsum"></span></summary><div class="list" id="c-fix"></div><div class="btnrow"><button class="btn" data-act="cfix">+ Fixkosten / Lohn</button></div></details>
- <details class="fold"><summary>Konten <span>Stand setzen</span></summary><div class="stats" id="c-acc"></div></details>
  <details class="fold"><summary>Alle Einträge <span>Tippen zum Löschen</span></summary><div class="list" id="c-list"></div></details>
  <button class="fab" data-act="cadd" aria-label="Eintragen">+</button>
 </section>
@@ -422,7 +429,7 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
  <div class="top"><div><h2>Welt</h2><div class="sub" id="w-upd">—</div></div></div>
  <div id="tv">
   <div id="globe"><div class="msg" id="g-msg">Erde wird geladen …</div></div>
-  <div class="tv-top"><span class="live">Live</span><span id="tv-cnt"></span></div>
+  <div class="tv-top"><span class="live" id="w-age">—</span><span id="tv-cnt"></span></div>
  </div>
  <div class="l3" id="l3"></div>
  <div id="w-body"></div>
@@ -434,23 +441,22 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
  <h2>Ich</h2>
  <div class="sub" id="y-sub">—</div>
  <div class="hero" style="margin-top:16px"><div class="k" id="y-lvl">LEVEL 1</div><div style="font:700 26px var(--disp);margin:6px 0 14px;position:relative;z-index:1" id="y-title">Rekrut</div><div class="bar"><i id="y-xpb" style="width:0"></i></div><div class="xpl"><span id="y-xpt">—</span><span id="y-xpn">—</span></div></div>
- <h3>Meilensteine <span>Streak</span></h3>
+ <h3>Meilensteine <span id="y-best">Streak</span></h3>
  <div class="ms" id="y-ms"></div>
- <h3>Statistik</h3>
- <div class="list" id="y-stats"></div>
  <h3>Ziele <span>Tippen zum Ändern</span></h3>
  <div class="list" id="y-goals"></div>
  <h3>Supplements <button data-act="suppadd">+ Neu</button></h3>
  <div class="list" id="y-supps"></div>
  <h3>Mehr</h3>
  <div class="list">
+  <button class="kv" data-act="sync" id="y-sync" style="display:none"></button>
   <button class="kv" data-act="priv"><span style="color:var(--fg)">Protokolle</span><span>›</span></button>
   <button class="kv" data-act="export"><span style="color:var(--fg)">Backup exportieren</span><span>›</span></button>
   <button class="kv" data-act="import"><span style="color:var(--fg)">Backup importieren</span><span>›</span></button>
   <button class="kv" data-act="reset"><span style="color:var(--red)">Alles zurücksetzen</span><span>›</span></button>
  </div>
  <input type="file" id="imp" accept="application/json" style="display:none">
- <p class="note">Alles wird nur auf diesem Gerät gespeichert. Mach ab und zu ein Backup.</p>
+ <p class="note">Ohne Sync liegt alles nur auf diesem Gerät. Mach ab und zu ein Backup.</p>
 </section>
 
 <nav class="nav" id="nav">
@@ -465,11 +471,9 @@ h3{text-shadow:0 0 14px rgba(200,228,250,.18)}
 <div id="priv">
  <div class="top"><div><h2>Protokolle</h2><div class="sub">Nur für dich.</div></div><button class="x" style="padding:8px 12px" data-act="privclose">Schließen</button></div>
  <div id="priv-list"></div>
- <div class="card pc"><b style="font-size:17px">Wenn der Drang kommt</b>
-  <ol style="margin:10px 0 0;padding-left:20px;line-height:1.6"><li>Aufstehen, anderer Raum oder raus an die Luft</li><li>15 Minuten Timer: Liegestütze, duschen oder jemanden anrufen</li><li>Danach neu entscheiden. Die Welle geht vorbei</li></ol></div>
  <div class="card pc"><b style="font-size:17px">Mein Plan</b>
-  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.6"><li>Handy nachts weg vom Bett</li><li>Einmal am Tag raus oder trainieren</li><li>So 27.12. beim Heimkommen: zuerst alles wegwerfen, Abend nicht allein im Zimmer</li><li>Bei Kumpels: „Bin auf Pause, für mich heute nix“</li></ul></div>
- <p class="note">Jeder volle Tag zählt. Ein Rückfall setzt nur den Zähler zurück. Dein Bestwert und deine XP bleiben.</p>
+  <textarea id="priv-plan" rows="7" placeholder="Nur auf deinem Gerät gespeichert" style="margin-top:10px;resize:vertical"></textarea></div>
+ <p class="note">Jeder volle Tag zählt. Zurücksetzen startet nur den Zähler neu. Dein Bestwert und deine XP bleiben.</p>
 </div>
 
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
@@ -484,7 +488,11 @@ const NS="http://www.w3.org/2000/svg";
 const pad=n=>String(n).padStart(2,"0");
 const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d,12)};
-const today=()=>key(new Date());
+const DAYH=4;/* Tageswechsel um 4 Uhr, damit die Zeit nach der Spätschicht noch zum alten Tag zählt */
+const today=()=>{const d=new Date();if(d.getHours()<DAYH)d.setDate(d.getDate()-1);return key(d)};
+const editable=k=>{const n=diff(k,today());return n>=0&&n<=2&&k>=S.start};/* heute + 2 Tage zurück */
+const pn=v=>{let x=String(v??"").replace(/[\s€]/g,"");if(x.includes(","))x=x.replace(/\./g,"").replace(",",".");else if(/^-?\d{1,3}(\.\d{3})+$/.test(x))x=x.replace(/\./g,"");return parseFloat(x)};/* 1.234,56 -> 1234.56 */
+const de=v=>String(v).replace(".",",");
 const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const addDays=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -499,60 +507,32 @@ function toast(h){const e=$("#toast");e.innerHTML=h;e.classList.add("on");clearT
 function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
 
 /* ---------- state ---------- */
-const SKEY="jarvis-os-v1",START="2026-12-22";
-function fresh(){return{v:2,start:START,goals:{kcal:2400,prot:160,water:3},
+const SKEY="jarvis-os-v1",OLDCUT="2026-12-25";
+function fresh(){const t=today();return{v:2,start:t,goals:{kcal:2400,prot:160,water:3},
  supps:[{id:"ash",name:"Ashwagandha",every:1},{id:"om3",name:"Omega 3",every:1},{id:"mag",name:"Magnesium",every:1,hint:"abends"},{id:"d3k2",name:"Vitamin D3/K2",every:3},{id:"ele",name:"Elektrolyte",every:0}],
- trainDays:[1,3,5],days:{},kg:{},
- projects:[{id:"p1",name:"Job ab Februar",status:"Aktiv",stand:"Amazon-Vertrag läuft bis 31.01.",todos:[{t:"Lebenslauf aktualisieren",d:null},{t:"3 Bewerbungen pro Woche",d:null}]}],
- agenda:[],
- cash:{goal:{name:"Puffer für Februar",amount:1000},items:[]},
- prot:{K:{name:"Protokoll K",since:START+"T00:00",best:0,log:[]},G:{name:"Protokoll G",since:START+"T00:00",best:0,log:[]}}}}
+ trainDays:[1,3,5],saunaDays:[5,6],days:{},kg:{},projects:[],agenda:[],offR:[],cash:{items:[],fix:[],skip:[]},
+ prot:{K:{name:"Protokoll K",since:key(new Date())+"T00:00",best:0,log:[]},G:{name:"Protokoll G",since:key(new Date())+"T00:00",best:0,log:[]}}}}
+function normalize(o){const f=fresh();for(const k in f)if(o[k]==null)o[k]=f[k];
+ for(const k of["items","fix","skip"])if(!Array.isArray(o.cash[k]))o.cash[k]=[];
+ if(!Array.isArray(o.cash.acc)||!o.cash.acc.length)o.cash.acc=[{id:"giro",n:"Girokonto",bal:0},{id:"rev",n:"Revolut",bal:0},{id:"bar",n:"Geldbeutel",bal:0}];
+ for(const k in f.goals)if(!(o.goals[k]>0))o.goals[k]=f.goals[k];
+ for(const p of o.projects)if(!Array.isArray(p.todos))p.todos=[];
+ for(const d of Object.values(o.days)){d.s=d.s||{};d.t=d.t||{};d.meals=d.meals||[];d.wt=d.wt||{};d.w=d.w||0}
+ o.agenda=o.agenda.filter(a=>!a.done||diff(a.done,today())<30);return o}
+let syReady=false;/* Sync startet erst, wenn alles geladen ist */
 let S;try{S=JSON.parse(localStorage.getItem(SKEY))}catch(e){S=null}
-if(!S||!S.v)S=fresh();
-if(!S.projects)S.projects=fresh().projects;
-if(!S.restart1222){if(!S.start||S.start<START)S.start=START;S.restart1216=S.restart1222=true;save()}
-if(!S.done1216){const k="2026-12-16";S.days[k]=S.days[k]||{s:{},t:{},td:false,w:0,meals:[],wt:{}};S.days[k].td=true;S.days[k].lbl="Ganzkörper A (alter Plan)";S.done1216=true}
-if(!S.pjSocial){(S.projects||(S.projects=[])).unshift({id:"p_social",name:"Social Media → App verkaufen",status:"Aktiv",stand:"Plan steht: Accounts → Nische → viral gehen → App verkaufen → später Shop. Name noch offen.",todos:[{t:"Account-Namen festlegen (überall gleich)",d:null},{t:"Accounts anlegen: TikTok, Instagram, YouTube",d:null},{t:"Nische festlegen (Vorschlag: deine Reise – Schicht, Gym, Disziplin, App)",d:null},{t:"10 Video-Ideen sammeln",d:null},{t:"Erstes Video posten",d:null},{t:"30 Tage täglich posten + Zahlen checken",d:null},{t:"App für andere fertig machen (zum Verkaufen)",d:null},{t:"Später: Shop & eigene Produkte",d:null}]});S.pjSocial=true;save()}
-if(!S.cash)S.cash=fresh().cash;
-if(!S.clean1224){const n="2026-12-24T00:00";for(const p of Object.values(S.prot||(S.prot=fresh().prot)))if(p.since<n){const dd=Math.max(0,(new Date(n)-new Date(p.since))/864e5);p.best=Math.max(p.best||0,Math.floor(dd));(p.log||(p.log=[])).push({at:new Date().toISOString(),days:dd});p.since=n}S.clean1224=true;save()}
-if(!S.cash.fix){const F=(n,a,day,sg,o)=>({id:"f"+Math.random().toString(36).slice(2,8),n,a,day,sg,since:"2026-12-17",...o});
- S.cash.fix=[F("Lohn Amazon",0,1,1,{q:1}),F("Versicherung",277,19,-1),F("DKV",65,1,-1),F("Allianz (2×)",30,1,-1),F("Gym",65,3,-1),F("Leasing Golf GTI",350,5,-1),F("Grover",100,1,-1,{q:1}),F("o2 Handy",20,1,-1,{q:1}),F("iPhone 17 Pro Rate",50,1,-1,{q:1}),F("Claude Pro",0,17,-1,{q:1}),F("Mama",700,1,-1,{q:1,since:"2027-01-01"})]}
-if(!S.cash.fix2){const f=S.cash.fix.find(x=>x.n==="o2 Handy");if(f)f.a=40;const F=(n,a,until)=>({id:"f"+Math.random().toString(36).slice(2,8),n,a,day:1,sg:-1,since:"2027-01-01",until,q:1});
- S.cash.fix.push(F("Leasing Restraten",235,"2027-02"),F("Inkasso-Rate",71.89,"2027-04"));S.cash.fix2=1;save()}
-if(!S.cash.acc){S.cash.acc=[{id:"giro",n:"Gehaltskonto",bal:0},{id:"rev",n:"Revolut",bal:0},{id:"bar",n:"Geldbeutel",bal:0}];save()}
-if(!S.cash.fix3){const g=n=>S.cash.fix.find(x=>x.n===n),up=(n,o)=>{const f=g(n);if(f){Object.assign(f,o);delete f.q}};
- up("DKV",{a:63.17,day:1});up("Allianz (2×)",{a:30.06,day:1});up("Leasing Restraten",{a:235.75,day:11});const o2=g("o2 Handy");if(o2)o2.day=7;
- const gi=S.cash.acc.find(x=>x.id==="giro");if(gi&&!gi.bal)gi.bal=80.52;S.cash.fix3=1;save()}
-if(!S.cash.fix4){if(!S.cash.acc.some(x=>x.id==="vers"))S.cash.acc.push({id:"vers",n:"Versicherungskonto",bal:300});const v=S.cash.fix.find(x=>x.n==="Versicherung");if(v)v.acc="vers";S.cash.fix4=1;save()}
-if(!S.cash.fix5){S.cash.acc=S.cash.acc.filter(x=>x.id!=="vers");const v=S.cash.fix.find(x=>x.n==="Versicherung");if(v)v.acc="ext";S.cash.fix5=1;save()}
-if(!S.cash.fix6){const o=S.cash.fix.find(x=>x.n==="o2 Handy");if(o){o.a=25.26;o.day=7;delete o.q}
- S.cash.fix.push({id:"f"+Date.now(),n:"o2 Vertrag Mama",a:15,day:1,sg:-1,since:"2026-12-17",q:1});S.cash.fix6=1;save()}
+S=normalize(S&&S.v?S:fresh());
 const accOf=id=>S.cash.acc.find(a=>a.id===id),accMv=(id,v)=>{const a=accOf(id);if(a)a.bal=Math.round((a.bal+v)*100)/100};
-function bookFix(){const t=today(),ym=t.slice(0,7),last=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();let ch=0;
- (S.cash.fix||[]).forEach(f=>{if(f.q||!(f.a>0))return;const d=ym+"-"+String(Math.min(f.day,last)).padStart(2,"0");
-  if(d>t||d<f.since||(f.until&&ym>f.until)||S.cash.items.some(x=>x.fx===f.id&&x.d.slice(0,7)===ym))return;S.cash.items.push({d,a:f.sg*f.a,n:f.n,fx:f.id,acc:f.acc||"giro"});accMv(f.acc||"giro",f.sg*f.a);ch=1});if(ch)save()}
+/* bucht Fixkosten auch für verpasste Monate nach; gelöschte Buchungen bleiben gelöscht */
+function bookFix(){const t=today(),ymT=t.slice(0,7);let ch=0;
+ S.cash.fix.forEach(f=>{if(f.q||!(f.a>0)||!f.since)return;let[y,m]=f.since.split("-").map(Number);
+  for(let i=0;i<240;i++){const ym=y+"-"+pad(m);if(ym>ymT||(f.until&&ym>f.until))break;
+   const d=ym+"-"+pad(Math.min(f.day,new Date(y,m,0).getDate()));
+   if(d>=f.since&&d<=t&&!S.cash.skip.includes(f.id+"|"+ym)&&!S.cash.items.some(x=>x.fx===f.id&&x.d.slice(0,7)===ym)){S.cash.items.push({d,a:f.sg*f.a,n:f.n,fx:f.id,acc:f.acc||"giro"});accMv(f.acc||"giro",f.sg*f.a);ch=1}
+   if(++m>12){m=1;y++}}});
+ if(ch){S.cash.items.sort((a,b)=>a.d.localeCompare(b.d));save()}}
 bookFix();
-if(!S.agenda)S.agenda=[];
-if(!S.off1217){(S.offR||(S.offR=[])).push(["2026-12-17",null]);S.off1217=true}
-if(!S.off1227){const r=S.offR.find(x=>x[0]==="2026-12-17");if(r)r[1]="2026-12-27";else S.offR.push(["2026-12-17","2026-12-27"]);S.off1227=true}
-if(!S.plan365b){S.agenda=S.agenda.filter(a=>!String(a.id).startsWith("a365_"));
-const pj=(S.projects||[]).find(x=>x.id==="p_social");if(pj){pj.stand="Name: 365.lockedin (TikTok + Insta stehen). Nische: animierte Mindset-Videos. Ziel: App-Launch 1.1.2027.";
-pj.todos.slice(0,2).forEach(x=>x.d=x.d||"2026-12-17");const n=pj.todos.find(x=>x.t.startsWith("Nische"));if(n){n.t="Nische: animierte Mindset-Videos";n.d=n.d||"2026-12-17"}
-pj.todos=pj.todos.filter(x=>x.d||!["10 Video-Ideen sammeln","Erstes Video posten","30 Tage täglich posten + Zahlen checken"].includes(x.t));
-const N=["Profil fertig: Name, Bio, Bild (TikTok, Insta, YT)","YouTube-Kanal @365.lockedin anlegen","17.–19.12. aufwärmen: täglich 20 Min Mindset-Videos schauen, liken, kommentieren","10 Video-Ideen + Texte (mit Claude)","Animations-Tool festlegen + erste 3 Videos bauen","20.–27.12. täglich 1 Video posten (TikTok, Insta, YT)","28.–31.12. Countdown-Videos posten","1.1. LAUNCH: App-Link in alle Bios + Launch-Video"].filter(t=>!pj.todos.some(x=>x.t===t)).map(t=>({t,d:null}));
-const i=pj.todos.findIndex(x=>x.t.startsWith("App für andere"));pj.todos.splice(i<0?pj.todos.length:i,0,...N)}
-S.plan365=true;S.plan365b=true;save()}
-if(!S.plan1218){const pj=(S.projects||[]).find(x=>x.id==="p_social");if(pj){
-pj.stand="365.lockedin · Launch 1.1.2027 als Web-App (eigene Konten über Supabase), danach App Store: 7 Tage gratis, dann 14,99 €/Monat oder 99,99 €/Jahr. Content: KI-Serie „Max“ (Pixar-Look, Deutsch), täglich 1 Folge mit Countdown bis Silvester. Ziel: 100 Anmeldungen bis 7.1. Du bleibst anonym.";
-const OLD=["Animations-Tool festlegen + erste 3 Videos bauen","20.–27.12. täglich 1 Video posten (TikTok, Insta, YT)","28.–31.12. Countdown-Videos posten"];
-pj.todos=pj.todos.filter(x=>x.d||!OLD.includes(x.t));
-const N=["HEUTE: Kling-Test – Snooze-Szene anschauen (läuft in der Warteschlange)","HEUTE: Supabase-Konto anlegen (365.lockedin-Mail)","HEUTE: Folge 1 „Max“ bauen (Drehbuch im Doc „Max – Serie bis zum Launch“)","Sa 19.12. ca. 18 Uhr: Folge 1 posten (TikTok + Insta)","Video-Tool festlegen: Kling oder Google Flow (gleiche Szene vergleichen)","Ab 20.12. täglich 1 Max-Folge posten, Countdown bis Silvester","Impressum + Datenschutzerklärung erstellen","Web-App mit Konten (Supabase) fertig bis 1.1.","Bis 7.1.: 100 Anmeldungen","Danach: App-Store-Version mit Abo (7 Tage gratis)"].filter(t=>!pj.todos.some(x=>x.t===t)).map(t=>({t,d:null}));
-const i=pj.todos.findIndex(x=>!x.d);pj.todos.splice(i<0?pj.todos.length:i,0,...N)}
-if(!S.agenda.some(a=>a.id==="a_kart1219"))S.agenda.push({id:"a_kart1219",t:"Kartfahren",d:"2026-12-19",time:"",done:null});
-S.plan1218=true;save()}
-S.agenda=S.agenda.filter(a=>!a.done||diff(a.done,key(new Date()))<30);
-S.v=2;
-function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){toast("Speichern fehlgeschlagen")}}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(S));syReady&&syncSoon()}catch(e){toast("Speichern fehlgeschlagen")}}
 function day(k=today()){return S.days[k]||(S.days[k]={s:{},t:{},td:false,w:0,meals:[],wt:{}})}
 const dayNum=()=>Math.max(1,diff(S.start,today())+1);
 
@@ -566,7 +546,9 @@ const PLAN={A:{name:"Rücken & Bizeps",k:"Rü",ex:[["Latziehen breit / Klimmzüg
 const isOff=k=>(S.offR||[]).some(r=>k>=r[0]&&(!r[1]||k<=r[1]));
 const GPAUSE=[["2026-12-24","2026-12-26"]],GEVE=["2026-12-27"];/* Gym-Pause; Tage mit Gym abends */
 const gymP=k=>GPAUSE.some(r=>k>=r[0]&&k<=r[1]);
-const isTrainDay=k=>!!(S.days[k]&&S.days[k].x)||GEVE.includes(k)||(!gymP(k)&&S.trainDays.includes(parse(k).getDay()));
+const planTrain=k=>!!(S.days[k]&&S.days[k].x)||GEVE.includes(k)||(!gymP(k)&&S.trainDays.includes(parse(k).getDay()));
+const isTrainDay=k=>k<today()&&S.days[k]&&S.days[k].cfg?!!S.days[k].cfg.tr||!!S.days[k].x:planTrain(k);
+const saunaT=k=>{const w=parse(k).getDay();return w>=1&&w<=5&&!isOff(k)&&!earlyWeek(k)?"vor der Schicht":"ca. 21 Uhr"};
 const isSaunaDay=k=>!gymP(k)&&(S.saunaDays||[5,6]).includes(parse(k).getDay());
 function sessionType(k){let n=0;for(let d=S.start;d<k;d=addDays(d,1))if(S.days[d]&&S.days[d].td)n++;return ORDER[n%4]}
 function nextTrain(k){for(let i=1;i<9;i++){const d=addDays(k,i);if(isTrainDay(d))return d}return null}
@@ -582,17 +564,20 @@ const doneOn=k=>S.projects.reduce((a,p)=>a+p.todos.filter(t=>t.d===k).length,0);
 
 /* ---------- scoring ---------- */
 function totals(k=today()){const d=S.days[k]||{meals:[],w:0};return{kc:(d.meals||[]).reduce((a,m)=>a+(+m.k||0),0),pr:(d.meals||[]).reduce((a,m)=>a+(+m.p||0),0),w:d.w||0}}
-function score(k){const d=S.days[k]||{s:{}},T=totals(k);let due=0,done=0;
- for(const sp of S.supps)if(suppDue(sp,k)){due++;if(d.s&&d.s[sp.id])done++}
+/* Was an einem Tag fällig war, wird festgehalten: neue Supplements oder Ziele ändern alte Tage nicht mehr */
+const mkCfg=k=>({s:S.supps.filter(sp=>suppDue(sp,k)).map(sp=>String(sp.id)),tr:planTrain(k),p:S.goals.prot,w:S.goals.water});
+function freeze(){const t=today();let ch=0;for(let k=S.start;k<t;k=addDays(k,1))if(!day(k).cfg){day(k).cfg=mkCfg(k);ch=1}
+ const c=mkCfg(t),d=day(t);if(JSON.stringify(d.cfg)!==JSON.stringify(c)){d.cfg=c;ch=1}if(ch)save()}
+function score(k){const d=S.days[k]||{s:{}},T=totals(k),c=d.cfg||mkCfg(k);let due=0,done=0;
+ for(const id of c.s){due++;if(d.s&&d.s[id])done++}
  if(isTrainDay(k)){due++;if(d.td)done++}
- if(k>="2026-12-16"){due++;if(d.rd)done++}
- due+=2;if(T.pr>=S.goals.prot)done++;if(T.w>=S.goals.water*1000)done++;
- if(k<"2026-12-25"&&(k===today()?openTodos().length||doneOn(k):doneOn(k))){due++;if(doneOn(k))done++}
+ due+=3;if(d.rd)done++;if(T.pr>=c.p)done++;if(T.w>=c.w*1000)done++;
+ if(k<OLDCUT&&doneOn(k)){due++;done++}
  return{due,done,r:due?done/due:0}}
 function protDays(p){return Math.max(0,(Date.now()-new Date(p.since).getTime())/864e5)}
 function stats(){const t=today();let run=0,best=0,perfect=0,xp=0,trains=0,xpToday=0;
  for(let k=S.start;k<=t;k=addDays(k,1)){const sc=score(k),d=S.days[k],T=totals(k);let x=0;
-  if(d){x+=Object.values(d.s||{}).filter(Boolean).length*10+(d.td?60:0)+((d.meals||[]).length?5:0);if(T.pr>=S.goals.prot)x+=20;if(T.w>=S.goals.water*1000)x+=15;if(d.rd)x+=15;if(d.sa)x+=50;if(d.lp)x+=20;if(d.td)trains++}
+  if(d){x+=Object.values(d.s||{}).filter(Boolean).length*10+(d.td?60:0)+((d.meals||[]).length?5:0);const c=d.cfg||mkCfg(k);if(T.pr>=c.p)x+=20;if(T.w>=c.w*1000)x+=15;if(d.rd)x+=15;if(d.sa)x+=50;if(d.lp)x+=20;if(d.td)trains++}
   x+=doneOn(k)*20+S.agenda.filter(a=>a.done===k).length*10;
   if(sc.r>=1){perfect++;x+=50}
   if(k===t)xpToday=x;xp+=x;
@@ -611,8 +596,8 @@ function checkLevel(st){if(lastLvl!==null&&st.lvl>lastLvl){$("#lu-n").textConten
 $("#lvlup").onclick=()=>$("#lvlup").classList.remove("on");
 
 /* ---------- HEUTE ---------- */
-function rHeute(){const t=today(),d=day(t),n=dayNum(),st=stats(),sc=score(t),now=new Date(),T=totals(t);checkLevel(st);
- $("#h-date").textContent=`${WDL[now.getDay()]}, ${now.getDate()}. ${MON[now.getMonth()]}`;
+function rHeute(){freeze();const t=today(),d=day(t),n=dayNum(),st=stats(),sc=score(t),now=new Date(),T=totals(t);checkLevel(st);
+ const td=parse(t);$("#h-date").textContent=`${WDL[td.getDay()]}, ${td.getDate()}. ${MON[td.getMonth()]}`;
  const h=now.getHours();$("#h-greet").textContent=(h<5?"Gute Nacht":h<11?"Guten Morgen":h<17?"Hey":h<22?"Guten Abend":"Gute Nacht")+", Luis";
  $("#h-lv").textContent=st.lvl;$("#h-title").textContent=title(st.lvl);
  $("#dayn").textContent=n;
@@ -626,30 +611,35 @@ function rHeute(){const t=today(),d=day(t),n=dayNum(),st=stats(),sc=score(t),now
  rAgenda(t);rKal(t)}
 
 /* Wasser, Protein, Supplements des gewählten Tages; nur heute änderbar */
-function rNeb(t){const k=kSel,ro=k!==t,d=S.days[k]||{},ds=d.s||{},T=totals(k);
+function rNeb(t){const k=kSel,past=k!==t,ro=!editable(k),d=S.days[k]||{},ds=d.s||{},T=totals(k);
  const due=S.supps.filter(sp=>suppDue(sp,k)||ds[sp.id]),sd=due.filter(sp=>ds[sp.id]).length,wg=S.goals.water*1000,pc=(a,b)=>Math.min(100,Math.round(100*a/(b||1)));
  const tile=(id,n,x,sub,p,w)=>`<button class="nt${w?" w":""}" data-nb="${id}"><b>${n}<i>${x}</i></b><small>${sub}</small><u><i style="width:${p}%"></i></u></button>`;
- $("#h-neb").innerHTML=(ro?`<div class="ph" style="grid-column:1/-1">${k===addDays(t,-1)?"Gestern":k===addDays(t,1)?"Morgen":WDL[parse(k).getDay()]} · ${fmtD(k)}</div>`:"")+tile("w","Wasser",T.w>=wg?"✓":ro?"":"+250 ml",`${(T.w/1000).toFixed(2).replace(/0$/,"").replace(".",",")} / ${S.goals.water} L`,pc(T.w,wg))
+ $("#h-neb").innerHTML=(past?`<div class="ph" style="grid-column:1/-1">${k===addDays(t,-1)?"Gestern":k===addDays(t,1)?"Morgen":WDL[parse(k).getDay()]} · ${fmtD(k)}${ro?"":" · nachtragen"}</div>`:"")+tile("w","Wasser",T.w>=wg?"✓":ro?"":"+250 ml",`${(T.w/1000).toFixed(2).replace(/0$/,"").replace(".",",")} / ${S.goals.water} L`,pc(T.w,wg))
   +tile("p","Protein",T.pr>=S.goals.prot?"✓":ro?"":"+",`${T.pr} / ${S.goals.prot} g`,pc(T.pr,S.goals.prot))
   +(S.supps.length?tile("s","Supplements",suppOpen?"▴":"▾",due.length&&sd===due.length?"Alles genommen":`${sd} / ${due.length} genommen`,pc(sd,due.length),1):"")
   +(suppOpen?`<div class="list">${S.supps.filter(sp=>due.includes(sp)||sp.every===0).map(sp=>`<button class="it${ds[sp.id]?" d":""}" data-ns="${sp.id}"><span class="ck${ds[sp.id]?" on":""}"></span><span class="t">${esc(sp.name)}<small>${sp.every===0?"bei Bedarf":sp.every>1?`alle ${sp.every} Tage`:esc(sp.hint||"täglich")}</small></span></button>`).join("")}</div>`:"");
- $$("[data-nb]").forEach(b=>b.onclick=()=>{buzz();const x=b.dataset.nb;if(x==="s"){suppOpen=!suppOpen;rNeb(t)}else if(ro)toast("Nur Ansicht · tippe auf <b>heute</b>");else if(x==="p")go("essen");else{day().w+=250;save();renderAll();toast("+250 ml <b>Wasser</b>")}});
+ $$("[data-nb]").forEach(b=>b.onclick=()=>{buzz();const x=b.dataset.nb;if(x==="s"){suppOpen=!suppOpen;rNeb(t)}else if(ro)toast("Nur Ansicht · max. 2 Tage zurück");else if(x==="p"){eK=k===t?null:k;go("essen")}else{day(k).w+=250;save();renderAll();toast("+250 ml <b>Wasser</b>")}});
  /* Wasser lange drücken: Menge korrigieren */
- const wb=$('[data-nb="w"]');if(wb&&!ro){const add=wb.onclick;let lp,long=false;const fix=()=>{if(long)return;long=true;clearTimeout(lp);waterSheet()};
+ const wb=$('[data-nb="w"]');if(wb&&!ro){const add=wb.onclick;let lp,long=false;const fix=()=>{if(long)return;long=true;clearTimeout(lp);waterSheet(k)};
   wb.addEventListener("touchstart",()=>{long=false;lp=setTimeout(fix,600)},{passive:true});["touchend","touchmove","touchcancel"].forEach(e=>wb.addEventListener(e,()=>clearTimeout(lp),{passive:true}));
   wb.addEventListener("contextmenu",e=>{e.preventDefault();fix()});wb.onclick=()=>{if(long){long=false;return}add()}}
- $$("[data-ns]").forEach(b=>b.onclick=()=>{buzz();if(ro)return toast("Nur Ansicht · tippe auf <b>heute</b>");const dd=day(),i=b.dataset.ns;dd.s[i]=!dd.s[i];save();renderAll();if(dd.s[i])toast(`+10 XP · <b>${esc(S.supps.find(x=>String(x.id)===i).name)}</b>`)});}
+ $$("[data-ns]").forEach(b=>b.onclick=()=>{buzz();if(ro)return toast("Nur Ansicht · max. 2 Tage zurück");const dd=day(k),i=b.dataset.ns;dd.s[i]=!dd.s[i];save();renderAll();if(dd.s[i])toast(`+10 XP · <b>${esc(S.supps.find(x=>String(x.id)===i).name)}</b>`)});}
 
 /* ---------- TAGESKALENDER ---------- */
 const monK=k=>{const d=parse(k);return addDays(k,-((d.getDay()+6)%7))};
 function earlyWeek(k){const sh=S.shift||(S.shift={a:monK(today()),e:true});return Math.round(diff(sh.a,monK(k))/7)%2===0?sh.e:!sh.e}
 let kSel=null,kDay=null,CAL=null;try{CAL=JSON.parse(localStorage.getItem("jarvis-cal")||"null")}catch(_){}
-async function loadCal(){try{let j={};try{j=await (await fetch("/api/cal?t="+Date.now())).json()}catch(_){}if(!j.ok||!(j.ev||[]).length){if(CAL&&CAL.length)return;j=await (await fetch("cal.json?t="+Date.now())).json()}if(j.ok){CAL=j.ev;try{localStorage.setItem("jarvis-cal",JSON.stringify(CAL))}catch(_){}if(cur==="heute")rHeute()}}catch(_){}}
+async function loadCal(){try{let j={};if(!location.hostname.endsWith("github.io"))try{j=await (await fetch("/api/cal?t="+Date.now())).json()}catch(_){}if(!j.ok||!(j.ev||[]).length){if(CAL&&CAL.length)return;j=await (await fetch("cal.json?t="+Date.now())).json()}if(j.ok){CAL=j.ev;try{localStorage.setItem("jarvis-cal",JSON.stringify(CAL))}catch(_){}if(cur==="heute")rHeute()}}catch(_){}}
 loadCal();setInterval(loadCal,9e5);
-function rKal(t){if(!kSel||kDay!==t){kSel=t;kDay=t}rNeb(t);const k=kSel,d=S.days[k]||{},wd=parse(k).getDay(),off=isOff(k),work=wd>=1&&wd<=5&&!off,er=earlyWeek(k),toff=isOff(t);
- const R=S.offR||(S.offR=[]),endOff=()=>{const r=R[R.length-1];if(r&&!r[1]){const y=addDays(t,-1);if(y<r[0])R.pop();else r[1]=y}};
- $$("#h-shsw button").forEach(b=>{const v=b.dataset.sh;b.classList.toggle("on",v==="f"?toff:!toff&&(v==="1")===earlyWeek(t));b.onclick=()=>{buzz();if(v==="f"){if(toff)endOff();else R.push([t,null])}else{if(toff)endOff();S.shift={a:monK(t),e:v==="1"}}save();renderAll();if(v==="f"&&!toff)toast("<b>Frei</b> bis du's ausschaltest · gute Besserung")}});
- const m=monK(t);$("#h-kw").innerHTML=[0,1,2,3,4,5,6].map(i=>{const x=addDays(m,i),w=parse(x).getDay(),o=isOff(x),tag=o?'<i class="o">FREI</i>':w>=1&&w<=5?(earlyWeek(x)?'<i class="f">FRÜH</i>':'<i class="s">SPÄT</i>'):"<i>–</i>";
+function rKal(t){if(!kSel||kDay!==t){kSel=t;kDay=t}rNeb(t);const k=kSel,d=S.days[k]||{},wd=parse(k).getDay(),off=isOff(k),work=wd>=1&&wd<=5&&!off,er=earlyWeek(k);
+ const inOff=r=>k>=r[0]&&(!r[1]||k<=r[1]);
+ /* heute: Frei gilt bis zum Ausschalten · anderer Tag: nur dieser Tag */
+ const endOff=()=>{S.offR=S.offR.flatMap(r=>{if(!inOff(r))return[r];const o=[];if(r[0]<k)o.push([r[0],addDays(k,-1)]);if(k!==t&&(!r[1]||r[1]>k))o.push([addDays(k,1),r[1]]);return o})};
+ $$("#h-shsw button").forEach(b=>{const v=b.dataset.sh;b.classList.toggle("on",v==="f"?off:!off&&(v==="1")===er);b.onclick=()=>{buzz();if(v==="f"){if(off)endOff();else{S.offR.push([k,k===t?null:k]);toast(k===t?"<b>Frei</b> bis du's ausschaltest":`<b>Frei</b> am ${fmtD(k)}`)}}else{if(off)endOff();S.shift={a:monK(k),e:v==="1"}}save();renderAll()}});
+ const m=monK(k),mv=n=>{buzz();kSel=n?addDays(k,n):t;rKal(t)};
+ $("#h-wn").innerHTML=`<button data-wn="-7" aria-label="Woche zurück">‹</button><button data-wn="0" style="color:${m===monK(t)?"var(--dim)":"var(--c)"}">${m===monK(t)?"Diese Woche":`${fmtD(m)} – ${fmtD(addDays(m,6))} · zurück zu heute`}</button><button data-wn="7" aria-label="Woche vor">›</button>`;
+ $$("[data-wn]").forEach(b=>b.onclick=()=>mv(+b.dataset.wn));
+ $("#h-kw").innerHTML=[0,1,2,3,4,5,6].map(i=>{const x=addDays(m,i),w=parse(x).getDay(),o=isOff(x),tag=o?'<i class="o">FREI</i>':w>=1&&w<=5?(earlyWeek(x)?'<i class="f">FRÜH</i>':'<i class="s">SPÄT</i>'):"<i>–</i>";
   return`<button data-kd="${x}" class="${x===k?"on":""}${x===t?" td":""}">${WD[w]}<b>${parse(x).getDate()}</b>${tag}</button>`}).join("");
  $$("[data-kd]").forEach(b=>b.onclick=()=>{buzz();kSel=b.dataset.kd;rKal(t)});
  const AD=[],B=[{n:"Vormittag",r:"06–12",e:[]},{n:"Nachmittag",r:"12–17:30",e:[]},{n:"Abend",r:"ab 17:30",e:[]}];
@@ -663,28 +653,31 @@ function rKal(t){if(!kSel||kDay!==t){kSel=t;kDay=t}rNeb(t);const k=kSel,d=S.days
  if(isTrainDay(k)||d.lbl)(GEVE.includes(k)?B[2]:tg(0)).e.push({c:"gy",t:"Gym · "+(d.lbl||PLAN[predType(k)].name),m:"ca. 60 min",ok:!!d.td,go:1});
  tg(put.length-1).e.push({c:"rd",t:"10 Seiten lesen",m:"10 min",ok:!!d.rd,rd:k===t});
  if(gymP(k))tg(put.length-1).e.unshift({c:"gy",t:"Liegestütze",m:"4 Sätze",ok:!!d.lp,lp:k===t});
- if(isSaunaDay(k))(B[2].sh?fx:B[2]).e.push({c:"sa",t:"Sauna",m:"ca. 21 Uhr",ok:!!d.sa,sa:k===t});
+ if(isSaunaDay(k))(B[2].sh?fx:B[2]).e.push({c:"sa",t:"Sauna",m:saunaT(k),ok:!!d.sa,sa:k===t});
  fx.e.push({c:"fz",t:off?"Frei":"Frei für Spontanes",m:""});
- const hr=new Date().getHours()+new Date().getMinutes()/60,nw=k===t?(hr<12?0:hr<17.5?1:2):-1;
+ const hr=new Date().getHours()+new Date().getMinutes()/60,nw=k===t?(hr<DAYH?2:hr<12?0:hr<17.5?1:2):-1;
  const kind=e=>e.ag?"ag":e.go?"go":e.rd!==undefined?"rd":e.sa!==undefined?"sa":e.lp!==undefined?"lp":"";
  $("#h-kal").innerHTML=AD.map(e=>`<div class="pa">${e.t}<span>${e.m}</span></div>`).join("")+B.map((b,i)=>b.e.length?`<div class="ph${i===nw?" now":""}">${b.n}${i===nw?" · jetzt":""}</div>`+b.e.map(e=>{const q=kind(e);return`<button class="pr ${e.c}${e.ok?" d":""}"${q?` data-pk="${q}"${e.ag?` data-id="${e.ag}"`:""}`:""}>${q?`<span class="ck${e.ok?" on":""}"></span>`:""}<span class="t">${e.t}</span><small>${e.m}</small></button>`}).join(""):"").join("");
- const flip=(f,x,n)=>{const dd=day(t);dd[f]=!dd[f];save();renderAll();if(dd[f])toast(`+${x} XP · <b>${n}</b>`)};
+ const flip=(f,x,n)=>{const dd=day(k);dd[f]=!dd[f];save();renderAll();if(dd[f])toast(`+${x} XP · <b>${n}</b>`)};
  $$("[data-pk]").forEach(b=>{const q=b.dataset.pk,a=q==="ag"&&S.agenda.find(x=>x.id===b.dataset.id);let lp,long=false;
   if(a){b.addEventListener("touchstart",()=>{long=false;lp=setTimeout(()=>{long=true;agSheet(a)},600)},{passive:true});["touchend","touchmove"].forEach(e=>b.addEventListener(e,()=>clearTimeout(lp),{passive:true}));b.addEventListener("contextmenu",e=>{e.preventDefault();agSheet(a)})}
-  b.onclick=()=>{if(long)return;buzz();if(q==="go")return go("training");if(k!==t)return a?agSheet(a):0;
+  b.onclick=()=>{if(long)return;buzz();if(q==="go"){tSel=k;return go("training")}if(a&&k!==t)return agSheet(a);if(!editable(k))return toast(k>t?"Kommt noch":"Nur Ansicht · max. 2 Tage zurück");
    if(a){a.done=a.done?null:t;save();renderAll();if(a.done)toast("+10 XP · <b>Erledigt</b>")}
    else if(q==="rd")flip("rd",15,"Gelesen");else if(q==="sa")flip("sa",50,"Sauna");else flip("lp",20,"Liegestütze")}})}
 /* ---------- AGENDA ---------- */
+let agAll=false;
 function rAgenda(t){const A=S.agenda.filter(a=>a.d<t&&(!a.done||a.done===t)).sort((a,b)=>(a.d<t?-1:0)-(b.d<t?-1:0)||(a.time||"99").localeCompare(b.time||"99")),
-  up=S.agenda.filter(a=>a.d>t&&!a.done).sort((a,b)=>a.d.localeCompare(b.d)||(a.time||"").localeCompare(b.time||"")).slice(0,3);
+  upA=S.agenda.filter(a=>a.d>t&&!a.done).sort((a,b)=>a.d.localeCompare(b.d)||(a.time||"").localeCompare(b.time||"")),up=agAll?upA:upA.slice(0,3),nToday=S.agenda.filter(a=>a.d===t&&!a.done).length;
  const L=$("#h-agenda");
- L.innerHTML=(A.length?A.map(a=>`<button class="it${a.done?" d":""}" data-ag="${a.id}"><span class="ck${a.done?" on":""}"></span><span class="tm${a.d<t?" o":""}">${a.d<t?"offen":a.time||"·"}</span><span class="t">${esc(a.t)}${a.d<t?`<small>seit ${fmtD(a.d)}</small>`:""}</span></button>`).join(""):(up.length?"":empty("Nichts offen")))
-  +up.map(a=>`<button class="it" data-ag="${a.id}" style="opacity:.6"><span class="ck"></span><span class="tm">${WD[parse(a.d).getDay()]} ${a.time||""}</span><span class="t">${esc(a.t)}<small>${fmtD(a.d)}</small></span></button>`).join("");
+ L.innerHTML=(A.length?A.map(a=>`<button class="it${a.done?" d":""}" data-ag="${a.id}"><span class="ck${a.done?" on":""}"></span><span class="tm${a.d<t?" o":""}">${a.d<t?"offen":a.time||"·"}</span><span class="t">${esc(a.t)}${a.d<t?`<small>seit ${fmtD(a.d)}</small>`:""}</span></button>`).join(""):(up.length?"":empty(nToday?"Heutige Termine stehen oben im Tagesplan":"Nichts offen")))
+  +up.map(a=>`<button class="it" data-ag="${a.id}" style="opacity:.75"><span class="tm">${WD[parse(a.d).getDay()]} ${a.time||""}</span><span class="t">${esc(a.t)}<small>${fmtD(a.d)}</small></span></button>`).join("")
+  +(upA.length>3?`<button class="it" id="ag-all"><span class="t" style="color:var(--c)">${agAll?"Weniger anzeigen":`Alle ${upA.length} anzeigen`}</span></button>`:"");
+ const all=$("#ag-all");if(all)all.onclick=()=>{agAll=!agAll;rAgenda(t)};
  $$("[data-ag]").forEach(b=>{let lpt,long=false;const a=S.agenda.find(x=>x.id===b.dataset.ag);
   b.addEventListener("touchstart",()=>{long=false;lpt=setTimeout(()=>{long=true;agSheet(a)},600)},{passive:true});
   ["touchend","touchmove"].forEach(e=>b.addEventListener(e,()=>clearTimeout(lpt),{passive:true}));
   b.addEventListener("contextmenu",e=>{e.preventDefault();agSheet(a)});
-  b.onclick=()=>{if(long)return;buzz();a.done=a.done?null:today();save();rHeute();if(a.done)toast("+10 XP · <b>Erledigt</b>")}})}
+  b.onclick=()=>{if(long)return;buzz();if(a.d>t)return agSheet(a);a.done=a.done?null:today();save();rHeute();if(a.done)toast("+10 XP · <b>Erledigt</b>")}})}
 function agSheet(a){const nw=!a;a=a||{t:"",d:today(),time:""};
  sheet(nw?"Termin oder To-do":"Bearbeiten",`<label>Was</label><input id="f1" value="${esc(a.t)}" placeholder="z. B. Arzttermin, Paket abholen"><label>Tag</label><input id="f2" type="date" value="${a.d}"><label>Uhrzeit (optional)</label><input id="f3" type="time" value="${a.time||""}">`,
  [nw?["Abbrechen"]:["Löschen","w",()=>{S.agenda=S.agenda.filter(x=>x!==a);save();rHeute()}],["Speichern","p",()=>{const v=$("#f1").value.trim();if(!v)return;const o={t:v,d:$("#f2").value||today(),time:$("#f3").value};
@@ -693,30 +686,32 @@ function agSheet(a){const nw=!a;a=a||{t:"",d:today(),time:""};
 
 /* ---------- Essen per Text ---------- */
 // [Name-Stichworte, kcal/100g, Protein/100g, Gramm pro Stück]
-const FDB=[["käsebrez|käse-brez|käsestange|käsesemmel",330,13,110],["laugen|brezel|breze",280,8,90],["maultasche",210,8.3,50],["ei|eier",143,12.6,60],["banane",89,1.1,120],["apfel|äpfel",52,.3,180],["birne",57,.4,170],["orange|mandarine",47,.9,130],["beere|heidelbeer|himbeer|erdbeer",40,.8,100],
+const FDB=[["leberkässemmel|leberkassemmel",285,11,180],["eistee|eistea",30,0,330],["tee",1,0,250],["eiweissshake|eiweisspulver|eiweiss shake",380,75,30],["reiswaffel",380,8,8],["eiweiss",50,11,33],["käsebrez|käse-brez|käsestange|käsesemmel",330,13,110],["laugen|brezel|breze",280,8,90],["maultasche",210,8.3,50],["ei|eier|spiegelei|spiegeleier|rührei|rühreier",143,12.6,60],["banane",89,1.1,120],["apfel|äpfel",52,.3,180],["birne",57,.4,170],["orange|mandarine",47,.9,130],["beere|heidelbeer|himbeer|erdbeer",40,.8,100],
 ["reis",130,2.7,250],["nudel|pasta|spaghetti|penne",150,5.5,250],["kartoffel",77,2,100],["pommes",290,3.4,150],["brot|semmel|brötchen",255,8.5,60],["toast",265,8,25],["haferflock|hafer",370,13,50],["müsli",380,9,60],["cornflakes",380,7,40],
 ["hähnchen|hühnchen|chicken|pute",165,31,150],["hack",250,20,125],["steak|rind",190,27,200],["schnitzel",230,20,180],["lachs",208,20,125],["thunfisch",116,26,150],["wurst|salami|schinken",280,17,20],["leberkäs",300,12,100],["bratwurst",300,13,100],
 ["skyr",63,11,150],["magerquark|quark",67,12,250],["joghurt",60,4,150],["milch",64,3.4,250],["käse",350,25,25],["mozzarella",250,18,125],["hüttenkäse|körniger",98,11,200],
-["whey|protein shake|proteinshake",380,75,30],["proteinriegel|protein riegel",360,30,60],["erdnussbutter",600,25,15],["nüsse|mandel|cashew",600,20,30],["öl",900,0,10],["butter",740,.7,10],
-["schoko",540,7,20],["chips",530,6,30],["gummibär|haribo|süßigkeit",340,7,25],["keks|cookie",480,6,15],["kuchen",350,5,100],["eis",200,3.5,100],
+["whey|protein shake|proteinshake",380,75,30],["proteinriegel|protein riegel",360,30,60],["erdnussbutter",600,25,15],["nüsse|mandel|cashew",600,20,30],["öl|olivenöl|rapsöl",900,0,10],["butter",740,.7,10],
+["schoko",540,7,20],["chips",530,6,30],["gummibär|haribo|süßigkeit",340,7,25],["keks|cookie",480,6,15],["kuchen",350,5,100],["eis|speiseeis|vanilleeis|eiscreme",200,3.5,100],
 ["pizza",250,11,350],["döner|kebab",215,12,400],["burger",250,13,200],["dürüm|wrap",220,11,350],["salat",20,1.5,150],["gemüse|brokkoli|paprika|gurke|tomate",25,1.8,100],["avocado",160,2,150],["bohne|linse|kichererbse",120,8,150],["tofu",120,13,100],
 ["cola|fanta|sprite|limo",42,0,330],["saft",45,.5,250],["energy|red bull|redbull|monster",45,0,250],["bier",43,.5,500],["kaffee",2,.1,200]];
 const norm=x=>x.toLowerCase().replace(/ß/g,"ss");
-function parseFood(txt){return txt.split(/,|\+|\bund\b|\bmit\b|\n/i).map(x=>x.trim()).filter(Boolean).map(part=>{
+function parseFood(txt){return txt.split(/(?<!\d),|,(?!\d)|\+|\bund\b|\bmit\b|\n/i).map(x=>x.trim()).filter(Boolean).map(part=>{
  let g=null,n=1,m;const p=norm(part);
  if(m=p.match(/(\d+[.,]?\d*)\s*(kg|g|gr|gramm|ml|l)\b/)){g=parseFloat(m[1].replace(",","."));if(/^(kg|l)$/.test(m[2]))g*=1000}
  else if(m=p.match(/^(\d+[.,]?\d*)|\b(ein|eine|einen|zwei|drei|vier|fünf|halbe?)\b/)){n=m[1]?parseFloat(m[1].replace(",",".")):{ein:1,eine:1,einen:1,zwei:2,drei:3,vier:4,"fünf":5,halb:.5,halbe:.5}[m[2]]||1}
  if(/\bel\b|esslöffel/.test(p)&&!g){g=10*n}
- const name=part.replace(/(\d+[.,]?\d*)\s*(kg|g|gr|gramm|ml|l)?\b/gi,"").replace(/\b(ein|eine|einen|zwei|drei|vier|fünf|halbe?|stück|el|esslöffel|portion)\b/gi,"").trim();
+ const name=part.replace(/(\d+[.,]?\d*)\s*(kg|g|gr|gramm|ml|l)?\b/gi,"").replace(/\b(ein|eine|einen|zwei|drei|vier|fünf|halbe?|stück|el|esslöffel|portion|scheiben?)\b/gi,"").trim();
  const nn=norm(name),mine=name.length>2&&[...(S.myfoods||[]),...FOODS].find(f=>norm(f[0])===nn||norm(f[0]).startsWith(nn+" ")||(nn.length>5&&norm(f[0]).startsWith(nn)));
  if(mine&&!g)return{n:(n!==1?n+"× ":"")+mine[0],k:Math.round(mine[1]*n),p:Math.round(mine[2]*n),ok:true};
- const hit=w=>{w=norm(w);return w.length>=4?p.includes(w):new RegExp("(^|[^a-zäöü])"+w).test(p)};const f=FDB.find(f=>f[0].split("|").some(hit));
+ /* bester Treffer: ganzes Wort > Wortende (Käsekuchen = Kuchen) > enthalten */
+ const words=nn.split(/[^a-zäöü-]+/).filter(Boolean),sc=w=>{w=norm(w);if(w.includes(" "))return p.includes(w)?300+w.length:0;let b=0;for(const x of words){const v=[x,x.replace(/(en|er|n|e|s)$/,"")];if(v.includes(w))b=Math.max(b,300+w.length);else if(w.length>=4){if(v.some(y=>y.endsWith(w)))b=Math.max(b,200+w.length);else if(x.includes(w))b=Math.max(b,100+w.length)}}return b};
+ let f=null,fb=0;for(const c of FDB)for(const w of c[0].split("|")){const v=sc(w);if(v>fb){fb=v;f=c}}
  if(f){const gg=g||f[3]*n;return{n:`${name||f[0].split("|")[0]} ${Math.round(gg)} g`,k:Math.round(f[1]*gg/100),p:Math.round(f[2]*gg/100),ok:true}}
  return{n:part,g,cnt:n,name,ok:false}})}
 async function offLookup(it){try{const r=await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(it.name)}&search_simple=1&json=1&page_size=5&lc=de&cc=de&fields=product_name,nutriments,serving_quantity`);const j=await r.json();
  const pr=(j.products||[]).find(x=>x.nutriments&&x.nutriments["energy-kcal_100g"]);if(!pr)return it;const gg=it.g||(+pr.serving_quantity||100)*it.cnt;
  return{n:`${pr.product_name||it.name} ${Math.round(gg)} g`,k:Math.round(pr.nutriments["energy-kcal_100g"]*gg/100),p:Math.round((pr.nutriments.proteins_100g||0)*gg/100),ok:true,web:true}}catch(e){return it}}
-let eRes=[];
+let eRes=[],eK=null;const eD=()=>eK&&editable(eK)?eK:today();
 async function eParse(){const v=$("#e-txt").value.trim();if(!v)return;$("#e-res").innerHTML=`<div class="sub" style="margin:10px 4px">Rechne …</div>`;
  eRes=parseFood(v);eRes=await Promise.all(eRes.map(x=>x.ok?x:offLookup(x)));eShow()}
 function eShow(){const R=$("#e-res");if(!eRes.length){R.innerHTML="";return}const ok=eRes.filter(x=>x.ok),K=ok.reduce((a,x)=>a+x.k,0),P=ok.reduce((a,x)=>a+x.p,0);
@@ -724,15 +719,15 @@ function eShow(){const R=$("#e-res");if(!eRes.length){R.innerHTML="";return}cons
  <div class="btnrow"><button class="btn p" id="e-add">Eintragen · ${K} kcal · ${P} g P</button><button class="btn" id="e-x" style="flex:.4">Weg</button></div>`;
  $$("[data-rm]").forEach(b=>b.onclick=()=>{eRes.splice(+b.dataset.rm,1);eShow()});
  $("#e-x").onclick=()=>{eRes=[];eShow()};
- $("#e-add").onclick=()=>{buzz();ok.forEach(x=>day().meals.push({n:x.n,k:x.k,p:x.p}));eRes=[];$("#e-txt").value="";save();renderAll();toast(`<b>Eingetragen</b> · ${P} g Protein`)}}
+ $("#e-add").onclick=()=>{buzz();ok.forEach(x=>day(eD()).meals.push({n:x.n,k:x.k,p:x.p}));eRes=[];$("#e-txt").value="";save();renderAll();toast(`<b>Eingetragen</b> · ${P} g Protein`)}}
 document.addEventListener("click",e=>{if(e.target.id==="e-go")eParse()});
 document.addEventListener("keydown",e=>{if(e.target.id==="e-txt"&&e.key==="Enter"){e.preventDefault();e.target.blur();eParse()}});
 
 /* ---------- TRAINING ---------- */
-let tSel=null;
+let tSel=null,tDay=null;
 function predType(k){const t=today();if(k<=t)return sessionType(k);let n=0;for(let d=S.start;d<t;d=addDays(d,1))if(S.days[d]&&S.days[d].td)n++;for(let d=t;d<k;d=addDays(d,1))if(isTrainDay(d))n++;return ORDER[n%4]}
-function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
- const W=$("#week");W.innerHTML="";const mon=addDays(t,-((parse(t).getDay()+6)%7));
+function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel||tDay!==t&&tSel===tDay)tSel=t;tDay=t;
+ const W=$("#week");W.innerHTML="";const mon=monK(t);
  for(let i=0;i<7;i++){const k=addDays(mon,i),wd=parse(k).getDay(),b=document.createElement("button");
   b.className="wd"+(S.trainDays.includes(wd)?" t":"")+(k===t?" today":"")+(k===tSel&&k!==t?" sel":"")+(S.days[k]&&S.days[k].td?" done":"");
   const dn=S.days[k]&&S.days[k].td,tg=dn?"✓":k<t?"":isTrainDay(k)?PLAN[predType(k)].k:"";b.innerHTML=`${WD[wd]}<b>${parse(k).getDate()}</b><i class="tg${dn?" ok":""}">${tg||"·"}</i>`;b.onclick=()=>{buzz();tSel=k;rTraining()};W.appendChild(b)}
@@ -745,7 +740,8 @@ function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
    L.innerHTML=`<div class="it"><span class="t">Erholung<small>${past?"Kein Training an dem Tag":"Kein Training geplant"}</small></span></div>`}
   else{const p=PLAN[predType(k)];$("#t-name").textContent=lbl+" · "+p.name+(isSaunaDay(k)?" + Sauna":"");$("#t-cnt").textContent=past?(dk&&dk.td?"erledigt ✓":"verpasst"):"geplant";
    L.innerHTML=p.ex.map(e=>{const lw=lastWeight(e[0],past?addDays(k,1):t),w=past&&dk&&dk.wt&&dk.wt[e[0]];return`<div class="ex"><span class="ck${past&&dk&&dk.td?" on":""}" style="opacity:.6"></span><div class="t">${e[0]}<small>${e[1]}${w?` · ${esc(w)} kg`:lw?` · zuletzt ${esc(lw)} kg`:""}</small></div></div>`}).join("")}
-  B.innerHTML=`<div class="lnk"><button data-back="1">← Heute</button></div>`;
+  const ed=past&&editable(k);B.innerHTML=`${ed?`<div class="btnrow"><button class="btn${dk&&dk.td?"":" p"}" data-late="1">${dk&&dk.td?"Erledigt ✓ · rückgängig":"Nachtragen: Training gemacht"}</button></div>`:""}<div class="lnk"><button data-back="1">← Heute</button></div>`;
+  $$("[data-late]").forEach(b=>b.onclick=()=>{buzz();const x=day(k);x.td=!x.td;save();renderAll()});
   bindTog();$$("[data-back]").forEach(b=>b.onclick=()=>{tSel=t;rTraining()});
  }
  else if(!isTrainDay(t)&&!d.lbl){const nx=nextTrain(t);$("#t-name").textContent="Heute Ruhetag";$("#t-cnt").textContent="";
@@ -755,13 +751,13 @@ function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
   L.innerHTML=`<div class="it"><span class="ck on"></span><span class="t">Heute trainiert<small>${nx?`Nächste Einheit: ${WDL[parse(nx).getDay()]} · ${PLAN[predType(nx)].name}`:""}</small></span></div>`;B.innerHTML=""}
  else{const p=PLAN[sessionType(t)],dc=p.ex.filter((_,i)=>d.t[i]).length;$("#t-name").textContent=p.name;$("#t-cnt").textContent=`${dc} / ${p.ex.length}`;
   L.innerHTML=p.ex.map((e,i)=>{const lw=lastWeight(e[0],t);return`<div class="ex"><button class="ck${d.t[i]?" on":""}" data-ex="${i}"></button><div class="t">${e[0]}<small>${e[1]}${lw?` · zuletzt ${esc(lw)} kg`:""}</small></div><input inputmode="decimal" placeholder="${/ s$/.test(e[1])?"s":"kg"}" data-wt="${esc(e[0])}" value="${esc((d.wt||{})[e[0]]||"")}"></div>`}).join("");
-  B.innerHTML=`<div class="btnrow">${d.td?`<button class="btn" data-act="trainundo">Erledigt ✓ · rückgängig</button>`:`<button class="btn p" data-act="traindone">Einheit abschließen · +60 XP</button>`}</div>`;
+  B.innerHTML=`<div class="btnrow">${d.td?`<button class="btn" data-act="trainundo">Erledigt ✓ · rückgängig</button>`:`<button class="btn p" data-act="traindone">Einheit abschließen · +60 XP</button>${d.x?`<button class="btn" data-act="trainskip" style="flex:.6">Doch nicht</button>`:""}`}</div>`;
   $$("[data-ex]").forEach(c=>c.onclick=()=>{buzz();d.t[c.dataset.ex]=!d.t[c.dataset.ex];save();rTraining()});
   $$("[data-wt]").forEach(inp=>inp.onchange=()=>{d.wt=d.wt||{};d.wt[inp.dataset.wt]=inp.value.replace(",",".");save()})}
  const SA=$("#t-sa");if(isSaunaDay(tSel)){const sd=S.days[tSel]||{},it=tSel===t;
-  SA.innerHTML=`<h3>Sauna 🔥 <span>${sd.sa?"erledigt ✓":it?"heute":"geplant"}</span></h3><div class="list"><div class="it"><span class="ck${sd.sa?" on":""}"></span><span class="t">2–3 Gänge · ca. 21 Uhr<small>${isTrainDay(tSel)?"Erst Gym, dann Sauna · viel trinken":"Viel trinken"}</small></span></div></div>${it?`<div class="btnrow">${sd.sa?`<button class="btn" data-tsa="1">Erledigt ✓ · rückgängig</button>`:`<button class="btn p" data-tsa="1">Sauna abschließen · +50 XP</button>`}</div>`:""}`;
+  SA.innerHTML=`<h3>Sauna 🔥 <span>${sd.sa?"erledigt ✓":it?"heute":"geplant"}</span></h3><div class="list"><div class="it"><span class="ck${sd.sa?" on":""}"></span><span class="t">2–3 Gänge · ${saunaT(tSel)}<small>${isTrainDay(tSel)?"Erst Gym, dann Sauna · viel trinken":"Viel trinken"}</small></span></div></div>${it?`<div class="btnrow">${sd.sa?`<button class="btn" data-tsa="1">Erledigt ✓ · rückgängig</button>`:`<button class="btn p" data-tsa="1">Sauna abschließen · +50 XP</button>`}</div>`:""}`;
   $$("[data-tsa]").forEach(c=>c.onclick=()=>{buzz();const dd=day(t);dd.sa=!dd.sa;save();renderAll();rTraining();if(dd.sa)toast(`+50 XP · <b>Sauna</b> 🔥`)})}else SA.innerHTML="";
- const st=stats();let wk=0;for(let i=0;i<7;i++){const k=addDays(t,-i);if(S.days[k]&&S.days[k].td)wk++}
+ const st=stats();let wk=0;for(let k=mon;k<=t;k=addDays(k,1))if(S.days[k]&&S.days[k].td)wk++;
  $("#t-days").innerHTML=[1,2,3,4,5,6,0].map(w=>`<button class="${S.trainDays.includes(w)?"on":""}" data-dt="${w}">${WD[w]}</button>`).join("");
  $$("[data-dt]").forEach(b=>b.onclick=()=>{buzz();const w=+b.dataset.dt,j=S.trainDays.indexOf(w);j<0?S.trainDays.push(w):S.trainDays.splice(j,1);save();renderAll()});
  S.saunaDays=S.saunaDays||[5,6];$("#t-sauna").innerHTML=[1,2,3,4,5,6,0].map(w=>`<button class="${S.saunaDays.includes(w)?"on sa":""}" data-sd="${w}">${WD[w]}</button>`).join("");
@@ -769,12 +765,14 @@ function rTraining(){const t=today(),d=day(t),n=dayNum();if(!tSel)tSel=t;
  $("#t-stats").innerHTML=`<div class="st"><b>${st.trains}</b><small>Einheiten</small></div><div class="st"><b>${wk}/${S.trainDays.length}</b><small>Diese Woche</small></div><div class="st"><b>${S.trainDays.length}×</b><small>pro Woche</small></div>`}
 
 /* ---------- ESSEN ---------- */
-function rEssen(){const t=today(),d=day(t),T=totals(t),G=S.goals;
- $("#e-sub").textContent=`Heute, ${fmtD(t)} · ${Math.max(0,G.kcal-T.kc)} kcal übrig`;
+function rEssen(){const t=eD(),d=day(t),T=totals(t),G=S.goals;
+ $("#e-day").innerHTML=[2,1,0].map(i=>addDays(today(),-i)).filter(editable).map(k=>`<button class="${k===t?"on":""}" data-ed="${k}">${k===today()?"Heute":k===addDays(today(),-1)?"Gestern":WD[parse(k).getDay()]+" "+fmtD(k)}</button>`).join("");
+ $$("[data-ed]").forEach(b=>b.onclick=()=>{buzz();eK=b.dataset.ed===today()?null:b.dataset.ed;rEssen()});
+ $("#e-sub").textContent=`${t===today()?"Heute":"Nachtragen"}, ${fmtD(t)} · ${Math.max(0,G.kcal-T.kc)} kcal übrig`;
  $("#e-rings").innerHTML=`<div class="rg"><div class="ring">${ring(74,7,T.kc/G.kcal,"#e3effa",T.kc)}</div><small>von ${G.kcal} kcal</small></div><div class="rg"><div class="ring">${ring(74,7,T.pr/G.prot,"#ffb547",T.pr+" g")}</div><small>von ${G.prot} g Protein</small></div><div class="rg"><div class="ring">${ring(74,7,T.w/(G.water*1000),"#4ef0a0",(T.w/1000).toFixed(1).replace(".",",")+" L")}</div><small>von ${G.water} L Wasser</small></div>`;
  const my=(S.myfoods||[]).filter(f=>!FOODS.some(x=>x[0]===f[0])),QF=[...my,...FOODS];
  $("#e-quick").innerHTML=QF.map((f,i)=>`<button data-qf="${i}"><b>${esc(f[0])}</b><small>${f[2]} g P · ${f[1]} kcal</small></button>`).join("");
- $$("[data-qf]").forEach(b=>b.onclick=()=>{buzz();const f=QF[b.dataset.qf];day().meals.push({n:f[0],k:f[1],p:f[2]});save();renderAll();toast(`+ <b>${esc(f[0])}</b> · ${f[2]} g Protein`)});
+ $$("[data-qf]").forEach(b=>b.onclick=()=>{buzz();const f=QF[b.dataset.qf];day(t).meals.push({n:f[0],k:f[1],p:f[2]});save();renderAll();toast(`+ <b>${esc(f[0])}</b> · ${f[2]} g Protein`)});
  const ML=$("#e-meals");ML.innerHTML=d.meals.length?d.meals.map((m,i)=>`<button class="it" data-meal="${i}"><span class="t">${esc(m.n||"Mahlzeit")}<small>${m.k||0} kcal · ${m.p||0} g Protein</small></span></button>`).join(""):`<div class="it"><span class="t" style="color:var(--dim)">Noch nichts eingetragen</span></div>`;
  $$("[data-meal]").forEach(b=>b.onclick=()=>{const m=d.meals[b.dataset.meal];sheet("Mahlzeit löschen?",`<p>${esc(m.n||"Mahlzeit")} · ${m.k||0} kcal</p>`,[["Abbrechen"],["Löschen","w",()=>{d.meals.splice(b.dataset.meal,1);save();renderAll()}]])});
  const ks=Object.keys(S.kg).sort();
@@ -787,18 +785,24 @@ function rEssen(){const t=today(),d=day(t),T=totals(t),G=S.goals;
   const lp=xy[xy.length-1];el("circle",{cx:lp[0],cy:lp[1],r:4,fill:"#e3effa"},sv)}}
 
 /* ---------- BUSINESS ---------- */
+const pjAll={};
 function rBusiness(){const t=today(),act=S.projects.filter(p=>p.status==="Aktiv").length,ot=openTodos();
- let wk=0;for(let i=0;i<7;i++)wk+=doneOn(addDays(t,-i));
+ let wk=0;for(let k=monK(t);k<=t;k=addDays(k,1))wk+=doneOn(k);
  $("#b-stats").innerHTML=`<div class="st"><b>${act}</b><small>Aktiv</small></div><div class="st"><b>${ot.length}</b><small>Offene To-dos</small></div><div class="st"><b class="f">${wk}</b><small>Diese Woche</small></div>`;
  const f=ot[0];$("#b-focus").innerHTML=f?`<div class="ic">→</div><div><b>${esc(f.t.t)}</b><small>Nächster Schritt · ${esc(f.p.name)} · +20 XP</small></div>`:`<div class="ic">✓</div><div><b>Alles erledigt</b><small>Leg den nächsten Schritt bei einem Projekt an.</small></div>`;
  const B=$("#b-list");B.innerHTML=S.projects.length?"":`<div class="it"><span class="t" style="color:var(--dim)">Noch keine Projekte</span></div>`;
  S.projects.forEach((p,pi)=>{const n=p.todos.length,dn=p.todos.filter(x=>x.d).length,box=document.createElement("div");box.className="pj";
   box.innerHTML=`<button class="h" data-pe="${pi}"><b>${esc(p.name)}</b><span class="tag ${p.status}">${p.status}</span></button>${p.stand?`<div class="st2">${esc(p.stand)}</div>`:""}
   <div class="bar g"><i style="width:${n?Math.round(100*dn/n):0}%"></i></div><div class="meta"><span>${dn} / ${n} Schritte</span><span>${n?Math.round(100*dn/n):0} %</span></div>
-  <div class="todos">${p.todos.map((x,ti)=>`<button class="todo${x.d?" d":""}" data-td="${pi}:${ti}"><span class="ck${x.d?" on":""}"></span>${esc(x.t)}</button>`).join("")}<button class="add" data-ta="${pi}">+ Schritt</button></div>`;B.appendChild(box)});
- $$("[data-td]").forEach(b=>b.onclick=()=>{buzz();const[pi,ti]=b.dataset.td.split(":").map(Number),x=S.projects[pi].todos[ti];x.d=x.d?null:t;save();renderAll();if(x.d)toast(`+20 XP · <b>Erledigt</b>`)});
+  <div class="todos">${p.todos.map((x,ti)=>({x,ti})).filter(({x},i,A)=>pjAll[p.id]||(!x.d&&A.slice(0,i).filter(y=>!y.x.d).length<3)).map(({x,ti})=>`<button class="todo${x.d?" d":""}" data-td="${pi}:${ti}"><span class="ck${x.d?" on":""}"></span>${esc(x.t)}</button>`).join("")}<div class="lnk" style="padding:0"><button data-ta="${pi}">+ Schritt</button>${n>Math.min(3,n-dn)?`<button data-pa="${pi}">${pjAll[p.id]?"Weniger":`Alle ${n} anzeigen`}</button>`:""}</div>${n?`<small style="color:var(--dim);font-size:12px">Schritt lange drücken = ändern oder löschen</small>`:""}</div>`;B.appendChild(box)});
+ $$("[data-pa]").forEach(b=>b.onclick=()=>{const id=S.projects[+b.dataset.pa].id;pjAll[id]=!pjAll[id];rBusiness()});
+ $$("[data-td]").forEach(b=>{let lp,long=false;const[pi,ti]=b.dataset.td.split(":").map(Number),x=S.projects[pi].todos[ti],ed=()=>{if(long)return;long=true;clearTimeout(lp);todoSheet(S.projects[pi],x)};
+  b.addEventListener("touchstart",()=>{long=false;lp=setTimeout(ed,600)},{passive:true});["touchend","touchmove","touchcancel"].forEach(e=>b.addEventListener(e,()=>clearTimeout(lp),{passive:true}));
+  b.addEventListener("contextmenu",e=>{e.preventDefault();ed()});
+  b.onclick=()=>{if(long){long=false;return}buzz();x.d=x.d?null:t;save();renderAll();if(x.d)toast(`+20 XP · <b>Erledigt</b>`)}});
  $$("[data-ta]").forEach(b=>b.onclick=()=>{const p=S.projects[+b.dataset.ta];sheet("Nächster Schritt",`<label>Was ist zu tun?</label><input id="f1" placeholder="z. B. 10 Leads anschreiben">`,[["Abbrechen"],["Hinzufügen","p",()=>{const v=$("#f1").value.trim();if(v){p.todos.push({t:v,d:null});save();renderAll()}}]])});
  $$("[data-pe]").forEach(b=>b.onclick=()=>pjSheet(+b.dataset.pe))}
+function todoSheet(p,x){sheet("Schritt ändern",`<label>Was ist zu tun?</label><input id="f1" value="${esc(x.t)}">`,[["Löschen","w",()=>{p.todos=p.todos.filter(y=>y!==x);save();renderAll()}],["Speichern","p",()=>{const v=$("#f1").value.trim();if(v){x.t=v;save();renderAll()}}]])}
 function pjSheet(i){const p=i>=0?S.projects[i]:{name:"",status:"Aktiv",stand:"",todos:[]};let stat=p.status;
  sheet(i>=0?"Projekt bearbeiten":"Neues Projekt",`<label>Name</label><input id="f1" value="${esc(p.name)}" placeholder="z. B. Hustler-Kalender"><label>Status</label><div class="seg3" id="f2">${["Idee","Aktiv","Pausiert","Fertig"].map(s=>`<button data-s="${s}" class="${s===stat?"on":""}">${s}</button>`).join("")}</div><label>Aktueller Stand</label><input id="f3" value="${esc(p.stand)}" placeholder="Wo stehst du gerade?">`,
  [i>=0?["Löschen","w",()=>sheet("Projekt löschen?",`<p>${esc(p.name)} mit allen Schritten löschen?</p>`,[["Abbrechen"],["Löschen","w",()=>{S.projects.splice(i,1);save();renderAll()}]])]:["Abbrechen"],
@@ -807,7 +811,7 @@ function pjSheet(i){const p=i>=0?S.projects[i]:{name:"",status:"Aktiv",stand:"",
 
 /* ---------- CASH ---------- */
 const euro=v=>(v<0?"−":"")+Math.abs(v).toLocaleString("de-DE",{minimumFractionDigits:0,maximumFractionDigits:2})+" €";
-function rCash(){bookFix();const t=today(),ym=t.slice(0,7),it=S.cash.items.filter(x=>x.d.slice(0,7)===ym),inn=it.filter(x=>x.a>0).reduce((a,x)=>a+x.a,0),out=-it.filter(x=>x.a<0).reduce((a,x)=>a+x.a,0),
+function rCash(){bookFix();const t=today(),ym=t.slice(0,7),it=S.cash.items.filter(x=>x.d.slice(0,7)===ym),own=it.filter(x=>x.acc!=="ext"),inn=own.filter(x=>x.a>0).reduce((a,x)=>a+x.a,0),out=-own.filter(x=>x.a<0).reduce((a,x)=>a+x.a,0),
  last=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate(),dOf=f=>ym+"-"+String(Math.min(f.day,last)).padStart(2,"0"),
  FX=(S.cash.fix||[]).filter(f=>!f.q&&f.a>0&&!(f.until&&ym>f.until)),open=FX.filter(f=>dOf(f)>=f.since&&!it.some(x=>x.fx===f.id)),pend=open.filter(f=>f.acc!=="ext").reduce((a,f)=>a+f.sg*f.a,0),left=inn-out+pend;
  const fs=FX.reduce((a,f)=>a+(f.sg<0&&f.since<=ym+"-31"?f.a:0),0);$("#c-fsum").textContent=euro(fs)+" / Monat raus";
@@ -816,50 +820,52 @@ function rCash(){bookFix();const t=today(),ym=t.slice(0,7),it=S.cash.items.filte
   const end=f.until&&ym>f.until,ut=f.until?" · bis "+MON[+f.until.slice(5)-1].slice(0,3)+" "+f.until.slice(2,4):"";const st=end?"abbezahlt ✓":f.q?'<span style="color:var(--amb)">fehlt noch · antippen</span>':fut?"ab "+fmtD(f.since):bk?"✓ gebucht":dd===0?"heute":dd>0?"in "+dd+" Tag"+(dd>1?"en":""):"wieder nächsten Monat";
   return`<button class="cash" data-fx="${f.id}"><span class="t">${esc(f.n)}<small>${f.q?"":"am "+f.day+". · "}${st}${end?"":ut}${f.acc==="ext"?" · eigenes Konto":(f.acc||"giro")!=="giro"?" · "+esc((accOf(f.acc)||{}).n||""):""}</small></span><span class="a ${f.sg>0?"up":"dn"}" style="${bk||fut||end?"opacity:.5":""}">${f.a>0?(f.sg>0?"+":"−")+euro(f.a):"?"}</span></button>`}).join("")||empty("Noch keine Fixkosten");
  $$("[data-fx]").forEach(b=>b.onclick=()=>{buzz();fixSheet(S.cash.fix.find(f=>f.id===b.dataset.fx))});
- const nx=open.filter(f=>f.sg<0&&f.acc!=="ext").sort((a,b)=>a.day-b.day)[0],tot=S.cash.acc.reduce((a,x)=>a+x.bal,0);
- $("#c-sub").innerHTML=nx?`<span style="color:var(--amb)">Nächste Abbuchung: ${esc(nx.n)} −${euro(nx.a)} am ${nx.day}.</span>`:`<span style="color:var(--dim)">auf allen Konten</span>`;
+ const nx=open.filter(f=>f.sg<0&&f.acc!=="ext").sort((a,b)=>a.day-b.day)[0];
+ const wage=S.cash.fix.find(f=>f.sg>0&&(f.q||!(f.a>0))),noW=!S.cash.fix.some(f=>f.sg>0);
+ $("#c-pay").innerHTML=wage||noW?`<div class="btnrow"><button class="btn p" id="c-wage">Lohn eintragen, damit der Stand stimmt</button></div>`:"";
+ const wb=$("#c-wage");if(wb)wb.onclick=()=>fixSheet(wage||{n:"Lohn",a:0,day:1,sg:1,since:today(),nw:1});
+ $("#c-sub").innerHTML=nx?`<span style="color:var(--amb)">Nächste Abbuchung: ${esc(nx.n)} −${euro(nx.a)} am ${nx.day}.</span>`:"";
  const pa=id=>open.filter(f=>(f.acc||"giro")===id).reduce((a,f)=>a+f.sg*f.a,0);
  $("#c-acc").innerHTML=S.cash.acc.map(a=>{const p=pa(a.id),af=a.bal+p;return`<button class="st" data-acc="${a.id}" style="text-align:left;font:inherit;color:inherit"><b style="font-size:19px;${a.bal<0?"color:var(--red)":""}">${euro(a.bal)}</b><small>${esc(a.n)}</small>${p?`<small style="display:block;margin-top:4px;color:${af<0?"var(--red)":"var(--amb)"}">nach Abb.: ${euro(af)}</small>`:""}</button>`}).join("");
  $$("[data-acc]").forEach(b=>b.onclick=()=>{buzz();accSheet(accOf(b.dataset.acc))});
  $("#c-mon").textContent=MON[parse(t).getMonth()]+" "+t.slice(0,4);
- $("#c-left").textContent=euro(tot);$("#c-left").style.color=tot<0?"var(--red)":"";
  $("#c-stats").innerHTML=`<div class="st"><b class="up" style="font-size:19px">${euro(inn)}</b><small>Rein</small></div><div class="st"><b class="dn" style="font-size:19px">${euro(out)}</b><small>Raus</small></div><div class="st"><b style="font-size:19px;${left<0?"color:var(--red)":""}">${euro(left)}</b><small>Übrig</small></div>`;
  const BZ=it.filter(x=>x.cat==="Business"),bin=BZ.filter(x=>x.a>0).reduce((a,x)=>a+x.a,0),bout=-BZ.filter(x=>x.a<0).reduce((a,x)=>a+x.a,0);
  $("#c-bsum").textContent=euro(bin-bout)+" diesen Monat";
  $("#c-biz").innerHTML=BZ.length?`<div class="cash"><span class="t">Rein ${euro(bin)} · Raus ${euro(bout)}</span></div>`+BZ.slice().reverse().map(x=>`<div class="cash"><span class="t">${esc(x.n||"Business")}<small>${fmtD(x.d)}</small></span><span class="a ${x.a>0?"up":"dn"}">${x.a>0?"+":""}${euro(x.a)}</span></div>`).join(""):empty("Noch kein Business-Umsatz");
  const L=$("#c-list");L.innerHTML=it.length?it.slice().reverse().map(x=>`<button class="cash" data-ci="${S.cash.items.indexOf(x)}"><span class="t">${esc(x.n||(x.a>0?"Einnahme":"Ausgabe"))}<small>${fmtD(x.d)}${x.cat?" · "+esc(x.cat):""}</small></span><span class="a ${x.a>0?"up":"dn"}">${x.a>0?"+":""}${euro(x.a)}</span></button>`).join(""):empty("Noch keine Einträge");
- $$("[data-ci]").forEach(b=>b.onclick=()=>{const i=+b.dataset.ci;sheet("Eintrag löschen?",`<p>${esc(S.cash.items[i].n||"Eintrag")} · ${euro(S.cash.items[i].a)}</p>`,[["Abbrechen"],["Löschen","w",()=>{const x=S.cash.items[i];if(x.acc)accMv(x.acc,-x.a);S.cash.items.splice(i,1);save();rCash()}]])})}
-function fixSheet(f){const nw=!f;f=f||{id:"f"+Date.now(),n:"",a:0,day:1,sg:-1,since:today()};let sg=f.sg;
- sheet(nw?"Fixkosten / Lohn":"Fix bearbeiten",`<label>Was</label><input id="f1" value="${esc(f.n)}" placeholder="z. B. Netflix, Lohn"><label>Betrag in € pro Monat</label><input id="f2" inputmode="decimal" value="${f.a||""}" placeholder="0"><label>Tag im Monat</label><input id="f3" inputmode="numeric" value="${f.q&&!f.day?"":f.day}" placeholder="1–31"><label>Konto</label><div class="seg3" id="f6">${S.cash.acc.map(a=>`<button data-a="${a.id}" class="${(f.acc||"giro")===a.id?"on":""}">${esc(a.n)}</button>`).join("")}<button data-a="ext" class="${f.acc==="ext"?"on":""}">Eigenes Konto</button></div><label>Letzte Rate (optional, bei Krediten/Raten)</label><input id="f5" type="month" value="${f.until||""}"><label>Art</label><div class="seg3" id="f4"><button data-s="-1" class="${sg<0?"on":""}">Ausgabe</button><button data-s="1" class="${sg>0?"on":""}">Einnahme</button></div>`,
- [nw?["Abbrechen"]:["Löschen","w",()=>{S.cash.fix=S.cash.fix.filter(x=>x.id!==f.id);save();rCash()}],["Speichern","p",()=>{const a=parseFloat($("#f2").value.replace(",",".")),d=parseInt($("#f3").value,10),n=$("#f1").value.trim();if(!n||!(a>0)||!(d>=1&&d<=31))return toast("Name, Betrag und Tag ausfüllen");
+ $$("[data-ci]").forEach(b=>b.onclick=()=>{const i=+b.dataset.ci;sheet("Eintrag löschen?",`<p>${esc(S.cash.items[i].n||"Eintrag")} · ${euro(S.cash.items[i].a)}</p>`,[["Abbrechen"],["Löschen","w",()=>{const x=S.cash.items[i];if(x.fx)S.cash.skip.push(x.fx+"|"+x.d.slice(0,7));if(x.acc)accMv(x.acc,-x.a);S.cash.items.splice(i,1);save();rCash()}]])})}
+function fixSheet(f){const nw=!f||!!f.nw;f=nw?{n:"",a:0,day:1,sg:-1,since:today(),...f,id:"f"+Date.now()}:f;delete f.nw;let sg=f.sg;
+ sheet(nw?"Fixkosten / Lohn":"Fix bearbeiten",`<label>Was</label><input id="f1" value="${esc(f.n)}" placeholder="z. B. Netflix, Lohn"><label>Betrag in € pro Monat</label><input id="f2" inputmode="decimal" value="${f.a?de(f.a):""}" placeholder="0"><label>Tag im Monat</label><input id="f3" inputmode="numeric" value="${f.q&&!f.day?"":f.day}" placeholder="1–31"><label>Konto</label><div class="seg3" id="f6">${S.cash.acc.map(a=>`<button data-a="${a.id}" class="${(f.acc||"giro")===a.id?"on":""}">${esc(a.n)}</button>`).join("")}<button data-a="ext" class="${f.acc==="ext"?"on":""}">Eigenes Konto</button></div><label>Letzte Rate (optional, bei Krediten/Raten)</label><input id="f5" type="month" value="${f.until||""}"><label>Art</label><div class="seg3" id="f4"><button data-s="-1" class="${sg<0?"on":""}">Ausgabe</button><button data-s="1" class="${sg>0?"on":""}">Einnahme</button></div>`,
+ [nw?["Abbrechen"]:["Löschen","w",()=>{sheet("Fixkosten löschen?",`<p>${esc(f.n)} · schon gebuchte Einträge bleiben.</p>`,[["Abbrechen"],["Löschen","w",()=>{S.cash.fix=S.cash.fix.filter(x=>x.id!==f.id);save();rCash()}]]);return false}],["Speichern","p",()=>{const a=pn($("#f2").value),d=parseInt($("#f3").value,10),n=$("#f1").value.trim();if(!n||!(a>0)||!(d>=1&&d<=31))return toast("Name, Betrag und Tag ausfüllen");
   Object.assign(f,{n,a,day:d,sg,until:$("#f5").value||null,acc:($("#f6 .on")||{}).dataset?.a||"giro"});delete f.q;if(nw)S.cash.fix.push(f);save();rCash();toast("<b>Gespeichert</b>")}]]);
  $$("#f4 button").forEach(b=>b.onclick=()=>{sg=+b.dataset.s;$$("#f4 button").forEach(x=>x.classList.toggle("on",x===b))});
  $$("#f6 button").forEach(b=>b.onclick=()=>$$("#f6 button").forEach(x=>x.classList.toggle("on",x===b)))}
 function accSheet(a){const o=S.cash.acc.filter(x=>x!==a);
- sheet(a.n,`<label>Kontostand jetzt in €</label><input id="f1" inputmode="decimal" value="${a.bal}"><label>Umbuchen (z. B. Abheben, Revolut aufladen)</label><input id="f2" inputmode="decimal" placeholder="Betrag"><div class="seg3" id="f3">${o.map((x,i)=>`<button data-t="${x.id}" class="${i?"":"on"}">→ ${esc(x.n)}</button>`).join("")}</div>`,
- [["Abbrechen"],["Speichern","p",()=>{const v=parseFloat($("#f1").value.replace(",",".")),m=parseFloat(($("#f2").value||"").replace(",","."));if(!isNaN(v))a.bal=v;
+ sheet(a.n,`<label>Kontostand jetzt in €</label><input id="f1" inputmode="decimal" value="${de(a.bal)}"><label>Umbuchen (z. B. Abheben, Revolut aufladen)</label><input id="f2" inputmode="decimal" placeholder="Betrag"><div class="seg3" id="f3">${o.map((x,i)=>`<button data-t="${x.id}" class="${i?"":"on"}">→ ${esc(x.n)}</button>`).join("")}</div>`,
+ [["Abbrechen"],["Speichern","p",()=>{const v=pn($("#f1").value),m=pn($("#f2").value);if(!isNaN(v))a.bal=v;
   if(m>0){const to=($("#f3 .on")||{}).dataset?.t;accMv(a.id,-m);accMv(to,m);toast(`<b>${euro(m)}</b> → ${esc(accOf(to).n)}`)}save();rCash()}]]);
  $$("#f3 button").forEach(b=>b.onclick=()=>$$("#f3 button").forEach(x=>x.classList.toggle("on",x===b)))}
 const CATS={"-1":["Essen & Trinken","Lebensmittel","Auto & Tanken","Business","Freizeit & Shopping"],"1":["Gehalt Amazon","Business","Sonstiges"]};
 function cashSheet(sign){let cat="";const catH=()=>CATS[sign].map(c=>`<button data-c="${esc(c)}" class="${c===cat?"on":""}">${esc(c)}</button>`).join("");
  sheet("Eintragen",`<div class="seg3" id="f0"><button data-s="-1" class="${sign<0?"on":""}">− Raus</button><button data-s="1" class="${sign>0?"on":""}">+ Rein</button></div><label>Betrag in €</label><input id="f1" inputmode="decimal" placeholder="0"><label>Kategorie</label><div class="seg3 cats" id="f4" style="flex-wrap:wrap">${catH()}</div><label>Notiz (optional)</label><input id="f2" placeholder="z. B. Tanken Shell"><label>Konto</label><div class="seg3" id="f6">${S.cash.acc.map(x=>`<button data-a="${x.id}" class="${x.id==="giro"?"on":""}">${esc(x.n)}</button>`).join("")}</div>`,
- [["Abbrechen"],["Speichern","p",()=>{const a=parseFloat($("#f1").value.replace(",","."));if(!(a>0)||!cat){toast(cat?"<b>Betrag fehlt</b>":"<b>Kategorie wählen</b>");return false}const ac=($("#f6 .on")||{}).dataset?.a||"giro";S.cash.items.push({d:today(),a:sign*a,n:$("#f2").value.trim()||cat,cat,acc:ac});accMv(ac,sign*a);save();rCash();toast("<b>Eingetragen</b>")}]]);
+ [["Abbrechen"],["Speichern","p",()=>{const a=pn($("#f1").value);if(!(a>0)||!cat){toast(cat?"<b>Betrag fehlt</b>":"<b>Kategorie wählen</b>");return false}const ac=($("#f6 .on")||{}).dataset?.a||"giro";S.cash.items.push({d:today(),a:sign*a,n:$("#f2").value.trim()||cat,cat,acc:ac});accMv(ac,sign*a);save();rCash();toast("<b>Eingetragen</b>")}]]);
  const bindC=()=>$$("#f4 button").forEach(b=>b.onclick=()=>{cat=b.dataset.c;$$("#f4 button").forEach(x=>x.classList.toggle("on",x===b))});bindC();
  $$("#f0 button").forEach(b=>b.onclick=()=>{sign=+b.dataset.s;cat="";$$("#f0 button").forEach(x=>x.classList.toggle("on",x===b));$("#f4").innerHTML=catH();bindC()});
  $$("#f6 button").forEach(b=>b.onclick=()=>$$("#f6 button").forEach(x=>x.classList.toggle("on",x===b)))}
 
 /* ---------- ICH ---------- */
-function rIch(){const st=stats(),lo=100*(st.lvl-1)**2,hi=100*st.lvl**2;
+function rIch(){rSync();const st=stats(),lo=100*(st.lvl-1)**2,hi=100*st.lvl**2;
  $("#y-sub").textContent=`Tag ${dayNum()} seit dem Neustart am ${fmtD(S.start)}`;
  $("#y-lvl").textContent=`LEVEL ${st.lvl}`;$("#y-title").textContent=title(st.lvl);$("#y-xpb").style.width=Math.round(100*(st.xp-lo)/(hi-lo))+"%";
  $("#y-xpt").textContent=`${st.xp} XP gesamt`;$("#y-xpn").textContent=`Noch ${hi-st.xp} bis Level ${st.lvl+1}`;
  msRow($("#y-ms"),st.best,st.streak,MS);
- $("#y-stats").innerHTML=`<div class="kv"><span>Aktueller Streak</span><b>${st.streak} Tage</b></div><div class="kv"><span>Bester Streak</span><b>${st.best} Tage</b></div><div class="kv"><span>Perfekte Tage</span><b>${st.perfect}</b></div><div class="kv"><span>Trainings</span><b>${st.trains}</b></div>`;
+ $("#y-best").textContent=`Bester Streak: ${st.best} ${st.best===1?"Tag":"Tage"}`;
  $("#y-goals").innerHTML=[["kcal","Kalorien","kcal"],["prot","Protein","g"],["water","Wasser","L"]].map(([k,l,u])=>`<button class="kv" data-goal="${k}"><span>${l}</span><b>${String(S.goals[k]).replace(".",",")} ${u}</b></button>`).join("");
- $$("[data-goal]").forEach(b=>b.onclick=()=>{const k=b.dataset.goal;sheet("Ziel ändern",`<label>Neuer Wert</label><input id="f1" inputmode="decimal" value="${S.goals[k]}">`,[["Abbrechen"],["Speichern","p",()=>{const v=parseFloat($("#f1").value.replace(",","."));if(v>0){S.goals[k]=v;save();renderAll()}}]])});
+ $$("[data-goal]").forEach(b=>b.onclick=()=>{const k=b.dataset.goal;sheet("Ziel ändern",`<label>Neuer Wert</label><input id="f1" inputmode="decimal" value="${de(S.goals[k])}">`,[["Abbrechen"],["Speichern","p",()=>{const v=pn($("#f1").value);if(v>0){S.goals[k]=v;save();renderAll()}}]])});
  $("#y-supps").innerHTML=S.supps.map((s,i)=>`<button class="kv" data-sp="${i}"><span style="color:var(--fg)">${esc(s.name)}</span><b style="color:var(--dim);font-weight:500">${s.every===0?"bei Bedarf":s.every===1?"täglich":"alle "+s.every+" Tage"}</b></button>`).join("")||`<div class="kv"><span>Keine</span></div>`;
  $$("[data-sp]").forEach(b=>b.onclick=()=>suppSheet(+b.dataset.sp))}
-function msRow(node,best,cur,list){const nx=list.find(m=>m>cur);node.innerHTML=list.map(m=>`<div class="m${best>=m?" done":m===nx?" next":""}"><b>${m}</b>${m===1?"Tag":"Tage"}</div>`).join("")}
+function msRow(node,best,cur,list){const nx=list.find(m=>m>cur);node.innerHTML=list.map(m=>`<div class="m${best>=m?" done":m===nx?" nxt":""}"><b>${m}</b>${m===1?"Tag":"Tage"}</div>`).join("")}
 function suppSheet(i){const s=i>=0?S.supps[i]:{name:"",every:1,hint:""};
  sheet(i>=0?"Supplement ändern":"Neues Supplement",`<label>Name</label><input id="f1" value="${esc(s.name)}"><label>Rhythmus in Tagen (1 = täglich, 0 = bei Bedarf)</label><input id="f2" inputmode="numeric" value="${s.every}"><label>Hinweis (optional)</label><input id="f3" value="${esc(s.hint||"")}" placeholder="z. B. abends">`,
  [i>=0?["Löschen","w",()=>{S.supps.splice(i,1);save();renderAll()}]:["Abbrechen"],["Speichern","p",()=>{const n=$("#f1").value.trim(),e=Math.max(0,parseInt($("#f2").value)||0),h=$("#f3").value.trim();if(!n)return;
@@ -869,13 +875,13 @@ function suppSheet(i){const s=i>=0?S.supps[i]:{name:"",every:1,hint:""};
 function rPriv(){const L=$("#priv-list");L.innerHTML="";const PM=[1,3,7,14,30,60,90,180,365];
  for(const[id,p]of Object.entries(S.prot)){const dd=protDays(p),days=Math.floor(dd),hrs=Math.floor((dd-days)*24),box=document.createElement("div");
   box.className="card pc";box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">${esc(p.name)}</b><span class="x g">Best ${Math.max(p.best,days)} T</span></div>
-  <div class="cd">${days}<small>Tage</small>${hrs}<small>Std</small></div><div style="font-size:13px;color:var(--dim)"><b style="color:var(--fg)">Tag ${diff(p.since.slice(0,10),today())+1}</b> · Clean seit ${fmtD(p.since.slice(0,10))} · ${(p.log||[]).length} Resets</div>
-  <div class="ms" data-pm="${id}"></div><div class="btnrow"><button class="btn" data-ren="${id}">Umbenennen</button><button class="btn w" data-rel="${id}">Rückfall</button></div>`;L.appendChild(box);
+  <div class="cd">${days}<small>Tage</small>${hrs}<small>Std</small></div><div style="font-size:13px;color:var(--dim)"><b style="color:var(--fg)">Tag ${diff(p.since.slice(0,10),key(new Date()))+1}</b> · Seit ${fmtD(p.since.slice(0,10))} · ${(p.log||[]).length} Resets</div>
+  <div class="ms" data-pm="${id}"></div><div class="btnrow"><button class="btn" data-ren="${id}">Umbenennen</button><button class="btn w" data-rel="${id}">Zurücksetzen</button></div>`;L.appendChild(box);
   msRow(box.querySelector("[data-pm]"),Math.max(p.best,days),days,PM)}
- $$("[data-rel]").forEach(b=>b.onclick=()=>{const p=S.prot[b.dataset.rel];sheet("Rückfall eintragen?",`<p>Der Zähler startet neu. Dein Bestwert (${Math.max(p.best,Math.floor(protDays(p)))} Tage) und deine XP bleiben.</p><p style="color:var(--dim);margin-top:8px">Kein Drama. Neu starten ist der Move.</p>`,
+ $$("[data-rel]").forEach(b=>b.onclick=()=>{const p=S.prot[b.dataset.rel];sheet("Zähler zurücksetzen?",`<p>Der Zähler startet neu. Dein Bestwert (${Math.max(p.best,Math.floor(protDays(p)))} Tage) und deine XP bleiben.</p><p style="color:var(--dim);margin-top:8px">Kein Drama. Neu starten ist der Move.</p>`,
   [["Abbrechen"],["Neu starten","w",()=>{const dd=protDays(p);p.best=Math.max(p.best,Math.floor(dd));p.log=p.log||[];p.log.push({at:new Date().toISOString(),days:dd});const n=new Date();p.since=key(n)+"T"+pad(n.getHours())+":"+pad(n.getMinutes());save();renderAll();rPriv()}]])});
  $$("[data-ren]").forEach(b=>b.onclick=()=>{const p=S.prot[b.dataset.ren];sheet("Codename",`<label>Name (sieht nur du)</label><input id="f1" value="${esc(p.name)}">`,[["Abbrechen"],["Speichern","p",()=>{const v=$("#f1").value.trim();if(v){p.name=v;save();rPriv()}}]])})}
-function openPriv(){rPriv();$("#priv").classList.add("on")}
+function openPriv(){rPriv();const pl=$("#priv-plan");pl.value=S.plan||"";pl.oninput=()=>{S.plan=pl.value;save()};$("#priv").classList.add("on")}
 let lp;const db=$("#daybtn");
 db.addEventListener("touchstart",()=>{lp=setTimeout(()=>{buzz();openPriv()},700)},{passive:true});
 ["touchend","touchmove","touchcancel"].forEach(e=>db.addEventListener(e,()=>clearTimeout(lp),{passive:true}));
@@ -884,28 +890,29 @@ db.addEventListener("contextmenu",e=>{e.preventDefault();openPriv()});
 /* ---------- sheet ---------- */
 function sheet(ttl,html,btns){const sh=$("#sheet");sh.innerHTML=`<h4>${ttl}</h4>${html}<div class="btnrow" style="margin-top:20px">${btns.map((b,i)=>`<button class="btn ${b[1]||""}" data-b="${i}">${b[0]}</button>`).join("")}</div>`;
  $("#ov").classList.add("on");btns.forEach((b,i)=>sh.querySelector(`[data-b="${i}"]`).onclick=()=>{if(b[2]&&b[2]()===false)return;$("#ov").classList.remove("on")});
- const f=sh.querySelector("input");f&&setTimeout(()=>f.focus(),80)}
-$("#ov").onclick=e=>{if(e.target.id==="ov")$("#ov").classList.remove("on")};
+ const f=sh.querySelector("input");f&&setTimeout(()=>f.focus(),80);return false}
+$("#ov").onclick=e=>{if(e.target.id!=="ov")return;$("#ov").classList.remove("on");if(cur==="welt"&&tvPaused){tvPaused=false;showTV()}};
 
 /* ---------- actions ---------- */
-function waterSheet(){sheet("Wasser korrigieren",`<label>Heute getrunken (ml)</label><input id="f1" inputmode="numeric" value="${day().w}">`,[["Abbrechen"],["Speichern","p",()=>{const v=parseInt($("#f1").value);if(v>=0&&v<=10000){day().w=v;save();renderAll();toast("<b>Wasser</b> korrigiert")}}]])}
+function waterSheet(k=today()){sheet("Wasser korrigieren",`<label>Getrunken am ${fmtD(k)} (ml)</label><input id="f1" inputmode="numeric" value="${day(k).w}">`,[["Abbrechen"],["Speichern","p",()=>{const v=Math.round(pn($("#f1").value));if(v>=0&&v<=10000){day(k).w=v;save();renderAll();toast("<b>Wasser</b> korrigiert")}}]])}
 const ACT={
  meal:()=>sheet("Mahlzeit eintragen",`<label>Was</label><input id="f1" placeholder="z. B. Hähnchen mit Reis"><label>Kalorien</label><input id="f2" inputmode="numeric" placeholder="650"><label>Protein (g)</label><input id="f3" inputmode="numeric" placeholder="45">`,
-  [["Abbrechen"],["Eintragen","p",()=>{const nm={n:$("#f1").value.trim(),k:parseInt($("#f2").value)||0,p:parseInt($("#f3").value)||0};day().meals.push(nm);if(nm.n){S.myfoods=(S.myfoods||[]).filter(f=>f[0]!==nm.n);S.myfoods.unshift([nm.n,nm.k,nm.p]);S.myfoods=S.myfoods.slice(0,10)}save();renderAll();toast("<b>Eingetragen</b>")}]]),
- w250:()=>{day().w+=250;save();renderAll();toast("+250 ml <b>Wasser</b>")},
- w500:()=>{day().w+=500;save();renderAll();toast("+500 ml <b>Wasser</b>")},
- kg:()=>sheet("Gewicht",`<label>Kilogramm heute</label><input id="f1" inputmode="decimal" placeholder="80,0">`,[["Abbrechen"],["Speichern","p",()=>{const v=parseFloat($("#f1").value.replace(",","."));if(v>20){S.kg[today()]=v;save();renderAll()}}]]),
+  [["Abbrechen"],["Eintragen","p",()=>{const nm={n:$("#f1").value.trim(),k:Math.max(0,Math.round(pn($("#f2").value))||0),p:Math.max(0,Math.round(pn($("#f3").value))||0)};if(!nm.k&&!nm.p){toast("Kalorien oder Protein eintragen");return false}day(eD()).meals.push(nm);if(nm.n){S.myfoods=(S.myfoods||[]).filter(f=>f[0]!==nm.n);S.myfoods.unshift([nm.n,nm.k,nm.p]);S.myfoods=S.myfoods.slice(0,10)}save();renderAll();toast("<b>Eingetragen</b>")}]]),
+ w250:()=>{day(eD()).w+=250;save();renderAll();toast("+250 ml <b>Wasser</b>")},
+ w500:()=>{day(eD()).w+=500;save();renderAll();toast("+500 ml <b>Wasser</b>")},
+ kg:()=>sheet("Gewicht",`<label>Kilogramm heute</label><input id="f1" inputmode="decimal" placeholder="80,0">`,[["Abbrechen"],["Speichern","p",()=>{const v=pn($("#f1").value);if(!(v>20&&v<400)){toast("Gewicht prüfen");return false}{S.kg[today()]=v;save();renderAll()}}]]),
  traindone:()=>{day().td=true;save();renderAll();toast("+60 XP · <b>Einheit erledigt</b>")},
  trainundo:()=>{day().td=false;save();renderAll()},
+ trainskip:()=>{delete day().x;save();renderAll()},
  trainanyway:()=>{day().x=true;save();renderAll()},
  agadd:()=>agSheet(null),suppadd:()=>suppSheet(-1),pjadd:()=>pjSheet(-1),cadd:()=>cashSheet(-1),cin:()=>cashSheet(1),cfix:()=>fixSheet(),cout:()=>cashSheet(-1),
- priv:openPriv,privclose:()=>$("#priv").classList.remove("on"),
+ sync:()=>syncSheet(),priv:openPriv,privclose:()=>$("#priv").classList.remove("on"),
  export:()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`jarvis-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove()},
  import:()=>$("#imp").click(),
- reset:()=>sheet("Alles zurücksetzen?",`<p>Löscht alle Einträge, XP, Projekte, Cash und Protokolle. Tag 1 wird heute.</p>`,[["Abbrechen"],["Alles löschen","w",()=>{S=fresh();S.start=today();for(const p of Object.values(S.prot))p.since=today()+"T00:00";save();lastLvl=null;renderAll()}]]),
+ reset:()=>sheet("Alles zurücksetzen?",`<p>Löscht alle Einträge, XP, Projekte, Cash und Protokolle. Tag 1 wird heute.</p>`,[["Abbrechen"],["Alles löschen","w",()=>{S=normalize(fresh());save();lastLvl=null;renderAll()}]]),
  wrefresh:loadWorld};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&ACT[b.dataset.act])ACT[b.dataset.act]();const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
-$("#imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o&&o.v){S=o;if(!S.projects)S.projects=[];save();renderAll();toast("<b>Import ok</b>")}}catch(_){toast("Datei ungültig")}e.target.value=""};
+$("#imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o&&o.v){S=normalize(o);bookFix();save();lastLvl=null;renderAll();toast("<b>Import ok</b>")}}catch(_){toast("Datei ungültig")}e.target.value=""};
 
 /* ---------- nav ---------- */
 const R={heute:rHeute,training:rTraining,essen:rEssen,business:rBusiness,cash:rCash,welt:loadWorld,ich:rIch};
@@ -967,8 +974,8 @@ function step(d){const bx=$("#l3 .box");if(bx){bx.classList.add("out");setTimeou
 function nsRow(x,id){return`<button class="ns" data-nw="${id}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:""}<div><em>${esc(x.top||x.src||"")}</em><b>${esc(x.title)}</b><small>${esc(x.src||"")}${x.at?" · "+ago(x.at):""}</small></div></button>`}
 let NW=[];
 function rWelt(){const W=WD2||{},B=$("#w-body");
- $("#w-upd").textContent=W.at?`Briefing · Stand ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr`:"Noch keine Daten";
- $("#w-src").textContent="Quellen: tagesschau.de, heise online, clever-tanken.de, CoinGecko, Yahoo Finance, alternative.me · Erde: NASA · Nur Info, keine Anlageberatung.";
+ $("#w-upd").textContent=W.at?`Briefing · ${WD[new Date(W.at).getDay()]} ${new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr`:"Noch keine Daten";$("#w-age").textContent=W.at?"Stand "+ago(W.at):"—";
+ $("#w-src").textContent="Quellen: tagesschau.de, heise online, clever-tanken.de, CoinGecko, Yahoo Finance, Stooq, alternative.me · Erde: NASA · Nur Info, keine Anlageberatung.";
  const key=x=>(x.title||"").toLowerCase().slice(0,40),seen=new Set(),take=(l,n)=>(l||[]).filter(x=>x&&x.title&&!seen.has(key(x))&&seen.add(key(x))).slice(0,n);
  deck=take(W.news,5);di=Math.min(di,Math.max(0,deck.length-1));tvPaused=false;NW=[];
  const sec=(t,l)=>{if(!l.length)return"";const s=NW.length;NW.push(...l);return`<h3>${t}</h3><div class="list">${l.map((x,i)=>nsRow(x,s+i)).join("")}</div>`};
@@ -980,7 +987,7 @@ function rWelt(){const W=WD2||{},B=$("#w-body");
  let h="";
  const F=(W.fuel||[]).filter(x=>x.e5||x.splus);if(F.length){const ks=[["e5","Super E5"],["splus","Super Plus"]],mn={};ks.forEach(([k])=>mn[k]=Math.min(...F.map(x=>x[k]||9)));
   const pr=(x,k)=>x[k]?`<td style="${x[k]===mn[k]?"color:var(--grn);font-weight:700":""}">${x[k].toFixed(3).replace(".",",")}${k==="splus"&&x.splusX?"*":""}</td>`:"<td style=\"color:var(--dim)\">–</td>";
-  h+=`<h3>Tanken Mering <span>clever-tanken</span></h3><div class="list"><table style="width:100%;border-collapse:collapse;font-size:14px;text-align:right"><tr style="color:var(--dim);font-size:12px"><td style="text-align:left">Tankstelle</td>${ks.map(k=>`<td>${k[1]}</td>`).join("")}</tr>${F.map(x=>`<tr style="border-top:1px solid rgba(255,255,255,.06)${x.brand==="Shell"?";color:var(--c)":""}"><td style="text-align:left;padding:8px 0"><b>${esc(x.brand)}</b><br><small style="color:var(--dim)">${esc(x.addr||"")}</small></td>${ks.map(([k])=>pr(x,k)).join("")}</tr>`).join("")}</table></div><p style="color:var(--dim);font-size:12px">Grün = am günstigsten${F.some(x=>x.splusX)?" · * Premium (V-Power/Ultimate), kein reines Super Plus":""} · Stand ${W.at?new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):""} Uhr</p>`}
+  h+=`<h3>Tanken Mering <span>clever-tanken</span></h3><div class="list"><table class="fuel" style="width:100%;border-collapse:collapse;font-size:14px;text-align:right"><tr style="color:var(--dim);font-size:12px"><td style="text-align:left">Tankstelle</td>${ks.map(k=>`<td>${k[1]}</td>`).join("")}</tr>${F.map(x=>`<tr style="border-top:1px solid rgba(255,255,255,.06)${x.brand==="Shell"?";color:var(--c)":""}"><td style="text-align:left;padding:8px 0"><b>${esc(x.brand)}</b><br><small style="color:var(--dim)">${esc(x.addr||"")}</small></td>${ks.map(([k])=>pr(x,k)).join("")}</tr>`).join("")}</table></div><p style="color:var(--dim);font-size:12px">Grün = am günstigsten${F.some(x=>x.splusX)?" · * Premium (V-Power/Ultimate), kein reines Super Plus":""} · Stand ${W.at?new Date(W.at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):""} Uhr</p>`}
  if(m)h+=`<h3>Märkte <span>24 h</span></h3><div class="mk">${m}</div>`;
  if(W.runners&&W.runners.length)h+=`<h3>Runner heute <span>Meme-Coins</span></h3><div class="list">${W.runners.slice(0,3).map(c=>`<div class="cr"><b>${esc(c.name)}<small>${esc(String(c.sym).toUpperCase())}${c.vr>.5?' · <span style="color:var(--amb)">Volumen hoch</span>':""}</small></b>${spark(c.spark,(c.chg||0)>=0)}<div class="p">${eur(c.price)}${pct(c.chg)}</div></div>`).join("")}</div><p class="note" style="margin-top:8px">Zeigt Schwung, keine Vorhersage.</p>`;
  h+=sec("Politik &amp; Welt",take([...(W.news||[]),...(W.intl||[])],6));
@@ -992,10 +999,69 @@ async function loadWorld(){if(!WD2){try{WD2=JSON.parse(localStorage.getItem("jar
  try{const j=await getJSON("world.json?t="+Date.now());WD2=j;try{localStorage.setItem("jarvis-world2",JSON.stringify(j))}catch(_){}}catch(_){}
  rWelt()}
 
+/* ================= SYNC (Supabase) =================
+   url + öffentlicher Schlüssel (publishable/anon) dürfen im Code stehen, der Zugriff ist per Login + RLS gesperrt. Niemals den secret/service_role-Schlüssel eintragen. */
+const SB={url:"",key:""},AKEY="jarvis-sb",BKEY="jarvis-sync-base";
+const rdJ=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(_){return null}},wrJ=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
+let auth=rdJ(AKEY),syBusy=false,syAgain=false,syT=null,syMsg="",syAsk=false;
+const canon=v=>Array.isArray(v)?"["+v.map(canon).join()+"]":v&&typeof v==="object"?"{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join()+"}":JSON.stringify(v===undefined?null:v);
+const isO=v=>v&&typeof v==="object"&&!Array.isArray(v),copy=v=>v===undefined?v:JSON.parse(JSON.stringify(v));
+/* Drei-Wege-Abgleich: b = letzter gemeinsamer Stand, l = dieses Gerät, r = Konto */
+function merge3(b,l,r,k){
+ if(canon(l)===canon(r)||canon(r)===canon(b))return copy(l);if(canon(l)===canon(b))return copy(r);
+ if(isO(l)&&isO(r)){b=isO(b)?b:{};const o={};for(const x of new Set([...Object.keys(r),...Object.keys(l)])){const v=merge3(b[x],l[x],r[x],x);if(v!==undefined)o[x]=v}return o}
+ if(Array.isArray(l)&&Array.isArray(r)){b=Array.isArray(b)?b:[];
+  const id=x=>isO(x)?x.id!=null?"i"+x.id:x.fx?"f"+x.fx+x.d.slice(0,7):null:null,all=[...l,...r,...b];
+  if(all.length&&all.every(x=>id(x)!==null)){const m=a=>new Map(a.map(x=>[id(x),x])),B=m(b),L=m(l),R=m(r);return[...new Set([...R.keys(),...L.keys()])].map(i=>merge3(B.get(i),L.get(i),R.get(i))).filter(x=>x!==undefined)}
+  /* ohne Kennung: Änderungen dieses Geräts auf den Stand im Konto anwenden */
+  const ky=x=>id(x)||canon(x),left=b.map(ky),add=[];for(const x of l){const i=left.indexOf(ky(x));if(i>=0)left.splice(i,1);else add.push(x)}
+  const o=copy(r);for(const g of left){const i=o.findIndex(x=>ky(x)===g);if(i>=0)o.splice(i,1)}
+  for(const x of add)if(!(id(x)&&o.some(y=>id(y)===id(x))))o.push(copy(x));
+  return o}
+ if((k==="bal"||k==="w")&&[b,l,r].every(x=>typeof x==="number"))return Math.max(k==="w"?0:-1e12,Math.round((l+r-b)*100)/100);
+ return copy(l===undefined?r===undefined?undefined:canon(r)===canon(b)?undefined:r:l)}
+function mergeState(b,l,r){const o=merge3(b,l,r);
+ /* dieselbe Fixkosten-Buchung auf beiden Geräten nur einmal vom Konto abziehen */
+ const f=s=>((s.cash||{}).items||[]).filter(x=>x.fx),key2=x=>x.fx+x.d.slice(0,7),B=new Set(f(b||{}).map(key2)),R=new Set(f(r).map(key2));
+ for(const x of f(l))if(!B.has(key2(x))&&R.has(key2(x))){const g=t=>(t.cash.acc.find(y=>y.id===x.acc)||{}).bal,a=o.cash.acc.find(y=>y.id===x.acc);if(a&&g(l)!==g(r))a.bal=Math.round((a.bal-x.a)*100)/100}
+ o.cash.items.sort((a,b)=>a.d.localeCompare(b.d));return normalize(o)}
+async function sbAuth(type,body){const r=await fetch(`${SB.url}/auth/v1/token?grant_type=${type}`,{method:"POST",headers:{apikey:SB.key,"content-type":"application/json"},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));
+ if(!r.ok){const e=new Error(j.error_code||j.msg||"auth");e.st=r.status;throw e}
+ auth={at:j.access_token,rt:j.refresh_token,ex:Date.now()+(j.expires_in||3600)*1e3,uid:j.user.id,em:j.user.email};wrJ(AKEY,auth)}
+async function sbDb(q,o={}){if(auth.ex-Date.now()<6e4)await sbAuth("refresh_token",{refresh_token:auth.rt});
+ const r=await fetch(`${SB.url}/rest/v1/app_state${q}`,{...o,cache:"no-store",headers:{apikey:SB.key,authorization:"Bearer "+auth.at,"content-type":"application/json",prefer:"return=representation"}});
+ if(!r.ok){const e=new Error("db");e.st=r.status;throw e}return r.json()}
+const uiBusy=()=>$("#ov").classList.contains("on")||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"");
+function setS(d,rev){S=normalize(d);localStorage.setItem(SKEY,JSON.stringify(S));wrJ(BKEY,{uid:auth.uid,rev,data:S});lastLvl=null;bookFix();renderAll();if($("#priv").classList.contains("on"))openPriv()}
+function syncSoon(){if(!auth||!SB.url)return;clearTimeout(syT);syT=setTimeout(sync,1500)}
+async function sync(){if(!auth||!SB.url||syAsk)return;if(syBusy){syAgain=true;return}syBusy=true;
+ try{for(let n=0;n<4;n++){let B=rdJ(BKEY);if(B&&B.uid!==auth.uid)B=null;
+  const row=(await sbDb(`?select=rev,data&user_id=eq.${auth.uid}`))[0];
+  if(!row){const d=copy(S);const x=await sbDb("",{method:"POST",body:JSON.stringify({user_id:auth.uid,rev:1,data:d})});if(x.length){wrJ(BKEY,{uid:auth.uid,rev:1,data:d});break}continue}
+  if(!B){if(canon(S)===canon(row.data)){wrJ(BKEY,{uid:auth.uid,rev:row.rev,data:row.data});break}syAsk=true;askFirst(row);break}
+  if(row.rev!==B.rev){if(uiBusy()){syncSoon();break}
+   const m=mergeState(B.data,S,normalize(copy(row.data)));S=m;wrJ(BKEY,{uid:auth.uid,rev:row.rev,data:row.data});localStorage.setItem(SKEY,JSON.stringify(S));lastLvl=null;renderAll();B={rev:row.rev,data:row.data}}
+  if(canon(S)===canon(B.data))break;
+  const d=copy(S),x=await sbDb(`?user_id=eq.${auth.uid}&rev=eq.${B.rev}`,{method:"PATCH",body:JSON.stringify({rev:B.rev+1,data:d,updated_at:new Date().toISOString()})});
+  if(x.length){wrJ(BKEY,{uid:auth.uid,rev:B.rev+1,data:d});break}}
+  syMsg="Zuletzt "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr"}
+ catch(e){if(e.st===401||e.st===400||e.st===403){syMsg="Bitte neu anmelden";auth=null;wrJ(AKEY,null)}else syMsg="Offline · wird nachgeholt"}
+ finally{syBusy=false;rSync();if(syAgain){syAgain=false;syncSoon()}}}
+/* Erstes Anmelden auf einem Gerät, das schon eigene Daten hat */
+function askFirst(row){const c=s=>`${Object.values(s.days||{}).filter(d=>d.td||d.rd||(d.meals||[]).length||d.w).length} Tage mit Einträgen`;
+ const bak=d=>wrJ("jarvis-vor-sync",d),done=()=>{syAsk=false;syncSoon()};
+ sheet("Welche Daten gelten?",`<p>Im Konto liegen schon Daten (${c(row.data)}). Auf diesem Gerät: ${c(S)}. Der andere Stand bleibt hier als Sicherung liegen.</p>`,[["Dieses Gerät","",()=>{bak(row.data);wrJ(BKEY,{uid:auth.uid,rev:row.rev,data:row.data});done()}],["Aus dem Konto","p",()=>{bak(S);setS(row.data,row.rev);done()}]])}
+function rSync(){const b=$("#y-sync");if(!b)return;b.style.display=SB.url?"":"none";b.innerHTML=`<span style="color:var(--fg)">Sync</span><span>${auth?esc(syMsg||"an"):syMsg?esc(syMsg):"aus · anmelden"} ›</span>`}
+function syncSheet(){if(auth){sheet("Sync ist an",`<p>${esc(auth.em||"")}</p><p style="color:var(--dim);margin-top:8px">${esc(syMsg)}</p>`,[["Abmelden","w",()=>{auth=null;syAsk=false;syMsg="";wrJ(AKEY,null);rSync()}],["Jetzt abgleichen","p",()=>{syAsk=false;setTimeout(sync,50)}]]);return}
+ sheet("Anmelden",`<label>E-Mail</label><input id="f1" type="email" autocomplete="username" autocapitalize="off"><label>Passwort</label><input id="f2" type="password" autocomplete="current-password">`,[["Abbrechen"],["Anmelden","p",()=>{const email=$("#f1").value.trim(),password=$("#f2").value;if(!email||!password){toast("E-Mail und Passwort eingeben");return false}
+  sbAuth("password",{email,password}).then(()=>{$("#ov").classList.remove("on");toast("<b>Angemeldet</b>");syMsg="";rSync();return sync()}).catch(e=>toast(e.st===400?"E-Mail oder Passwort falsch":"Keine Verbindung"));return false}]])}
+
 /* ---------- boot ---------- */
+rSync();
 renderAll();
 setInterval(()=>{if(cur==="heute")rHeute();if($("#priv").classList.contains("on"))rPriv()},60000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderAll()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){renderAll();sync()}});
+syReady=true;sync();setInterval(()=>{if(!document.hidden)sync()},30000);addEventListener("online",sync);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>

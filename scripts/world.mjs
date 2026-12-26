@@ -120,28 +120,6 @@ S.intl = async () => {
   top.forEach((x, i) => { x.orig = x.title; x.title = de[i] });
   return top;
 };
-S.viral = async () => {
-  const subs = ["interestingasfuck", "nextfuckinglevel", "Damnthatsinteresting", "worldnews"];
-  const out = [];
-  for (const s of subs) {
-    try {
-      const j = await get(`https://www.reddit.com/r/${s}/top.json?t=day&limit=4&raw_json=1`);
-      for (const c of j.data.children) { const d = c.data; if (d.over_18 || d.stickied) continue; out.push({ title: d.title, url: "https://www.reddit.com" + d.permalink, src: "r/" + s, score: d.score, at: new Date(d.created_utc * 1000).toISOString() }) }
-    } catch {}
-    await sleep(800);
-  }
-  if (!out.length) {
-    // Fallback: was Deutschland und die USA heute googeln
-    const de = await rss("https://trends.google.com/trending/rss?geo=DE"), us = await rss("https://trends.google.com/trending/rss?geo=US");
-    const mix = [...de.slice(0, 6).map(x => ({ ...x, src: "Google Trends DE" })), ...us.slice(0, 4).map(x => ({ ...x, src: "Google Trends USA" }))];
-    const tr = await translate(mix.map(x => x.news || ""));
-    return mix.map((x, i) => ({ title: x.news ? `${x.title}: ${tr[i]}` : x.title, url: `https://www.google.com/search?q=${encodeURIComponent(x.title)}`, src: x.src + (x.traffic ? ` · ${x.traffic} Suchen` : ""), at: x.at }));
-  }
-  out.sort((a, b) => b.score - a.score);
-  const top = out.slice(0, 10), de = await translate(top.map(x => x.title));
-  top.forEach((x, i) => { x.orig = x.title; x.title = de[i] });
-  return top;
-};
 S.wirtschaft = async () => tagesschau("wirtschaft");
 S.tech = async () => {
   try {
@@ -159,10 +137,6 @@ S.tech = async () => {
   top.forEach((x, i) => { x.orig = x.title; x.title = de[i] });
   return top.slice(0, 10);
 };
-S.quakes = async () => {
-  const j = await get("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson");
-  return j.features.slice(0, 20).map(f => ({ title: `Erdbeben M${f.properties.mag.toFixed(1)} · ${f.properties.place}`, url: f.properties.url, src: "USGS", at: new Date(f.properties.time).toISOString(), place: "Erdbeben", lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] }));
-};
 S.indices = async () => {
   const L = [["^GDAXI", "DAX"], ["^GSPC", "S&P 500"], ["^IXIC", "Nasdaq"], ["GC=F", "Gold"], ["BZ=F", "Öl (Brent)"], ["EURUSD=X", "EUR/USD"]];
   const out = [];
@@ -173,11 +147,12 @@ S.indices = async () => {
       const last = m.regularMarketPrice ?? c[c.length - 1], prev = m.chartPreviousClose && c.length < 2 ? m.chartPreviousClose : c[c.length - 2];
       out.push({ name: n, sym: s.replace(/[\^=]|F$|X$/g, ""), price: last, chg: prev ? (last / prev - 1) * 100 : null, cur: m.currency, spark: c.slice(-22) });
     } catch {}
-    await sleep(300);
+    await sleep(1200);
   }
-  if (!out.length) {
+  { // Zweite Quelle nur für das, was Yahoo nicht geliefert hat
     const ST = [["^dax", "DAX", "EUR"], ["^spx", "S&P 500", "USD"], ["^ndq", "Nasdaq", "USD"], ["xauusd", "Gold", "USD"], ["eurusd", "EUR/USD", "USD"]];
     for (const [s, n, cur] of ST) {
+      if (out.some(x => x.name === n)) continue;
       try {
         const csv = await get(`https://stooq.com/q/d/l/?s=${s}&i=d`, "text");
         const c = csv.trim().split("\n").slice(1).map(l => +l.split(",")[4]).filter(v => v > 0).slice(-22);
@@ -190,7 +165,6 @@ S.indices = async () => {
 };
 const cg = path => get(`https://api.coingecko.com/api/v3/${path}`);
 S.crypto = async () => cg("coins/markets?vs_currency=eur&ids=bitcoin,ethereum,solana,ripple&sparkline=true&price_change_percentage=24h").then(j => j.map(c => ({ name: c.name, sym: c.symbol, price: c.current_price, chg: c.price_change_percentage_24h, spark: (c.sparkline_in_7d?.price || []).filter((_, i) => i % 6 === 0) })));
-S.meme = async () => { await sleep(2500); return cg("coins/markets?vs_currency=eur&category=meme-token&order=market_cap_desc&per_page=6&sparkline=true&price_change_percentage=24h").then(j => j.map(c => ({ name: c.name, sym: c.symbol, price: c.current_price, chg: c.price_change_percentage_24h, spark: (c.sparkline_in_7d?.price || []).filter((_, i) => i % 6 === 0) }))) };
 S.runners = async () => {
   await sleep(2500);
   const j = await cg("coins/markets?vs_currency=eur&category=meme-token&order=volume_desc&per_page=200&sparkline=true&price_change_percentage=1h,24h,7d");
@@ -198,7 +172,6 @@ S.runners = async () => {
     .map(c => ({ name: c.name, sym: c.symbol, price: c.current_price, chg: c.price_change_percentage_24h_in_currency, h1: c.price_change_percentage_1h_in_currency, d7: c.price_change_percentage_7d_in_currency, vr: c.total_volume / c.market_cap, mcap: c.market_cap, spark: (c.sparkline_in_7d?.price || []).filter((_, i) => i % 6 === 0) }))
     .sort((a, b) => b.chg - a.chg).slice(0, 8);
 };
-S.trend = async () => { await sleep(2500); return cg("search/trending").then(j => (j.coins || []).slice(0, 8).map(c => ({ sym: c.item.symbol, name: c.item.name, chg: c.item.data?.price_change_percentage_24h?.eur ?? null }))) };
 S.fg = async () => get("https://api.alternative.me/fng/?limit=1").then(j => ({ value: +j.data[0].value, label: j.data[0].value_classification }));
 
 // ---------- Spritpreise Mering (clever-tanken.de) ----------
