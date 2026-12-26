@@ -1029,7 +1029,7 @@ async function loadWorld(){if(!WD2){try{WD2=JSON.parse(localStorage.getItem("jar
 
 /* ================= SYNC (Supabase) =================
    url + öffentlicher Schlüssel (publishable/anon) dürfen im Code stehen, der Zugriff ist per Login + RLS gesperrt. Niemals den secret/service_role-Schlüssel eintragen. */
-const SB={url:"",key:""},AKEY="jarvis-sb",BKEY="jarvis-sync-base";
+const SB={url:"https://qyfvpnfaenlafcpglryu.supabase.co",key:"sb_publishable_DdkkpJ_wSF3I0dlXmu9Y-g_IZuCmzHp"},AKEY="jarvis-sb",BKEY="jarvis-sync-base";
 const rdJ=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(_){return null}},wrJ=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
 let auth=rdJ(AKEY),syBusy=false,syAgain=false,syT=null,syMsg="",syAsk=false;
 const canon=v=>Array.isArray(v)?"["+v.map(canon).join()+"]":v&&typeof v==="object"?"{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join()+"}":JSON.stringify(v===undefined?null:v);
