@@ -164,7 +164,7 @@ S.indices = async () => {
   return out;
 };
 const cg = path => get(`https://api.coingecko.com/api/v3/${path}`);
-S.crypto = async () => cg("coins/markets?vs_currency=eur&ids=bitcoin,ethereum,solana,ripple&sparkline=true&price_change_percentage=24h").then(j => j.map(c => ({ name: c.name, sym: c.symbol, price: c.current_price, chg: c.price_change_percentage_24h, spark: (c.sparkline_in_7d?.price || []).filter((_, i) => i % 6 === 0) })));
+S.crypto = async () => cg("coins/markets?vs_currency=eur&ids=bitcoin,ethereum,solana,ripple,pax-gold&sparkline=true&price_change_percentage=24h").then(j => j.map(c => ({ name: c.id === "pax-gold" ? "Gold (Unze)" : c.name, sym: c.symbol, price: c.current_price, chg: c.price_change_percentage_24h, spark: (c.sparkline_in_7d?.price || []).filter((_, i) => i % 6 === 0) })));
 S.runners = async () => {
   await sleep(2500);
   const j = await cg("coins/markets?vs_currency=eur&category=meme-token&order=volume_desc&per_page=200&sparkline=true&price_change_percentage=1h,24h,7d");

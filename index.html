@@ -129,7 +129,7 @@ h2{font:700 30px/1.1 var(--disp);letter-spacing:-.02em}
 #tv .live{background:rgba(0,0,0,.45);color:var(--c);padding:4px 9px;border-radius:99px;font-weight:600;letter-spacing:.04em}#tv .live:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px;animation:blink 2s infinite}
 #tv .tv-top span:last-child{background:rgba(0,0,0,.45);padding:4px 9px;border-radius:99px;font-weight:500;color:var(--dim)}
 #tv .cr2{position:absolute;right:8px;top:14px;font-size:9px;color:rgba(255,255,255,.4);pointer-events:none;z-index:2}
-.l3{position:absolute;left:12px;right:12px;bottom:46px;z-index:3;touch-action:pan-y}
+.l3{z-index:3;touch-action:pan-y}
 .l3 .box{background:rgba(10,16,22,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:12px 14px 12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);animation:l3in .55s cubic-bezier(.2,.9,.25,1)}
 .l3 .box.out{animation:l3out .35s ease-in forwards}
 @keyframes l3in{from{transform:translateX(-30px);opacity:0}}
@@ -981,7 +981,7 @@ function rWelt(){const W=WD2||{},B=$("#w-body");
  const sec=(t,l)=>{if(!l.length)return"";const s=NW.length;NW.push(...l);return`<h3>${t}</h3><div class="list">${l.map((x,i)=>nsRow(x,s+i)).join("")}</div>`};
  const tile=(n,p,c,sp)=>`<div class="mt"><small>${esc(n)}</small><b>${p}</b>${pct(c)}${sp?spark(sp,(c||0)>=0).replace('width="70"','width="110"').replace('viewBox="0 0 70 24"','viewBox="0 0 70 24" preserveAspectRatio="none"'):""}</div>`;
  let m="";(W.crypto||[]).forEach(c=>m+=tile(c.name,eur(c.price),c.chg,c.spark));
- (W.indices||[]).forEach(c=>m+=tile(c.name,c.name==="EUR/USD"?num(c.price,4):num(c.price,c.price>=1000?0:2),c.chg,c.spark));
+ (W.ok&&W.ok.indices===false?[]:W.indices||[]).forEach(c=>m+=tile(c.name,c.name==="EUR/USD"?num(c.price,4):num(c.price,c.price>=1000?0:2),c.chg,c.spark));
  if(W.fg){const v=W.fg.value,col=v<25?"#ff6b5f":v<45?"#ffb547":v<55?"#f2f6f8":"#4ef0a0",lab={"Extreme Fear":"Extreme Angst","Fear":"Angst","Neutral":"Neutral","Greed":"Gier","Extreme Greed":"Extreme Gier"}[W.fg.label]||W.fg.label;
   m+=`<div class="mt"><small>STIMMUNG</small><b style="color:${col}">${v}</b><small style="color:${col}">${esc(lab)}</small><div class="bar" style="margin-top:12px"><i style="width:${v}%;background:${col};box-shadow:none"></i></div></div>`}
  let h="";
